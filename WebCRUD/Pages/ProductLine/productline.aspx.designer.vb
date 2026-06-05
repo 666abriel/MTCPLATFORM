@@ -41,33 +41,6 @@ Partial Public Class productline
     Protected WithEvents pnlInstruction As Global.System.Web.UI.WebControls.Panel
 
     '''<summary>
-    '''hfModalOpen control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents hfModalOpen As Global.System.Web.UI.WebControls.HiddenField
-
-    '''<summary>
-    '''pnlFilterProduct control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents pnlFilterProduct As Global.System.Web.UI.WebControls.Panel
-
-    '''<summary>
-    '''divFilterProductLine control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents divFilterProductLine As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
-    '''<summary>
     '''ddlFilterProductLine control.
     '''</summary>
     '''<remarks>
@@ -77,15 +50,6 @@ Partial Public Class productline
     Protected WithEvents ddlFilterProductLine As Global.System.Web.UI.WebControls.DropDownList
 
     '''<summary>
-    '''divFilterProductFamily control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents divFilterProductFamily As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
-    '''<summary>
     '''ddlFilterProductFamily control.
     '''</summary>
     '''<remarks>
@@ -93,15 +57,6 @@ Partial Public Class productline
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents ddlFilterProductFamily As Global.System.Web.UI.WebControls.DropDownList
-
-    '''<summary>
-    '''pnlSearchProduct control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents pnlSearchProduct As Global.System.Web.UI.WebControls.Panel
 
     '''<summary>
     '''ddlColumnSearchProduct control.
@@ -138,6 +93,24 @@ Partial Public Class productline
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents btnClearSearchProduct As Global.System.Web.UI.WebControls.Button
+
+    '''<summary>
+    '''upGridProductLine control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents upGridProductLine As Global.System.Web.UI.UpdatePanel
+
+    '''<summary>
+    '''gvProductLine control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents gvProductLine As Global.System.Web.UI.WebControls.GridView
 
     '''<summary>
     '''txtAddProductID control.
@@ -183,22 +156,4 @@ Partial Public Class productline
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents btnSaveAddProduct As Global.System.Web.UI.WebControls.Button
-
-    '''<summary>
-    '''upGridProductLine control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents upGridProductLine As Global.System.Web.UI.UpdatePanel
-
-    '''<summary>
-    '''gvProductLine control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents gvProductLine As Global.System.Web.UI.WebControls.GridView
 End Class

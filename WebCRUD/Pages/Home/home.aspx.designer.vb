@@ -113,13 +113,13 @@ Partial Public Class home1
     Protected WithEvents hfOEESummary As Global.System.Web.UI.WebControls.HiddenField
 
     '''<summary>
-    '''hfOEEWeek control.
+    '''hfOEEKPI control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents hfOEEWeek As Global.System.Web.UI.WebControls.HiddenField
+    Protected WithEvents hfOEEKPI As Global.System.Web.UI.WebControls.HiddenField
 
     '''<summary>
     '''hfAndonSummary control.
@@ -131,11 +131,11 @@ Partial Public Class home1
     Protected WithEvents hfAndonSummary As Global.System.Web.UI.WebControls.HiddenField
 
     '''<summary>
-    '''hfAndonWeek control.
+    '''hfAndonKPI control.
     '''</summary>
     '''<remarks>
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents hfAndonWeek As Global.System.Web.UI.WebControls.HiddenField
+    Protected WithEvents hfAndonKPI As Global.System.Web.UI.WebControls.HiddenField
 End Class

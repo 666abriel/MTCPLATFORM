@@ -3,28 +3,31 @@
 Public Class sidebar1
     Inherits System.Web.UI.Page
 
-    ' Connection string – ambil dari web.config di production agar password tidak ter-hardcode
     Private ReadOnly connStr As String = "Server=10.155.128.50; Database=DB_Drive1; User=automation; Password=Pass1234; TrustServerCertificate=True"
 
     Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
 
-        ' Cek session – redirect ke login jika belum login
+        ' Cek session — jika tidak login, redirect FULL WINDOW ke login
+        ' Tidak boleh pakai Response.Redirect biasa karena sidebar jalan di dalam <iframe>
+        ' sehingga redirect hanya terjadi di dalam iframe, bukan seluruh window
         If Session("Username") Is Nothing Then
             pnlSidebar.Visible = False
-            Response.Redirect("~/Pages/Auth/login.aspx", False)
-            Context.ApplicationInstance.CompleteRequest()
+
+            ' Inject JS untuk redirect seluruh parent window (bukan hanya iframe ini)
+            Dim script As String =
+                "try { window.top.location.href = '/Pages/Auth/login.aspx'; } " &
+                "catch(e) { window.location.href = '/Pages/Auth/login.aspx'; }"
+            ClientScript.RegisterStartupScript(Me.GetType(), "redirectToLogin", script, True)
             Return
         End If
 
         pnlSidebar.Visible = True
 
-        ' Ambil Level_ID dari session
         Dim levelId As Integer = 0
         If Session("Level_ID") IsNot Nothing Then
             Integer.TryParse(Session("Level_ID").ToString(), levelId)
         End If
 
-        ' Terapkan visibilitas menu berdasarkan hak akses
         liHome.Visible = CanAccess("home", levelId)
         liOEE.Visible = CanAccess("oee", levelId)
         liProductLine.Visible = CanAccess("productline", levelId)
@@ -43,14 +46,11 @@ Public Class sidebar1
         liPCPerformance.Visible = CanAccess("pcperformance", levelId)
         liChangePassword.Visible = CanAccess("changepassword", levelId)
         liUsers.Visible = CanAccess("users", levelId)
-        liTabSetting.Visible = CanAccess("tab", levelId) ' Admin only
+        liTabSetting.Visible = CanAccess("tab", levelId)
 
     End Sub
 
-    ' ── Helpers ──────────────────────────────────────────────────────────────
-
     Private Function CanAccess(pageKey As String, levelId As Integer) As Boolean
-        ' Tab Settings hanya untuk Administrator (Level_ID = 1)
         If pageKey.Equals("tab", StringComparison.OrdinalIgnoreCase) Then
             Return (levelId = 1)
         End If
@@ -68,7 +68,6 @@ Public Class sidebar1
                 End Using
             End Using
         Catch ex As Exception
-            ' Gagal ambil dari DB → deny access sebagai fallback aman
             Return False
         End Try
     End Function

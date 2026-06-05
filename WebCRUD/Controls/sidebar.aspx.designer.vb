@@ -59,6 +59,15 @@ Partial Public Class sidebar1
     Protected WithEvents liProductLine As Global.System.Web.UI.HtmlControls.HtmlGenericControl
 
     '''<summary>
+    '''liLabelSetting control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents liLabelSetting As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+
+    '''<summary>
     '''liE2ESetting control.
     '''</summary>
     '''<remarks>
@@ -75,15 +84,6 @@ Partial Public Class sidebar1
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents liDebugTraceability As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
-    '''<summary>
-    '''liLabelSetting control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents liLabelSetting As Global.System.Web.UI.HtmlControls.HtmlGenericControl
 
     '''<summary>
     '''liEquipmentStatus control.

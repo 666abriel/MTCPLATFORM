@@ -12,7 +12,6 @@ Partial Public Class home1
     ' ── helpers ────────────────────────────────────────────────────────────
     Private Shared Function Js(o As Object) As String
         If o Is Nothing OrElse o Is DBNull.Value Then Return "null"
-
         Return """" & o.ToString().
         Replace("\", "\\").
         Replace("""", "\""").
@@ -59,7 +58,7 @@ Partial Public Class home1
             hfUser.Value = "User"
         End If
 
-        ' Admin flag — Level_ID = 1 is Administrator
+        ' Admin flag
         Dim lvl As Integer = 0
         If Session("Level_ID") IsNot Nothing Then
             Integer.TryParse(Session("Level_ID").ToString(), lvl)
@@ -71,7 +70,6 @@ Partial Public Class home1
                 cn.Open()
                 hfConn.Value = "1"
 
-                ' ── Equip KPIs ─────────────────────────────────────────────
                 If TblExists(cn, "tbl_Equipment") Then
                     LoadEquipKPIs(cn)
                 Else
@@ -79,7 +77,6 @@ Partial Public Class home1
                     hfEquipCats.Value = "[]"
                 End If
 
-                ' ── Change log ─────────────────────────────────────────────
                 If TblExists(cn, "tbl_HistoryWeb") Then
                     LoadActivity(cn)
                     LoadChangeCounts(cn)
@@ -88,18 +85,20 @@ Partial Public Class home1
                     hfChangeCnt.Value = "{""today"":0,""w7"":0}"
                 End If
 
-                ' ── OEE data ───────────────────────────────────────────────
-                If TblExists(cn, "OEE_Weekly") Then
+                ' ── OEE from Daily_OEE (last 7 days with data) ────────────
+                If TblExists(cn, "Daily_OEE") Then
                     LoadOEESummary(cn)
                 Else
                     hfOEESummary.Value = "[]"
+                    hfOEEKPI.Value = "{""avgOEE"":0,""avgAvail"":0,""avgPerf"":0,""avgQual"":0,""totalDT"":0,""dateCnt"":0,""rangeLabel"":""No data""}"
                 End If
 
-                ' ── Andon top issues ────────────────────────────────────────
-                If TblExists(cn, "WeeklyAndon") Then
+                ' ── Andon from Daily_Andon (last 7 days with data) ─────────
+                If TblExists(cn, "Daily_Andon") Then
                     LoadAndonSummary(cn)
                 Else
                     hfAndonSummary.Value = "{""bd"":0,""ev"":0,""issues"":[]}"
+                    hfAndonKPI.Value = "{""rangeLabel"":""No data"",""worstLine"":""—"",""worstBD"":0}"
                 End If
 
             Catch ex As Exception
@@ -109,7 +108,9 @@ Partial Public Class home1
                 hfActivity.Value = "[]"
                 hfChangeCnt.Value = "{""today"":0,""w7"":0}"
                 hfOEESummary.Value = "[]"
+                hfOEEKPI.Value = "{""avgOEE"":0,""avgAvail"":0,""avgPerf"":0,""avgQual"":0,""totalDT"":0,""dateCnt"":0,""rangeLabel"":""Error""}"
                 hfAndonSummary.Value = "{""bd"":0,""ev"":0,""issues"":[]}"
+                hfAndonKPI.Value = "{""rangeLabel"":""Error"",""worstLine"":""—"",""worstBD"":0}"
                 hfErrMsg.Value = ex.Message
             End Try
         End Using
@@ -126,7 +127,6 @@ Partial Public Class home1
         End Using
         hfEquipKPI.Value = "{""total"":" & total & ",""lines"":" & lines & "}"
 
-        ' Breakdown by category
         Dim sb As New StringBuilder("[") : Dim first = True
         Using cmd As New SqlCommand(
             "SELECT category, COUNT(*) AS cnt FROM tbl_Equipment WHERE category IS NOT NULL GROUP BY category ORDER BY cnt DESC", cn)
@@ -141,7 +141,7 @@ Partial Public Class home1
         sb.Append("]") : hfEquipCats.Value = sb.ToString()
     End Sub
 
-    ' ── ACTIVITY (last 15) ─────────────────────────────────────────────────
+    ' ── ACTIVITY ───────────────────────────────────────────────────────────
     Private Sub LoadActivity(cn As SqlConnection)
         Dim sb As New StringBuilder("[") : Dim first = True
         Dim sql = "SELECT TOP 15 h.dateAt,h.user_id,h.histCat,h.nameVal," &
@@ -178,89 +178,242 @@ Partial Public Class home1
         hfChangeCnt.Value = "{""today"":" & today & ",""w7"":" & w7 & "}"
     End Sub
 
-    ' ── OEE SUMMARY — fetch latest week available in DB ────────────────────
+    ' ══════════════════════════════════════════════════════════════════════
+    '  OEE SUMMARY — from Daily_OEE
+    '  Range: last N days that have data (up to 30), or last 7 calendar days
+    '  Returns:
+    '    hfOEESummary  = [{line, oee, avail, perf, qual, stations, dt}]
+    '    hfOEEKPI      = {avgOEE, avgAvail, avgPerf, avgQual, totalDT,
+    '                     dateCnt, lineCount, bestLine, worstLine, rangeLabel}
+    ' ══════════════════════════════════════════════════════════════════════
     Private Sub LoadOEESummary(cn As SqlConnection)
-        Dim yr As Integer = 0 : Dim wk As Integer = 0
+        ' Find the latest date with data, then go back 6 more days (7-day window)
+        Dim dtTo As Date = Date.Today
+        Dim dtFrom As Date = dtTo.AddDays(-6)
+
+        ' Try to find actual latest date in DB
         Using cmd As New SqlCommand(
-            "SELECT TOP 1 YearNum, WeekNum FROM OEE_Weekly ORDER BY YearNum DESC, WeekNum DESC", cn)
+            "SELECT MAX(TxDate) FROM Daily_OEE WHERE SPT>0", cn)
+            Dim res = cmd.ExecuteScalar()
+            If res IsNot Nothing AndAlso res IsNot DBNull.Value Then
+                dtTo = CDate(res)
+                dtFrom = dtTo.AddDays(-6)
+            End If
+        End Using
+
+        Dim rangeLabel As String = dtFrom.ToString("dd MMM") & " – " & dtTo.ToString("dd MMM yyyy")
+
+        ' ── Per-line summary ──────────────────────────────────────────────
+        Dim sbLines As New StringBuilder("[") : Dim first = True
+        Dim sqlLines = "
+            SELECT
+                o.LineName,
+                ROUND(AVG(NULLIF(o.OEE,0)*100),1)          AS avgOEE,
+                ROUND(AVG(NULLIF(o.Availability,0)*100),1)  AS avgAvail,
+                ROUND(AVG(NULLIF(o.Performance,0)*100),1)   AS avgPerf,
+                ROUND(AVG(NULLIF(o.Quality,0)*100),1)       AS avgQual,
+                COUNT(DISTINCT o.StationDesc)                AS stations,
+                ROUND(SUM(ISNULL(o.Downtime,0)),2)          AS totalDT
+            FROM Daily_OEE o
+            WHERE o.TxDate BETWEEN @dtFrom AND @dtTo AND o.SPT > 0
+            GROUP BY o.LineName
+            ORDER BY avgOEE DESC"
+
+        Using cmd As New SqlCommand(sqlLines, cn)
+            cmd.Parameters.AddWithValue("@dtFrom", dtFrom)
+            cmd.Parameters.AddWithValue("@dtTo", dtTo)
+            Using dr = cmd.ExecuteReader()
+                While dr.Read()
+                    If Not first Then sbLines.Append(",")
+                    first = False
+                    sbLines.Append("{" &
+                        """line"":" & Js(dr("LineName")) & "," &
+                        """oee"":" & JsN(dr("avgOEE")) & "," &
+                        """avail"":" & JsN(dr("avgAvail")) & "," &
+                        """perf"":" & JsN(dr("avgPerf")) & "," &
+                        """qual"":" & JsN(dr("avgQual")) & "," &
+                        """stations"":" & JsI(dr("stations")) & "," &
+                        """dt"":" & JsN(dr("totalDT")) & "}")
+                End While
+            End Using
+        End Using
+        sbLines.Append("]")
+        hfOEESummary.Value = sbLines.ToString()
+
+        ' ── Overall KPIs ──────────────────────────────────────────────────
+        Dim sqlKPI = "
+            SELECT
+                ROUND(AVG(NULLIF(o.OEE,0)*100),1)          AS avgOEE,
+                ROUND(AVG(NULLIF(o.Availability,0)*100),1)  AS avgAvail,
+                ROUND(AVG(NULLIF(o.Performance,0)*100),1)   AS avgPerf,
+                ROUND(AVG(NULLIF(o.Quality,0)*100),1)       AS avgQual,
+                ROUND(SUM(ISNULL(o.Downtime,0)),1)          AS totalDT,
+                COUNT(DISTINCT o.TxDate)                     AS dateCnt,
+                COUNT(DISTINCT o.LineName)                   AS lineCount
+            FROM Daily_OEE o
+            WHERE o.TxDate BETWEEN @dtFrom AND @dtTo AND o.SPT > 0"
+
+        Dim avgOEE As Double = 0, avgAvail As Double = 0
+        Dim avgPerf As Double = 0, avgQual As Double = 0
+        Dim totalDT As Double = 0, dateCnt As Integer = 0, lineCount As Integer = 0
+
+        Using cmd As New SqlCommand(sqlKPI, cn)
+            cmd.Parameters.AddWithValue("@dtFrom", dtFrom)
+            cmd.Parameters.AddWithValue("@dtTo", dtTo)
             Using dr = cmd.ExecuteReader()
                 If dr.Read() Then
-                    yr = CInt(dr(0)) : wk = CInt(dr(1))
+                    avgOEE = SafeDbl(dr, "avgOEE")
+                    avgAvail = SafeDbl(dr, "avgAvail")
+                    avgPerf = SafeDbl(dr, "avgPerf")
+                    avgQual = SafeDbl(dr, "avgQual")
+                    totalDT = SafeDbl(dr, "totalDT")
+                    dateCnt = If(IsDBNull(dr("dateCnt")), 0, CInt(dr("dateCnt")))
+                    lineCount = If(IsDBNull(dr("lineCount")), 0, CInt(dr("lineCount")))
                 End If
             End Using
         End Using
 
-        If yr = 0 Then hfOEESummary.Value = "[]" : hfOEEWeek.Value = "0" : Return
-
-        Dim sb As New StringBuilder("[") : Dim first = True
-        Dim sql = "SELECT LineName, ROUND(AVG(NULLIF(OEE,0)*100),1) AS avg_oee," &
-                  " ROUND(AVG(NULLIF(Availability,0)*100),1) AS avg_avail," &
-                  " ROUND(AVG(NULLIF(Performance,0)*100),1) AS avg_perf," &
-                  " ROUND(AVG(NULLIF(Quality,0)*100),1) AS avg_qual," &
-                  " COUNT(*) AS stations" &
-                  " FROM OEE_Weekly WHERE YearNum=@yr AND WeekNum=@wk" &
-                  " GROUP BY LineName ORDER BY avg_oee DESC"
-        Using cmd As New SqlCommand(sql, cn)
-            cmd.Parameters.AddWithValue("@yr", yr)
-            cmd.Parameters.AddWithValue("@wk", wk)
-            Using dr = cmd.ExecuteReader()
-                While dr.Read()
-                    If Not first Then sb.Append(",")
-                    first = False
-                    sb.Append("{""line"":" & Js(dr(0)) & ",""oee"":" & JsN(dr(1)) &
-                              ",""avail"":" & JsN(dr(2)) & ",""perf"":" & JsN(dr(3)) &
-                              ",""qual"":" & JsN(dr(4)) & ",""stations"":" & JsI(dr(5)) & "}")
-                End While
-            End Using
+        ' Best line
+        Dim bestLine As String = "—"
+        Using cmd As New SqlCommand(
+            "SELECT TOP 1 LineName FROM Daily_OEE " &
+            "WHERE TxDate BETWEEN @dtFrom AND @dtTo AND SPT>0 " &
+            "GROUP BY LineName ORDER BY AVG(NULLIF(OEE,0)) DESC", cn)
+            cmd.Parameters.AddWithValue("@dtFrom", dtFrom)
+            cmd.Parameters.AddWithValue("@dtTo", dtTo)
+            Dim res = cmd.ExecuteScalar()
+            If res IsNot Nothing AndAlso res IsNot DBNull.Value Then bestLine = res.ToString()
         End Using
 
-        sb.Append("]") : hfOEESummary.Value = sb.ToString()
-        hfOEEWeek.Value = wk.ToString()
+        ' Worst line (lowest OEE, must have data)
+        Dim worstLine As String = "—"
+        Using cmd As New SqlCommand(
+            "SELECT TOP 1 LineName FROM Daily_OEE " &
+            "WHERE TxDate BETWEEN @dtFrom AND @dtTo AND SPT>0 AND OEE>0 " &
+            "GROUP BY LineName ORDER BY AVG(NULLIF(OEE,0)) ASC", cn)
+            cmd.Parameters.AddWithValue("@dtFrom", dtFrom)
+            cmd.Parameters.AddWithValue("@dtTo", dtTo)
+            Dim res = cmd.ExecuteScalar()
+            If res IsNot Nothing AndAlso res IsNot DBNull.Value Then worstLine = res.ToString()
+        End Using
+
+        Dim ic = System.Globalization.CultureInfo.InvariantCulture
+        hfOEEKPI.Value = "{" &
+            """avgOEE"":" & Math.Round(avgOEE, 1).ToString(ic) & "," &
+            """avgAvail"":" & Math.Round(avgAvail, 1).ToString(ic) & "," &
+            """avgPerf"":" & Math.Round(avgPerf, 1).ToString(ic) & "," &
+            """avgQual"":" & Math.Round(avgQual, 1).ToString(ic) & "," &
+            """totalDT"":" & Math.Round(totalDT, 1).ToString(ic) & "," &
+            """dateCnt"":" & dateCnt & "," &
+            """lineCount"":" & lineCount & "," &
+            """bestLine"":" & Js(bestLine) & "," &
+            """worstLine"":" & Js(worstLine) & "," &
+            """rangeLabel"":" & Js(rangeLabel) & "}"
     End Sub
 
-    ' ── ANDON SUMMARY — latest week available in DB ────────────────────────
+    ' ══════════════════════════════════════════════════════════════════════
+    '  ANDON SUMMARY — from Daily_Andon
+    '  Same 7-day window as OEE
+    '  Returns:
+    '    hfAndonSummary = {bd, ev, avgBD, issues:[{issue,ev,bd}]}
+    '    hfAndonKPI     = {rangeLabel, worstLine, worstBD, topIssue}
+    ' ══════════════════════════════════════════════════════════════════════
     Private Sub LoadAndonSummary(cn As SqlConnection)
-        Dim yr As Integer = DateTime.Now.Year : Dim wk As Integer = 1
+        Dim dtTo As Date = Date.Today
+        Dim dtFrom As Date = dtTo.AddDays(-6)
+
         Using cmd As New SqlCommand(
-            "SELECT TOP 1 YearNum, WeekNum FROM WeeklyAndon ORDER BY YearNum DESC, WeekNum DESC", cn)
-            Using dr = cmd.ExecuteReader()
-                If dr.Read() Then yr = CInt(dr(0)) : wk = CInt(dr(1))
-            End Using
+            "SELECT MAX(TxDate) FROM Daily_Andon WHERE BD_Hours>0", cn)
+            Dim res = cmd.ExecuteScalar()
+            If res IsNot Nothing AndAlso res IsNot DBNull.Value Then
+                dtTo = CDate(res)
+                dtFrom = dtTo.AddDays(-6)
+            End If
         End Using
 
-        Dim totalBD As Double = 0, totalEv As Integer = 0
+        Dim rangeLabel As String = dtFrom.ToString("dd MMM") & " – " & dtTo.ToString("dd MMM yyyy")
+
+        ' ── Totals ────────────────────────────────────────────────────────
+        Dim totalBD As Double = 0, totalEv As Integer = 0, avgBD As Double = 0
         Using cmd As New SqlCommand(
-            "SELECT COUNT(*) AS ev, ISNULL(SUM(BD_Hours),0) AS bd FROM WeeklyAndon WHERE YearNum=@yr AND WeekNum=@wk", cn)
-            cmd.Parameters.AddWithValue("@yr", yr)
-            cmd.Parameters.AddWithValue("@wk", wk)
+            "SELECT COUNT(*) AS ev, ISNULL(SUM(BD_Hours),0) AS bd " &
+            "FROM Daily_Andon " &
+            "WHERE TxDate BETWEEN @dtFrom AND @dtTo AND BD_Hours>0", cn)
+            cmd.Parameters.AddWithValue("@dtFrom", dtFrom)
+            cmd.Parameters.AddWithValue("@dtTo", dtTo)
             Using dr = cmd.ExecuteReader()
                 If dr.Read() Then
-                    totalEv = CInt(If(IsDBNull(dr("ev")), 0, dr("ev")))
+                    totalEv = If(IsDBNull(dr("ev")), 0, CInt(dr("ev")))
                     Double.TryParse(If(IsDBNull(dr("bd")), "0", dr("bd").ToString()), totalBD)
                 End If
             End Using
         End Using
+        If totalEv > 0 Then avgBD = totalBD / totalEv
 
-        Dim sb As New StringBuilder
-        sb.Append("{""bd"":" & Math.Round(totalBD, 1).ToString(System.Globalization.CultureInfo.InvariantCulture))
-        sb.Append(",""ev"":" & totalEv & ",""issues"":[")
+        ' ── Top issues ────────────────────────────────────────────────────
+        Dim sbIssues As New StringBuilder : sbIssues.Append("[")
         Dim first = True
         Using cmd As New SqlCommand(
-            "SELECT TOP 5 Issue,COUNT(*) AS ev,ROUND(SUM(BD_Hours),1) AS bd " &
-            "FROM WeeklyAndon WHERE YearNum=@yr AND WeekNum=@wk AND Issue IS NOT NULL " &
+            "SELECT TOP 8 Issue, COUNT(*) AS ev, ROUND(SUM(BD_Hours),1) AS bd " &
+            "FROM Daily_Andon " &
+            "WHERE TxDate BETWEEN @dtFrom AND @dtTo AND Issue IS NOT NULL AND BD_Hours>0 " &
             "GROUP BY Issue ORDER BY bd DESC", cn)
-            cmd.Parameters.AddWithValue("@yr", yr)
-            cmd.Parameters.AddWithValue("@wk", wk)
+            cmd.Parameters.AddWithValue("@dtFrom", dtFrom)
+            cmd.Parameters.AddWithValue("@dtTo", dtTo)
             Using dr = cmd.ExecuteReader()
                 While dr.Read()
-                    If Not first Then sb.Append(",")
+                    If Not first Then sbIssues.Append(",")
                     first = False
-                    sb.Append("{""issue"":" & Js(dr(0)) & ",""ev"":" & JsI(dr(1)) & ",""bd"":" & JsN(dr(2)) & "}")
+                    sbIssues.Append("{""issue"":" & Js(dr("Issue")) &
+                                    ",""ev"":" & JsI(dr("ev")) &
+                                    ",""bd"":" & JsN(dr("bd")) & "}")
                 End While
             End Using
         End Using
-        sb.Append("]}") : hfAndonSummary.Value = sb.ToString()
-        hfAndonWeek.Value = wk.ToString()
+        sbIssues.Append("]")
+
+        ' ── Worst line by BD ──────────────────────────────────────────────
+        Dim worstLine As String = "—"
+        Dim worstBD As Double = 0
+        Using cmd As New SqlCommand(
+            "SELECT TOP 1 NodeName, ROUND(SUM(BD_Hours),1) AS bd " &
+            "FROM Daily_Andon " &
+            "WHERE TxDate BETWEEN @dtFrom AND @dtTo AND BD_Hours>0 " &
+            "GROUP BY NodeName ORDER BY bd DESC", cn)
+            cmd.Parameters.AddWithValue("@dtFrom", dtFrom)
+            cmd.Parameters.AddWithValue("@dtTo", dtTo)
+            Using dr = cmd.ExecuteReader()
+                If dr.Read() Then
+                    worstLine = If(IsDBNull(dr("NodeName")), "—", dr("NodeName").ToString())
+                    Double.TryParse(If(IsDBNull(dr("bd")), "0", dr("bd").ToString()), worstBD)
+                End If
+            End Using
+        End Using
+
+        ' ── Top issue name ─────────────────────────────────────────────────
+        Dim topIssue As String = "—"
+        Using cmd As New SqlCommand(
+            "SELECT TOP 1 Issue FROM Daily_Andon " &
+            "WHERE TxDate BETWEEN @dtFrom AND @dtTo AND Issue IS NOT NULL AND BD_Hours>0 " &
+            "GROUP BY Issue ORDER BY SUM(BD_Hours) DESC", cn)
+            cmd.Parameters.AddWithValue("@dtFrom", dtFrom)
+            cmd.Parameters.AddWithValue("@dtTo", dtTo)
+            Dim res = cmd.ExecuteScalar()
+            If res IsNot Nothing AndAlso res IsNot DBNull.Value Then topIssue = res.ToString()
+        End Using
+
+        Dim ic = System.Globalization.CultureInfo.InvariantCulture
+        hfAndonSummary.Value = "{" &
+            """bd"":" & Math.Round(totalBD, 1).ToString(ic) & "," &
+            """ev"":" & totalEv & "," &
+            """avgBD"":" & Math.Round(avgBD, 3).ToString(ic) & "," &
+            """issues"":" & sbIssues.ToString() & "}"
+
+        hfAndonKPI.Value = "{" &
+            """rangeLabel"":" & Js(rangeLabel) & "," &
+            """worstLine"":" & Js(worstLine) & "," &
+            """worstBD"":" & Math.Round(worstBD, 1).ToString(ic) & "," &
+            """topIssue"":" & Js(topIssue) & "}"
     End Sub
 
     ' ── EXTERNAL LINKS PageMethods ─────────────────────────────────────────
@@ -276,16 +429,12 @@ Partial Public Class home1
     "icon NVARCHAR(100) DEFAULT 'bi-globe', " &
     "created_by NVARCHAR(100) " &
     "); END"
-
-
         Using cmd As New SqlCommand(sql, cn)
             cmd.ExecuteNonQuery()
         End Using
     End Sub
 
-    ' ── Helper: get connection string safely for Shared methods ───────────────
     Private Shared Function GetCS() As String
-        ' Try named connection string first; fall back to hardcoded value
         Try
             Dim entry = System.Configuration.ConfigurationManager.ConnectionStrings("DB_Drive1")
             If entry IsNot Nothing AndAlso Not String.IsNullOrWhiteSpace(entry.ConnectionString) Then
@@ -318,7 +467,6 @@ Partial Public Class home1
                 End Using
             End Using
         Catch ex As Exception
-            ' Return empty on error — JS falls back to localStorage
         End Try
         Return list
     End Function
@@ -326,13 +474,10 @@ Partial Public Class home1
     <WebMethod()>
     Public Shared Function SaveExtLinks(jsonLinks As String) As String
         Dim cs As String = GetCS()
-
         Try
             Dim items As List(Of ExtLinkItem) = ParseExtLinksJson(jsonLinks)
-
             Using cn As New SqlConnection(cs)
                 cn.Open()
-
                 Dim ensureSql As String =
                 "IF OBJECT_ID('tbl_HomeExtLinks','U') IS NULL " &
                 "BEGIN " &
@@ -344,73 +489,51 @@ Partial Public Class home1
                 "icon NVARCHAR(100) DEFAULT 'bi-globe', " &
                 "created_by NVARCHAR(100) " &
                 "); END"
-
-
                 Using cmdEnsure As New SqlCommand(ensureSql, cn)
                     cmdEnsure.ExecuteNonQuery()
                 End Using
-
                 Using cmdClear As New SqlCommand("DELETE FROM tbl_HomeExtLinks", cn)
                     cmdClear.ExecuteNonQuery()
                 End Using
-
                 Dim orderIdx As Integer = 0
-
                 For Each it In items
                     Using cmd As New SqlCommand(
                     "INSERT INTO tbl_HomeExtLinks (sort_order, title, url, icon, created_by) " &
                     "VALUES (@o, @t, @u, @i, 'home')", cn)
-
                         cmd.Parameters.AddWithValue("@o", orderIdx)
                         cmd.Parameters.AddWithValue("@t", If(it.title, ""))
                         cmd.Parameters.AddWithValue("@u", If(it.url, ""))
                         cmd.Parameters.AddWithValue("@i", If(it.icon, "bi-globe"))
                         cmd.ExecuteNonQuery()
                     End Using
-
                     orderIdx += 1
                 Next
             End Using
-
             Return "OK"
-
         Catch ex As Exception
             Return "ERR:" & ex.Message
         End Try
     End Function
 
-
     Private Shared Function ParseExtLinksJson(json As String) As List(Of ExtLinkItem)
         Dim result As New List(Of ExtLinkItem)
-
-        If String.IsNullOrWhiteSpace(json) OrElse json.Trim() = "[]" Then
-            Return result
-        End If
-
+        If String.IsNullOrWhiteSpace(json) OrElse json.Trim() = "[]" Then Return result
         Try
             Dim ser As New System.Web.Script.Serialization.JavaScriptSerializer()
             Dim arr = ser.Deserialize(Of Object())(json)
-
             For Each o As Object In arr
                 Dim dict = TryCast(o, Dictionary(Of String, Object))
                 If dict Is Nothing Then Continue For
-
                 Dim item As New ExtLinkItem With {
-                .title = If(dict.ContainsKey("title"), dict("title")?.ToString(), ""),
-                .url = If(dict.ContainsKey("url"), dict("url")?.ToString(), ""),
-                .icon = If(dict.ContainsKey("icon"), dict("icon")?.ToString(), "bi-globe2")
-            }
-
-                If Not String.IsNullOrWhiteSpace(item.title) Then
-                    result.Add(item)
-                End If
+                    .title = If(dict.ContainsKey("title"), dict("title")?.ToString(), ""),
+                    .url = If(dict.ContainsKey("url"), dict("url")?.ToString(), ""),
+                    .icon = If(dict.ContainsKey("icon"), dict("icon")?.ToString(), "bi-globe2")
+                }
+                If Not String.IsNullOrWhiteSpace(item.title) Then result.Add(item)
             Next
-
         Catch ex As Exception
-            'Throw New Exception("JSON_PARSE_FAILED: " & ex.Message)
             Return result
         End Try
-
         Return result
     End Function
 
@@ -419,6 +542,5 @@ Partial Public Class home1
         Public Property url As String
         Public Property icon As String
     End Class
-
 
 End Class

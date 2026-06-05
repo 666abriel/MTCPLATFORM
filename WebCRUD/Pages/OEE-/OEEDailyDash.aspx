@@ -33,7 +33,7 @@ a{text-decoration:none;color:inherit;}
 ::-webkit-scrollbar{width:4px;height:4px;}
 ::-webkit-scrollbar-thumb{background:var(--b3);border-radius:4px;}
 .hdr-frame{width:100%;border:none;display:block;height:73px;line-height:0;vertical-align:top;}
-main{padding:0 20px 28px;}
+main{padding:0 20px 28px;min-height:calc(100vh - 73px);}
 #loadBar{position:fixed;top:0;left:0;height:2px;width:0;z-index:9999;
   background:linear-gradient(90deg,var(--accent),var(--blue));visibility:hidden;}
 
@@ -71,13 +71,12 @@ main{padding:0 20px 28px;}
   font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--b2);transition:all .18s;white-space:nowrap;}
 .btn-ref:hover{background:var(--accent);color:#fff;}
 .meta-lbl{margin-left:auto;font-size:11px;color:var(--t3);}
-/* Period filter section labels */
 .fpill-lbl{font-size:10px;font-weight:600;background:rgba(0,200,150,.1);
   color:var(--accent);padding:2px 7px;border-radius:4px;white-space:nowrap;}
 
 /* ── PAGES ── */
 .page{display:none;animation:fadeUp .22s ease;}
-.page.on{display:block;}
+.page.on{display:block;flex:1;}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px;}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px;}
@@ -100,13 +99,16 @@ main{padding:0 20px 28px;}
 .kpi{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--r-lg);
   padding:16px 18px 14px;border-left:3px solid var(--kc,var(--accent));position:relative;overflow:hidden;
   transition:transform .18s,box-shadow .18s;}
+.kpi-2{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--r-lg);
+  padding:16px 18px 14px;border-left:3px solid var(--kc,var(--accent));position:relative;overflow:hidden;
+  transition:transform .18s,box-shadow .18s; width: 100%; display: block;}
 .kpi:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(0,0,0,.32);}
 .kpi::before{content:'';position:absolute;top:-20px;right:-20px;width:90px;height:90px;
   background:radial-gradient(circle at 70% 30%,var(--kc,var(--accent)) 0%,transparent 65%);opacity:.08;}
 .kpi-icon{font-size:18px;margin-bottom:8px;display:block;}
 .kpi-lbl{font-size:10px;font-weight:600;color:var(--t3);letter-spacing:.5px;text-transform:uppercase;}
 .kpi-val{font-size:26px;font-weight:700;color:var(--t1);margin:4px 0;line-height:1.1;}
-.kpi-track{height:3px;background:var(--bg3);border-radius:2px;margin:6px 0;}
+.kpi-track{height:3px;background:var(--bg3);border-radius:2px;margin:6px 0;overflow:hidden;}
 .kpi-fill{height:100%;border-radius:2px;background:var(--kc,var(--accent));transition:width .7s cubic-bezier(.4,0,.2,1);}
 .kpi-hint{font-size:10px;color:var(--t3);}
 
@@ -238,7 +240,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
 
   <div class="fb-sep"></div>
 
-  <!-- ─ DAILY: date pickers ─────────────────────────── -->
+  <!-- ─ DAILY ─ -->
   <div id="fDay" style="display:flex;align-items:center;gap:6px">
     <span class="fpill-lbl" style="font-size:9px">DATE</span>
     <input type="date" class="inp-date" id="inpFrom" onchange="setDateFrom(this.value)"/>
@@ -246,7 +248,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
     <input type="date" class="inp-date" id="inpTo"   onchange="setDateTo(this.value)"/>
   </div>
 
-  <!-- ─ WEEKLY: WK + Year pickers ─────────────────── -->
+  <!-- ─ WEEKLY ─ -->
   <div id="fWeek" style="display:none;align-items:center;gap:5px">
     <span class="fpill-lbl" style="font-size:9px">WK</span>
     <input type="number" class="inp-sm" id="inpFromWk" min="1" max="53" value="1"
@@ -258,7 +260,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
     <select class="fsel" id="inpToWkYr" style="width:72px" onchange="syncWeekDates()"></select>
   </div>
 
-  <!-- ─ MONTHLY: month + year selects ─────────────── -->
+  <!-- ─ MONTHLY ─ -->
   <div id="fMon" style="display:none;align-items:center;gap:5px">
     <span class="fpill-lbl" style="font-size:9px">MONTH</span>
     <select class="fsel" id="inpFromMo" style="width:68px" onchange="syncMonthDates()"></select>
@@ -268,7 +270,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
     <select class="fsel" id="inpToMoYr" style="width:68px" onchange="syncMonthDates()"></select>
   </div>
 
-  <!-- ─ YEARLY: year selects ───────────────────────── -->
+  <!-- ─ YEARLY ─ -->
   <div id="fYr" style="display:none;align-items:center;gap:5px">
     <span class="fpill-lbl" style="font-size:9px">YEAR</span>
     <select class="fsel" id="inpFromYr" style="width:72px" onchange="syncYearDates()"></select>
@@ -342,10 +344,9 @@ tbody td{padding:7px 12px;color:var(--t2);}
 </div>
 
 <!-- ══════ PAGE: STATION DETAIL ══════ -->
+<!-- CHANGE 2: Removed selStLine filter div -->
 <div class="page" id="pg-station">
   <div class="lfrow">
-    <div style="display:flex;align-items:center;gap:6px"><span class="fb-lbl">Line</span>
-      <select class="fsel" id="selStLine" onchange="renderStTable()"><option value="">All Lines</option></select></div>
     <div style="display:flex;align-items:center;gap:6px"><span class="fb-lbl">Sort by</span>
       <select class="fsel" id="selSort" onchange="renderStTable()">
         <option value="oee">OEE%</option><option value="avail">Availability</option>
@@ -483,8 +484,6 @@ tbody td{padding:7px 12px;color:var(--t2);}
   <div class="lfrow">
     <div style="display:flex;align-items:center;gap:6px"><span class="fb-lbl">Issue</span>
       <select class="fsel" id="selIncIss" onchange="renderInc()"><option value="">All Issues</option></select></div>
-    <div style="display:flex;align-items:center;gap:6px"><span class="fb-lbl">Line</span>
-      <select class="fsel" id="selIncLine" onchange="renderInc()"><option value="">All Lines</option></select></div>
     <div style="display:flex;align-items:center;gap:6px"><span class="fb-lbl">Min BD(h)</span>
       <select class="fsel" id="selMinBD" onchange="renderInc()">
         <option value="0">All</option><option value="0.5">≥0.5h</option><option value="1">≥1h</option><option value="2">≥2h</option>
@@ -502,7 +501,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
   </div>
 </div>
 
-<!-- ══════ PAGE: HOURS SUMMARY (NEW) ══════ -->
+<!-- ══════ PAGE: HOURS SUMMARY ══════ -->
 <div class="page" id="pg-hours">
   <div class="lfrow" style="margin-bottom:14px">
     <span style="font-size:14px;font-weight:600;color:var(--t1)">📈 Production Hours Summary</span>
@@ -556,7 +555,6 @@ tbody td{padding:7px 12px;color:var(--t2);}
 
     <!-- Right: summary table + chart -->
     <div style="display:flex;flex-direction:column;gap:12px">
-      <!-- Summary table (like reference image) -->
       <div class="card">
         <div class="card-header" style="padding-bottom:6px">
           <div class="card-title">Hours Breakdown</div>
@@ -576,7 +574,6 @@ tbody td{padding:7px 12px;color:var(--t2);}
         </div>
       </div>
 
-      <!-- Stacked bar chart per day -->
       <div class="card">
         <div class="card-header">
           <div>
@@ -590,7 +587,6 @@ tbody td{padding:7px 12px;color:var(--t2);}
         </div>
       </div>
 
-      <!-- Workstation State timeline -->
       <div class="card">
         <div class="card-header">
           <div>
@@ -636,8 +632,8 @@ tbody td{padding:7px 12px;color:var(--t2);}
     /* ── INIT ────────────────────────────────────────────── */
     document.addEventListener('DOMContentLoaded', () => {
         restoreTheme();
-        initPeriodFilter();      // build week/month/year selects + show correct row
-        initDateInputsDaily();   // sync daily pickers with hidden fields
+        initPeriodFilter();
+        initDateInputsDaily();
         loadData();
         initThemeSync();
         window.addEventListener('load', () => {
@@ -654,7 +650,6 @@ tbody td{padding:7px 12px;color:var(--t2);}
     function initPeriodFilter() {
         const now = new Date();
         const yr = now.getFullYear();
-        // Build year options 2019 … yr+1
         const yrs = [];
         for (let y = 2019; y <= yr + 1; y++) yrs.push(y);
 
@@ -669,7 +664,6 @@ tbody td{padding:7px 12px;color:var(--t2);}
             });
         });
 
-        // Month selects
         const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         [['inpFromMo', 0], ['inpToMo', now.getMonth()]].forEach(([id, def]) => {
             const el = document.getElementById(id); if (!el) return;
@@ -682,24 +676,15 @@ tbody td{padding:7px 12px;color:var(--t2);}
             });
         });
 
-        // Week defaults
         const curWk = getISOWeek(now);
         const fwEl = document.getElementById('inpFromWk');
         const twEl = document.getElementById('inpToWk');
-        //if (fwEl) fwEl.value = 1;
-        //if (twEl) twEl.value = curWk;
         if (fwEl && !fwEl.value) fwEl.value = 1;
         if (twEl && !twEl.value) twEl.value = curWk;
 
-        // Show correct filter row
         const p = hfV('<%= hfPeriod.ClientID %>') || 'daily';
         showFilterForPeriod(p);
-
-        // ✅ SET semua UI dari hidden field
         syncUIFromHidden();
-
-
-        // Sync period pills
         document.querySelectorAll('.pill').forEach(el =>
             el.classList.toggle('on', el.textContent.trim().toLowerCase() === p));
     }
@@ -707,46 +692,24 @@ tbody td{padding:7px 12px;color:var(--t2);}
     function syncUIFromHidden() {
         const from = hfV('<%= hfDateFrom.ClientID %>');
         const to = hfV('<%= hfDateTo.ClientID %>');
-
         if (!from || !to) return;
-
         const f = new Date(from);
         const t = new Date(to);
-
-        // ✅ daily
         const elF = document.getElementById('inpFrom');
         const elT = document.getElementById('inpTo');
         if (elF) elF.value = from;
         if (elT) elT.value = to;
-
-        // ✅ weekly
-        const fw = getISOWeek(f);
-        const tw = getISOWeek(t);
-
-        if (document.getElementById('inpFromWk'))
-            document.getElementById('inpFromWk').value = fw;
-        if (document.getElementById('inpFromWkYr'))
-            document.getElementById('inpFromWkYr').value = f.getFullYear();
-        if (document.getElementById('inpToWk'))
-            document.getElementById('inpToWk').value = tw;
-        if (document.getElementById('inpToWkYr'))
-            document.getElementById('inpToWkYr').value = t.getFullYear();
-
-        // ✅ monthly
-        if (document.getElementById('inpFromMo'))
-            document.getElementById('inpFromMo').value = f.getMonth() + 1;
-        if (document.getElementById('inpFromMoYr'))
-            document.getElementById('inpFromMoYr').value = f.getFullYear();
-        if (document.getElementById('inpToMo'))
-            document.getElementById('inpToMo').value = t.getMonth() + 1;
-        if (document.getElementById('inpToMoYr'))
-            document.getElementById('inpToMoYr').value = t.getFullYear();
-
-        // ✅ yearly
-        if (document.getElementById('inpFromYr'))
-            document.getElementById('inpFromYr').value = f.getFullYear();
-        if (document.getElementById('inpToYr'))
-            document.getElementById('inpToYr').value = t.getFullYear();
+        const fw = getISOWeek(f), tw = getISOWeek(t);
+        if (document.getElementById('inpFromWk')) document.getElementById('inpFromWk').value = fw;
+        if (document.getElementById('inpFromWkYr')) document.getElementById('inpFromWkYr').value = f.getFullYear();
+        if (document.getElementById('inpToWk')) document.getElementById('inpToWk').value = tw;
+        if (document.getElementById('inpToWkYr')) document.getElementById('inpToWkYr').value = t.getFullYear();
+        if (document.getElementById('inpFromMo')) document.getElementById('inpFromMo').value = f.getMonth() + 1;
+        if (document.getElementById('inpFromMoYr')) document.getElementById('inpFromMoYr').value = f.getFullYear();
+        if (document.getElementById('inpToMo')) document.getElementById('inpToMo').value = t.getMonth() + 1;
+        if (document.getElementById('inpToMoYr')) document.getElementById('inpToMoYr').value = t.getFullYear();
+        if (document.getElementById('inpFromYr')) document.getElementById('inpFromYr').value = f.getFullYear();
+        if (document.getElementById('inpToYr')) document.getElementById('inpToYr').value = t.getFullYear();
     }
 
     function showFilterForPeriod(p) {
@@ -758,7 +721,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
 
     function initDateInputsDaily() {
         const hfF = '<%= hfDateFrom.ClientID %>';
-    const hfT = '<%= hfDateTo.ClientID %>';
+        const hfT = '<%= hfDateTo.ClientID %>';
         const now = new Date(), y = now.getFullYear();
         const f = hfV(hfF) || `${y}-01-01`;
         const t = hfV(hfT) || toISO(now);
@@ -770,7 +733,6 @@ tbody td{padding:7px 12px;color:var(--t2);}
         document.getElementById(hfT).value = t;
     }
 
-    /* ── ISO week helpers ─────────────────────────────── */
     function getISOWeek(d) {
         const dt = new Date(d); dt.setHours(0, 0, 0, 0);
         dt.setDate(dt.getDate() + 3 - (dt.getDay() + 6) % 7);
@@ -778,7 +740,6 @@ tbody td{padding:7px 12px;color:var(--t2);}
         return 1 + Math.round(((dt - wk1) / 86400000 - 3 + (wk1.getDay() + 6) % 7) / 7);
     }
     function isoWeekMonday(yr, wk) {
-        // Monday of ISO week wk in year yr
         const jan4 = new Date(yr, 0, 4);
         const d = new Date(jan4);
         d.setDate(jan4.getDate() - (jan4.getDay() || 7) + 1 + (wk - 1) * 7);
@@ -790,7 +751,6 @@ tbody td{padding:7px 12px;color:var(--t2);}
         return d;
     }
 
-    /* ── Period sync functions ─────────────────────────── */
     let _deb = null;
     const hfFromId = '<%= hfDateFrom.ClientID %>';
     const hfToId = '<%= hfDateTo.ClientID %>';
@@ -821,21 +781,17 @@ tbody td{padding:7px 12px;color:var(--t2);}
         document.getElementById(hfToId).value = `${ty}-12-31`;
         schedPB();
     }
-    function schedPB() {
-        clearTimeout(_deb); _deb = setTimeout(triggerPB, 450);
-    }
+    function schedPB() { clearTimeout(_deb); _deb = setTimeout(triggerPB, 450); }
 
-    /* ── Period pill click ───────────────────────────── */
     function setPeriod(p, el) {
         document.getElementById('<%= hfPeriod.ClientID %>').value = p;
         document.querySelectorAll('.pill').forEach(x => x.classList.remove('on'));
         el.classList.add('on');
         showFilterForPeriod(p);
-        // Compute date range for the new period before posting
         if (p === 'weekly') syncWeekDates();
         else if (p === 'monthly') syncMonthDates();
         else if (p === 'yearly') syncYearDates();
-        else schedPB();  // daily: use existing dates
+        else schedPB();
     }
     function setDateFrom(v) {
         document.getElementById(hfFromId).value = v;
@@ -847,7 +803,6 @@ tbody td{padding:7px 12px;color:var(--t2);}
     }
     function triggerPB() { setLoading(true); __doPostBack('<%= fMain.ClientID %>', ''); }
 
-    /* ── Helpers ─────────────────────────────────────── */
     const toISO = d => { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
     const hfV = id => (document.getElementById(id) || {}).value || '';
     const pJ = (s, fb) => { try { return s && s.length > 2 ? JSON.parse(s) : fb; } catch { return fb; } };
@@ -858,759 +813,762 @@ tbody td{padding:7px 12px;color:var(--t2);}
     function loadData() {
         setLoading(true);
         D.oee = pJ(hfV('<%= hfOEE.ClientID %>'), []);
-    D.trend = pJ(hfV('<%= hfTrend.ClientID %>'), []);
-    D.lineSumm = pJ(hfV('<%= hfLineSumm.ClientID %>'), []);
-    D.andonLine = pJ(hfV('<%= hfAndonLine.ClientID %>'), []);
-    D.andonIssue = pJ(hfV('<%= hfAndonIssue.ClientID %>'), []);
-  D.andonPrd   = pJ(hfV('<%= hfAndonPrd.ClientID %>'), []);
-  D.andonShift = pJ(hfV('<%= hfAndonShift.ClientID %>'), []);
-  D.andonILW   = pJ(hfV('<%= hfAndonILW.ClientID %>'), []);
-  D.mttr       = pJ(hfV('<%= hfMTTR.ClientID %>'), []);
-  D.incidents  = pJ(hfV('<%= hfIncidents.ClientID %>'), []);
-  D.kpis       = pJ(hfV('<%= hfKPIs.ClientID %>'), {});
-  D.meta       = pJ(hfV('<%= hfMeta.ClientID %>'), {});
-  D.hours      = pJ(hfV('<%= hfHoursSummary.ClientID %>'), []);
-  D.wsState    = pJ(hfV('<%= hfWorkstationState.ClientID %>'), []);
+        D.trend = pJ(hfV('<%= hfTrend.ClientID %>'), []);
+        D.lineSumm = pJ(hfV('<%= hfLineSumm.ClientID %>'), []);
+        D.andonLine = pJ(hfV('<%= hfAndonLine.ClientID %>'),  []);
+        D.andonIssue = pJ(hfV('<%= hfAndonIssue.ClientID %>'), []);
+        D.andonPrd   = pJ(hfV('<%= hfAndonPrd.ClientID %>'),   []);
+        D.andonShift = pJ(hfV('<%= hfAndonShift.ClientID %>'), []);
+        D.andonILW   = pJ(hfV('<%= hfAndonILW.ClientID %>'),   []);
+        D.mttr       = pJ(hfV('<%= hfMTTR.ClientID %>'),       []);
+        D.incidents  = pJ(hfV('<%= hfIncidents.ClientID %>'),  []);
+        D.kpis       = pJ(hfV('<%= hfKPIs.ClientID %>'),       {});
+        D.meta       = pJ(hfV('<%= hfMeta.ClientID %>'),       {});
+        D.hours      = pJ(hfV('<%= hfHoursSummary.ClientID %>'),    []);
+        D.wsState    = pJ(hfV('<%= hfWorkstationState.ClientID %>'), []);
 
-  populateFilters();
-  renderAll();
-  restoreTab();
-  setLoading(false);
-  document.getElementById('metaLbl').textContent =
-    `Updated: ${D.meta.updated||'—'} · ${D.meta.rangeLabel||''}`;
-  const err = D.meta.error ? ` ⚠ ${D.meta.error}` : '';
-  notify(`Loaded · ${D.oee.length} station rows · ${D.andonLine.reduce((s,r)=>s+r.ev,0)} events${err}`,
-         D.meta.error?'err':'ok');
-}
-
-function populateFilters() {
-  const lines = [...new Set(D.oee.map(r=>r.line))].sort();
-  const sl = document.getElementById('selStLine');
-  if(sl) sl.innerHTML='<option value="">All Lines</option>'+lines.map(l=>`<option>${l}</option>`).join('');
-  const is=[...new Set(D.incidents.map(r=>r.issue))].sort();
-  const il=[...new Set(D.incidents.map(r=>r.line))].sort();
-  const si=document.getElementById('selIncIss'); if(si) si.innerHTML='<option value="">All Issues</option>'+is.map(x=>`<option>${x}</option>`).join('');
-  const sil=document.getElementById('selIncLine'); if(sil) sil.innerHTML='<option value="">All Lines</option>'+il.map(x=>`<option>${x}</option>`).join('');
-}
-
-function renderAll() {
-  renderKPIs(); renderTrend(); renderRadar(); renderGauges();
-  renderDtLine(); renderLineSumm(); renderAndonTrend(); renderShift('cShiftOv','shiftGaugeOv');
-  renderStTable(); renderScatter(); renderStRank();
-  renderAndonKPIs(); renderAndonLine(); renderShift('cShift','shiftGauge');
-  renderAndonPrd(); renderAndonLineTable();
-  renderMTTR(); renderMTTRTable();
-  renderIssueBar(); renderIssuePie(); renderIssueGauge(); renderIssueTable();
-  renderMatrix(); renderInc();
-  renderHours();
-  updateSubs();
-}
-
-function updateSubs() {
-  const r=D.meta.rangeLabel||'—', p=D.meta.period||'daily';
-  document.getElementById('trendSub').textContent=`${cap(p)} · ${r}`;
-  document.getElementById('lineSummSub').textContent=r;
-  document.getElementById('andonLineSub').textContent=r;
-  document.getElementById('mxSub').textContent=r;
-}
-const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-
-/* ── Colours ─────────────────────────────────────── */
-const PAL=['#00c896','#0ea5e9','#22c55e','#f59e0b','#14b8a6','#3b82f6',
-           '#84cc16','#06b6d4','#f97316','#a3e635','#38bdf8','#10b981'];
-function cc() {
-  const dark=document.documentElement.getAttribute('data-theme')!=='light';
-  return dark?{grid:'rgba(255,255,255,.05)',text:'#3d647e',bg:'transparent'}
-             :{grid:'rgba(0,0,0,.07)',text:'#6090b0',bg:'transparent'};
-}
-function mkChart(id,cfg) {
-  const el=document.getElementById(id); if(!el) return;
-  if(CHARTS[id]){CHARTS[id].destroy();delete CHARTS[id];}
-  CHARTS[id]=new Chart(el,cfg); return CHARTS[id];
-}
-
-/* ══════════════════════════════════════════════════════
-   OVERVIEW
-══════════════════════════════════════════════════════ */
-function renderKPIs() {
-  const k=D.kpis;
-  const items=[
-    {lbl:'Avg OEE',val:fmt1(k.avgOEE)+'%',fill:k.avgOEE,c:'#00c896',sub:`Target 65% · ${k.stationCount||0} stations`,icon:'📊'},
-    {lbl:'Availability',val:fmt1(k.avgAvail)+'%',fill:k.avgAvail,c:'#0ea5e9',sub:`${k.lineCount||0} production lines`,icon:'✅'},
-    {lbl:'Performance',val:fmt1(k.avgPerf)+'%',fill:k.avgPerf,c:'#22c55e',sub:'RT / UPT',icon:'⚡'},
-    {lbl:'Quality',val:fmt1(k.avgQual)+'%',fill:k.avgQual,c:'#f59e0b',sub:'UT Good / RT',icon:'💎'},
-    {lbl:'Total DT',val:fmt1(k.totalDT)+'h',fill:Math.min((k.totalDT||0)/300*100,100),c:'#ef4444',sub:D.meta.rangeLabel||'—',icon:'⏱️'},
-    {lbl:'Total Events',val:fmtN(k.totalEv),fill:Math.min((k.totalEv||0)/1200*100,100),c:'#14b8a6',sub:`Avg ${fmt2(k.avgBD)}h/event`,icon:'🔔'},
-    {lbl:'Days w/Data',val:fmtN(k.dateCnt),fill:Math.min((k.dateCnt||0)/365*100,100),c:'#3b82f6',sub:'Production days in range',icon:'📅'},
-    {lbl:'Best Line',val:(k.bestLine||'—').substring(0,14),fill:100,c:'#84cc16',sub:'Highest avg OEE',icon:'🏆'},
-  ];
-  document.getElementById('kpiGrid').innerHTML=items.map(i=>`
-  <div class="kpi" style="--kc:${i.c}">
-    <span class="kpi-icon">${i.icon}</span>
-    <div class="kpi-lbl">${i.lbl}</div>
-    <div class="kpi-val" style="font-size:${String(i.val).length>7?'18px':'26px'}">${i.val}</div>
-    <div class="kpi-track"><div class="kpi-fill" style="width:${Math.min(i.fill||0,100)}%"></div></div>
-    <div class="kpi-hint">${i.sub}</div>
-  </div>`).join('');
-}
-function renderTrend() {
-  const c=cc();
-  const labels=[...new Set(D.trend.map(r=>r.label))];
-  const lm={}; D.trend.forEach(r=>{if(!lm[r.line])lm[r.line]={};lm[r.line][r.label]=r.oee||0;});
-  const lines=Object.keys(lm).slice(0,8);
-  const ds=lines.map((ln,i)=>({label:ln,tension:.35,pointRadius:3,borderWidth:2,
-    borderColor:PAL[i%PAL.length],backgroundColor:PAL[i%PAL.length]+'18',
-    data:labels.map(lb=>lm[ln][lb]||0)}));
-  mkChart('cTrend',{type:'line',data:{labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{display:false}},
-    scales:{x:{ticks:{color:c.text,font:{size:9,family:'Poppins'},maxTicksLimit:12},grid:{color:c.grid}},
-            y:{min:0,max:110,ticks:{color:c.text,font:{size:9},callback:v=>v+'%'},grid:{color:c.grid}}}}});
-  document.getElementById('trendLegend').innerHTML=lines.map((l,i)=>
-    `<span class="leg-i"><span class="leg-dot" style="background:${PAL[i%PAL.length]}"></span>${l}</span>`).join('');
-}
-function renderRadar() {
-  const c=cc(); const valid=D.oee.filter(r=>r.spt>0);
-  const avg=key=>{const v=valid.map(r=>r[key]||0).filter(x=>x>0);return v.length?(v.reduce((s,x)=>s+x,0)/v.length).toFixed(1):0;};
-  mkChart('cRadar',{type:'radar',
-    data:{labels:['Availability','Performance','Quality','OEE'],datasets:[{label:'Avg',
-      data:[avg('avail'),avg('perf'),avg('qual'),avg('oee')],
-      borderColor:'#00c896',backgroundColor:'rgba(0,200,150,.12)',pointBackgroundColor:'#00c896',pointRadius:4}]},
-    options:{responsive:true,maintainAspectRatio:false,
-      scales:{r:{min:0,max:100,ticks:{stepSize:25,color:c.text,font:{size:9},backdropColor:'transparent'},
-        grid:{color:c.grid},pointLabels:{color:c.text,font:{size:10,family:'Poppins'}}}},
-      plugins:{legend:{display:false}}}});
-}
-function renderGauges() {
-  const valid=D.oee.filter(r=>r.spt>0);
-  const avg=key=>{const v=valid.map(r=>r[key]||0).filter(x=>x>0);return v.length?(v.reduce((s,x)=>s+x,0)/v.length):0;};
-  const items=[{lbl:'Availability',val:avg('avail'),c:'#0ea5e9'},{lbl:'Performance',val:avg('perf'),c:'#22c55e'},
-               {lbl:'Quality',val:avg('qual'),c:'#f59e0b'},{lbl:'OEE',val:avg('oee'),c:'#00c896',bold:true}];
-  document.getElementById('gaugeList').innerHTML=items.map(it=>`
-  <div class="g-row">
-    <span class="g-lbl" style="${it.bold?'font-weight:600;color:var(--t1)':''}">${it.lbl}</span>
-    <div class="g-outer"><div class="g-inner" style="width:${Math.min(it.val,100)}%;background:${it.c}"></div></div>
-    <span class="g-pct" style="color:${it.c};${it.bold?'font-size:13px':''}">${fmt1(it.val)}%</span>
-  </div>`).join('');
-}
-function renderDtLine() {
-  const c=cc();const tot={};D.andonLine.forEach(r=>{tot[r.line]=(tot[r.line]||0)+r.bd;});
-  const s=Object.entries(tot).sort((a,b)=>b[1]-a[1]).slice(0,14);
-  mkChart('cDtLine',{type:'bar',data:{labels:s.map(([l])=>l),datasets:[{label:'BD Hours',
-    data:s.map(([,v])=>+v.toFixed(2)),backgroundColor:s.map((_,i)=>PAL[i%PAL.length]+'bb'),borderRadius:5}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
-      scales:{x:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}},y:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}}}}});
-}
-function renderLineSumm() {
-  const oc=v=>v>=65?'b-teal':v>=50?'b-warn':v>0?'b-red':'';
-  document.getElementById('tbLine').innerHTML=D.lineSumm.length
-    ?D.lineSumm.map(r=>`<tr><td class="hi">${r.line}</td><td class="tr">${r.stations}</td>
-      <td class="tr">${fmtPct(r.avail)}</td><td class="tr">${fmtPct(r.perf)}</td><td class="tr">${fmtPct(r.qual)}</td>
-      <td class="tr"><span class="badge ${oc(r.oee)}">${fmt1(r.oee)}%</span></td>
-      <td class="mono" style="color:${r.dt>0?'var(--danger)':'var(--t3)'}">${fmt2(r.dt)}</td></tr>`).join('')
-    :'<tr><td colspan="7"><div class="empty"><div class="empty-icon">📊</div>No data</div></td></tr>';
-}
-function renderAndonTrend() {
-  const c=cc();
-  mkChart('cAndonTrend',{data:{labels:D.andonPrd.map(r=>r.label),datasets:[
-    {type:'bar',label:'Events',data:D.andonPrd.map(r=>r.ev),backgroundColor:'rgba(0,200,150,.3)',yAxisID:'y2',order:2},
-    {type:'line',label:'BD Hrs',data:D.andonPrd.map(r=>r.bd),borderColor:'#ef4444',backgroundColor:'rgba(239,68,68,.08)',
-     fill:true,tension:.3,pointRadius:4,pointBackgroundColor:'#ef4444',yAxisID:'y1',order:1}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
-      scales:{y1:{type:'linear',position:'left',ticks:{color:'#ef4444',font:{size:9},callback:v=>v+'h'},grid:{color:c.grid}},
-              y2:{type:'linear',position:'right',ticks:{color:'#00c896',font:{size:9}},grid:{display:false}},
-              x:{ticks:{color:c.text,font:{size:9},maxTicksLimit:14},grid:{color:c.grid}}}}});
-}
-function renderShift(chartId,gaugeId) {
-  const SC=['#0ea5e9','#00c896','#f59e0b'];
-  const labels=D.andonShift.map(r=>'Shift '+r.sh);const data=D.andonShift.map(r=>r.bd);
-  const total=data.reduce((s,v)=>s+v,0);
-  mkChart(chartId,{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:SC,borderWidth:0,hoverOffset:4}]},
-    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.label+': '+fmt1(ctx.parsed)+'h'}}}}});
-  const el=document.getElementById(gaugeId);
-  if(el) el.innerHTML=D.andonShift.map((r,i)=>`<div class="g-row">
-    <span class="g-lbl">Shift ${r.sh}</span>
-    <div class="g-outer"><div class="g-inner" style="width:${total>0?r.bd/total*100:0}%;background:${SC[i]}"></div></div>
-    <span class="g-pct" style="color:${SC[i]}">${fmt1(r.bd)}h</span></div>`).join('');
-}
-
-/* ══════════════════════════════════════════════════════
-   STATION DETAIL
-══════════════════════════════════════════════════════ */
-function renderStTable() {
-  const lf=document.getElementById('selStLine')?.value||'';
-  const sf=document.getElementById('selSort')?.value||'oee';
-  const mf=parseFloat(document.getElementById('selMinOEE')?.value||'0');
-  let rows=D.oee.filter(r=>(!lf||r.line===lf)&&(mf===0||r.oee>=mf));
-  rows.sort((a,b)=>(b[sf]||0)-(a[sf]||0));
-  document.getElementById('stCnt').textContent=rows.length+' rows';
-  const oc=v=>v>=65?'b-teal':v>=50?'b-warn':v>0?'b-red':'';
-  document.getElementById('tbStation').innerHTML=rows.length
-    ?rows.map((r,i)=>`<tr><td class="dim">${i+1}</td>
-      <td class="dim" style="white-space:nowrap">${r.dateLabel}</td>
-      <td class="hi">${r.line}</td><td>${r.station}</td>
-      <td class="mono">${fmt3(r.spt)}</td>
-      <td class="mono" style="color:${r.dt>0?'var(--danger)':'var(--t3)'}">${fmt3(r.dt)}</td>
-      <td class="mono">${fmt3(r.upt)}</td><td class="mono">${fmt3(r.rt)}</td>
-      <td class="mono" style="color:var(--green)">${fmt3(r.utGood)}</td>
-      <td class="mono" style="color:var(--danger)">${fmt3(r.utBad)}</td>
-      <td class="tr">${fmtPct(r.avail)}</td><td class="tr">${fmtPct(r.perf)}</td>
-      <td class="tr">${fmtPct(r.qual)}</td>
-      <td class="tr"><span class="badge ${oc(r.oee)}">${r.oee>0?fmt1(r.oee)+'%':'—'}</span></td>
-    </tr>`).join('')
-    :'<tr><td colspan="14"><div class="empty"><div class="empty-icon">🔍</div>No data</div></td></tr>';
-}
-function renderScatter() {
-  const c=cc();const pts=D.oee.filter(r=>r.spt>0&&r.avail>0&&r.oee>0).map(r=>({x:r.avail,y:r.oee,label:r.station}));
-  mkChart('cScatter',{type:'scatter',data:{datasets:[{label:'Station',data:pts,backgroundColor:'rgba(0,200,150,.55)',pointRadius:5,pointHoverRadius:7}]},
-    options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw.label}: A=${fmt1(ctx.raw.x)}% OEE=${fmt1(ctx.raw.y)}%`}}},
-      scales:{x:{title:{display:true,text:'Availability %',color:c.text,font:{size:10}},ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}},
-              y:{title:{display:true,text:'OEE %',color:c.text,font:{size:10}},ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}}}}});
-}
-function renderStRank() {
-  const c=cc();const stMap={};
-  D.oee.filter(r=>r.spt>0).forEach(r=>{if(!stMap[r.station])stMap[r.station]=[];stMap[r.station].push(r.oee||0);});
-  const avg=arr=>arr.length?(arr.reduce((s,v)=>s+v,0)/arr.length).toFixed(1):0;
-  const sorted=Object.entries(stMap).map(([s,v])=>({s,oee:+avg(v)})).sort((a,b)=>b.oee-a.oee).slice(0,15);
-  mkChart('cStRank',{type:'bar',data:{labels:sorted.map(r=>r.s),datasets:[{label:'Avg OEE%',data:sorted.map(r=>r.oee),
-    backgroundColor:sorted.map(r=>r.oee>=65?'rgba(0,200,150,.75)':r.oee>=50?'rgba(245,158,11,.75)':'rgba(239,68,68,.75)'),borderRadius:4}]},
-    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
-      scales:{x:{min:0,max:110,ticks:{color:c.text,font:{size:9},callback:v=>v+'%'},grid:{color:c.grid}},y:{ticks:{color:c.text,font:{size:9}},grid:{display:false}}}}});
-}
-
-/* ══════════════════════════════════════════════════════
-   ANDON MONITOR
-══════════════════════════════════════════════════════ */
-function renderAndonKPIs() {
-  const tot=D.andonLine.reduce((s,r)=>({bd:s.bd+r.bd,ev:s.ev+r.ev}),{bd:0,ev:0});
-  const avgBD=tot.ev>0?tot.bd/tot.ev:0;
-  const worst=[...D.andonLine].sort((a,b)=>b.bd-a.bd)[0]||{line:'—',bd:0};
-  const items=[{lbl:'Total BD Hours',val:fmt1(tot.bd)+'h',fill:tot.bd/310*100,c:'#ef4444',sub:D.meta.rangeLabel||'—',icon:'⏱️'},
-    {lbl:'Total Events',val:fmtN(tot.ev),fill:tot.ev/1200*100,c:'#f59e0b',sub:`Avg ${fmt2(avgBD)}h/event`,icon:'🔔'},
-    {lbl:'Avg BD/Event',val:fmt2(avgBD)+'h',fill:avgBD/0.5*100,c:'#0ea5e9',sub:`≈ ${Math.round(avgBD*60)} min`,icon:'📈'},
-    {lbl:'Worst Line',val:(worst.line||'—').substring(0,14),fill:worst.bd/50*100,c:'#22c55e',sub:fmt1(worst.bd)+'h DT',icon:'🚨'}];
-  document.getElementById('andonKPI').innerHTML=items.map(i=>`
-  <div class="kpi" style="--kc:${i.c}"><span class="kpi-icon">${i.icon}</span>
-    <div class="kpi-lbl">${i.lbl}</div>
-    <div class="kpi-val" style="font-size:${String(i.val).length>8?'18px':'24px'}">${i.val}</div>
-    <div class="kpi-track"><div class="kpi-fill" style="width:${Math.min(i.fill||0,100)}%"></div></div>
-    <div class="kpi-hint">${i.sub}</div></div>`).join('');
-}
-function renderAndonLine() {
-  const c=cc();const s=[...D.andonLine].sort((a,b)=>b.bd-a.bd).slice(0,14);
-  mkChart('cAndonLine',{type:'bar',data:{labels:s.map(r=>r.line),datasets:[{label:'BD Hours',
-    data:s.map(r=>+r.bd.toFixed(2)),backgroundColor:'rgba(239,68,68,.72)',borderRadius:5}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
-      scales:{x:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}},y:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}}}}});
-}
-function renderAndonPrd() {
-  const c=cc();
-  mkChart('cAndonPrd',{type:'line',data:{labels:D.andonPrd.map(r=>r.label),datasets:[{label:'BD Hours',
-    data:D.andonPrd.map(r=>r.bd),borderColor:'#ef4444',backgroundColor:'rgba(239,68,68,.1)',fill:true,
-    tension:.3,pointRadius:4,pointBackgroundColor:'#ef4444'}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
-      scales:{x:{ticks:{color:c.text,font:{size:9},maxTicksLimit:14},grid:{color:c.grid}},y:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}}}}});
-}
-function renderAndonLineTable() {
-  const map={};D.andonLine.forEach(r=>{if(!map[r.line])map[r.line]={ev:0,bd:0};map[r.line].ev+=r.ev;map[r.line].bd=+(map[r.line].bd+r.bd).toFixed(2);});
-  const rows=Object.entries(map).sort((a,b)=>b[1].bd-a[1].bd);
-  const max=rows.length?rows[0][1].bd:1;
-  document.getElementById('tbAndonLine').innerHTML=rows.map(([l,v],i)=>`<tr>
-    <td class="dim">${i+1}</td>
-    <td class="hi" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l}</td>
-    <td class="tr">${v.ev}</td><td class="mono">${fmt2(v.bd)}</td>
-    <td><div class="prog"><div class="prog-bar"><div class="prog-fill" style="width:${v.bd/max*100}%;background:#ef4444"></div></div>
-    <span class="prog-pct" style="color:#ef4444">${Math.round(v.bd/max*100)}%</span></div></td></tr>`).join('');
-}
-function renderMTTR() {
-  const c=cc();const top=D.mttr.slice(0,15);const vals=top.map(r=>+r.mttr.toFixed(3));
-  const avg=vals.length?vals.reduce((s,v)=>s+v,0)/vals.length:0;
-  mkChart('cMTTR',{type:'bar',data:{labels:top.map(r=>r.tech),datasets:[{label:'MTTR(h)',data:vals,
-    backgroundColor:vals.map(v=>v>avg?'rgba(239,68,68,.75)':'rgba(0,200,150,.75)'),borderRadius:4}]},
-    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`MTTR: ${fmt2(ctx.parsed.x)}h (${Math.round(ctx.parsed.x*60)} min)`}}},
-      scales:{x:{ticks:{color:c.text,font:{size:9},callback:v=>v+'h'},grid:{color:c.grid}},y:{ticks:{color:c.text,font:{size:10,family:'Poppins'}},grid:{display:false}}}}});
-}
-function renderMTTRTable() {
-  const s=[...D.mttr].sort((a,b)=>b.mttr-a.mttr);const m=s.length?s[0].mttr:1;
-  document.getElementById('tbMTTR').innerHTML=s.length
-    ?s.map((r,i)=>{const cl=r.mttr>m*.66?'b-red':r.mttr>m*.33?'b-warn':'b-teal';
-      return `<tr><td class="dim">${i+1}</td><td class="hi">${r.tech}</td>
-        <td class="tr">${r.ev}</td><td class="mono">${fmt2(r.totalBD)}</td>
-        <td class="tr"><span class="badge ${cl}">${fmt2(r.mttr)}h</span></td>
-        <td class="mono">${Math.round(r.mttr*60)}</td></tr>`;}).join('')
-    :'<tr><td colspan="6"><div class="empty"><div class="empty-icon">👷</div>No data</div></td></tr>';
-}
-
-/* ══════════════════════════════════════════════════════
-   ISSUE ANALYSIS
-══════════════════════════════════════════════════════ */
-function renderIssueBar() {
-  const c=cc();const s=[...D.andonIssue].sort((a,b)=>b.bd-a.bd);
-  mkChart('cIssueBar',{type:'bar',data:{labels:s.map(r=>r.issue),datasets:[{label:'BD Hours',
-    data:s.map(r=>r.bd),backgroundColor:s.map((_,i)=>PAL[i%PAL.length]+'cc'),borderRadius:4}]},
-    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
-      onClick:(_,els)=>{if(els.length)drillP2(s[els[0].index].issue,PAL[els[0].index%PAL.length]);},
-      scales:{x:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}},y:{ticks:{color:c.text,font:{size:9}},grid:{display:false}}}}});
-}
-function drillP2(issue,color) {
-  const c=cc();const rows=D.incidents.filter(r=>r.issue===issue);const map={};
-  rows.forEach(r=>{const k=(r.c||'(no comment)').substring(0,70).trim()||'(no comment)';
-    if(!map[k])map[k]={bd:0,ev:0};map[k].bd+=r.bd;map[k].ev++;});
-  const s=Object.entries(map).sort((a,b)=>b[1].bd-a[1].bd).slice(0,20);
-  document.getElementById('p2Card').style.display='';
-  document.getElementById('p2Title').textContent=issue;
-  document.getElementById('p2Sub').textContent=`${rows.length} incidents · ${fmt2(rows.reduce((a,r)=>a+r.bd,0))}h total`;
-  mkChart('cP2',{type:'bar',data:{labels:s.map(([k])=>k),datasets:[{label:'BD Hours',
-    data:s.map(([,v])=>+v.bd.toFixed(2)),backgroundColor:color+'bb',borderRadius:4}]},
-    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>fmt2(ctx.parsed.x)+'h ('+s[ctx.dataIndex][1].ev+' events)'}}},
-      scales:{x:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}},y:{ticks:{color:c.text,font:{size:9},maxTicksLimit:20},grid:{display:false}}}}});
-  document.getElementById('p2Card').scrollIntoView({behavior:'smooth',block:'start'});
-}
-function clearP2() {
-  document.getElementById('p2Card').style.display='none';
-  if(CHARTS['cP2']){CHARTS['cP2'].destroy();delete CHARTS['cP2'];}
-}
-function renderIssuePie() {
-  mkChart('cIssuePie',{type:'doughnut',data:{labels:D.andonIssue.map(r=>r.issue),
-    datasets:[{data:D.andonIssue.map(r=>r.ev),backgroundColor:PAL,borderWidth:0,hoverOffset:4}]},
-    options:{responsive:true,maintainAspectRatio:false,cutout:'58%',
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.label+': '+ctx.parsed+' events'}}}}});
-}
-function renderIssueGauge() {
-  const s=[...D.andonIssue].sort((a,b)=>b.bd-a.bd).slice(0,5);const m=s.length?s[0].bd:1;
-  document.getElementById('issueGauge').innerHTML=s.map((r,i)=>`<div class="g-row">
-    <span class="g-lbl" title="${r.issue}">${r.issue.substring(0,22)}</span>
-    <div class="g-outer"><div class="g-inner" style="width:${r.bd/m*100}%;background:${PAL[i]}"></div></div>
-    <span class="g-pct" style="color:${PAL[i]}">${fmt1(r.bd)}h</span></div>`).join('');
-}
-function renderIssueTable() {
-  const s=[...D.andonIssue].sort((a,b)=>b.bd-a.bd);const total=s.reduce((x,r)=>x+r.bd,0);
-  document.getElementById('tbIssue').innerHTML=s.map((r,i)=>`
-  <tr style="cursor:pointer" onclick="drillP2('${r.issue.replace(/'/g,"\\'")}','${PAL[i%PAL.length]}')">
-    <td class="dim">${i+1}</td>
-    <td class="hi"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${PAL[i%PAL.length]};margin-right:7px;vertical-align:middle"></span>${r.issue}</td>
-    <td class="mono">${fmtN(r.ev)}</td><td class="mono">${fmt2(r.bd)}</td>
-    <td><div class="prog"><div class="prog-bar"><div class="prog-fill" style="width:${total?r.bd/total*100:0}%;background:${PAL[i%PAL.length]}"></div></div>
-    <span class="prog-pct" style="color:${PAL[i%PAL.length]}">${total?fmt1(r.bd/total*100):'0'}%</span></div></td>
-    <td class="mono">${fmt2(r.bd/r.ev)}</td></tr>`).join('');
-}
-
-/* ══════════════════════════════════════════════════════
-   ISSUE MATRIX
-══════════════════════════════════════════════════════ */
-function renderMatrix() {
-  const metric=document.getElementById('selMxMetric')?.value||'bd';
-  const lines=[...new Set(D.andonILW.map(r=>r.line))];
-  const issues=[...new Set(D.andonILW.map(r=>r.issue))];
-  const mat={};D.andonILW.forEach(r=>{const k=r.line+'|'+r.issue;mat[k]=(mat[k]||0)+(metric==='bd'?r.bd:r.ev);});
-  const vals=Object.values(mat).filter(v=>v>0);const max=vals.length?Math.max(...vals):1;
-  const p33=vals.length?[...vals].sort((a,b)=>a-b)[Math.floor(vals.length*.33)]:max*.33;
-  const p66=vals.length?[...vals].sort((a,b)=>a-b)[Math.floor(vals.length*.66)]:max*.66;
-  const hc=v=>v===0?'hm0':v<=p33?'hm-lo':v<=p66?'hm-md':'hm-hi';
-  const ab=s=>s.replace(' Issue','').replace(' & accessories','').substring(0,20);
-  document.getElementById('mxHead').innerHTML='<tr><th>Line</th>'+issues.map(i=>`<th class="thr" style="min-width:58px;font-size:9px">${ab(i)}</th>`).join('')+'<th class="thr">Total</th></tr>';
-  document.getElementById('mxBody').innerHTML=lines.map(line=>{
-    const cells=issues.map(iss=>{const v=mat[line+'|'+iss]||0;
-      return `<td class="tr"><span class="hm ${hc(v)}">${v===0?'—':(metric==='bd'?fmt1(v):v)}</span></td>`;}).join('');
-    const tot=issues.reduce((s,iss)=>s+(mat[line+'|'+iss]||0),0);
-    return `<tr><td class="hi" style="white-space:nowrap;font-size:11px">${line}</td>${cells}<td class="mono">${metric==='bd'?fmt1(tot):tot}</td></tr>`;
-  }).join('');
-}
-
-/* ══════════════════════════════════════════════════════
-   TOP INCIDENTS
-══════════════════════════════════════════════════════ */
-function renderInc() {
-  const fi=document.getElementById('selIncIss')?.value||'';
-  const fl=document.getElementById('selIncLine')?.value||'';
-  const fm=parseFloat(document.getElementById('selMinBD')?.value||'0');
-  const rows=D.incidents.filter(r=>(!fi||r.issue===fi)&&(!fl||r.line===fl)&&r.bd>=fm);
-  document.getElementById('incCnt').textContent=rows.length+' incidents';
-  document.getElementById('tbInc').innerHTML=rows.length
-    ?rows.map((r,i)=>`<tr>
-      <td class="dim">${i+1}</td>
-      <td class="dim" style="white-space:nowrap">${r.d}</td>
-      <td class="hi" style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.line}</td>
-      <td style="color:var(--t2)">${r.issue}</td><td class="tr">${r.sh}</td>
-      <td class="tr"><span class="badge ${r.bd>=3?'b-red':r.bd>=1?'b-warn':'b-blue'}">${fmt2(r.bd)}h</span></td>
-      <td class="dim">${r.evState||'—'}</td><td class="dim">${r.tech||'—'}</td>
-      <td class="dim" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.c||r.cn||'—'}</td>
-    </tr>`).join('')
-    :'<tr><td colspan="9"><div class="empty"><div class="empty-icon">📭</div>No incidents match filter</div></td></tr>';
-}
-
-/* ══════════════════════════════════════════════════════
-   HOURS SUMMARY PAGE
-══════════════════════════════════════════════════════ */
-function renderHours() {
-  const raw = D.hours;
-  const subEl = document.getElementById('hoursSubTitle');
-  if (!raw || !raw.length) {
-    if (subEl) subEl.textContent = 'No data — select a line/station and date range';
-    ['tbHoursSumm','hoursLegend'].forEach(id => {
-      const el=document.getElementById(id); if(el) el.innerHTML='';
-    });
-    document.getElementById('hoursTotalSPT').textContent='';
-    return;
-  }
-
-  const groupBy = document.getElementById('selHoursGroup')?.value || 'date';
-
-  // Aggregate per [group key]
-  const agg = {};
-  raw.forEach(r => {
-    let key, label;
-    if (groupBy==='line')    { key=r.line;      label=r.line; }
-    else if(groupBy==='station'){ key=r.station;  label=r.station; }
-    else                     { key=r.txDate;    label=r.shortLabel; }
-
-    if (!agg[key]) agg[key]={label,spt:0,upt:0,dt:0,rt:0,utGood:0,utBad:0,avail:[],perf:[],qual:[],oee:[]};
-    const a=agg[key];
-    a.spt+=r.spt; a.upt+=r.upt; a.dt+=r.dt; a.rt+=r.rt;
-    a.utGood+=r.utGood; a.utBad+=r.utBad;
-    if(r.avail>0)a.avail.push(r.avail);
-    if(r.perf>0) a.perf.push(r.perf);
-    if(r.qual>0) a.qual.push(r.qual);
-    if(r.oee>0)  a.oee.push(r.oee);
-  });
-
-  const avg=arr=>arr.length?arr.reduce((s,v)=>s+v,0)/arr.length:0;
-  const keys   = Object.keys(agg).sort();
-  const labels = keys.map(k=>agg[k].label);
-
-  // Totals for gauges + summary table
-  const T={spt:0,upt:0,dt:0,rt:0,utGood:0,utBad:0,avail:[],perf:[],qual:[],oee:[]};
-  keys.forEach(k=>{const a=agg[k];T.spt+=a.spt;T.upt+=a.upt;T.dt+=a.dt;T.rt+=a.rt;T.utGood+=a.utGood;T.utBad+=a.utBad;
-    a.avail.forEach(v=>T.avail.push(v));a.perf.forEach(v=>T.perf.push(v));
-    a.qual.forEach(v=>T.qual.push(v)); a.oee.forEach(v=>T.oee.push(v));});
-
-  const avgOEE=avg(T.oee), avgAvail=avg(T.avail), avgPerf=avg(T.perf), avgQual=avg(T.qual);
-
-  if(subEl) subEl.textContent=`${D.meta.rangeLabel||''} · ${keys.length} ${groupBy}(s) · ${raw.length} station-days`;
-
-  // Gauges
-  renderHoursGauges(avgOEE,avgAvail,avgPerf,avgQual);
-
-  // Summary table
-  renderHoursSummaryTable(T);
-
-  // Chart
-  renderHoursChart(keys,labels,agg);
-
-  // Workstation State timeline
-  renderWorkstationState();
-}
-
-function renderHoursGauges(oee,avail,perf,qual) {
-  const GS=[
-    {chartId:'hGaugeOEE',  valId:'hValOEE',  val:oee,  c:'#00c896'},
-    {chartId:'hGaugeAvail',valId:'hValAvail', val:avail,c:'#0ea5e9'},
-    {chartId:'hGaugePerf', valId:'hValPerf',  val:perf, c:'#22c55e'},
-    {chartId:'hGaugeQual', valId:'hValQual',  val:qual, c:'#f59e0b'},
-  ];
-  GS.forEach(g=>{
-    const el=document.getElementById(g.valId);
-    if(el) el.textContent=fmt1(g.val)+'%';
-    const v=Math.min(g.val,100), bg=`rgba(${g.c==='#00c896'?'0,200,150':''}${g.c==='#0ea5e9'?'14,165,233':''}${g.c==='#22c55e'?'34,197,94':''}${g.c==='#f59e0b'?'245,158,11':''},.12)`;
-    mkChart(g.chartId,{type:'doughnut',
-      data:{datasets:[{data:[v,Math.max(0,100-v)],
-        backgroundColor:[g.c, document.documentElement.getAttribute('data-theme')==='light'?'rgba(0,0,0,.07)':'rgba(255,255,255,.07)'],
-        borderWidth:0,hoverOffset:0}]},
-      options:{responsive:true,maintainAspectRatio:false,cutout:'74%',
-        plugins:{legend:{display:false},tooltip:{enabled:false}},animation:{duration:700}}});
-  });
-}
-
-function renderHoursSummaryTable(T) {
-  const total = T.spt || 1;
-  const perfLoss = Math.max(0, T.upt - T.rt);
-
-  // Format hours as HH:MM — avoid '<' in template literals (ASPX escaping issue)
-  function toHHMM(h) {
-    if (!h || h<=0) return '0:00';
-    const hh=Math.floor(h), mm=Math.round((h-hh)*60);
-    return hh + ':' + String(mm).padStart(2,'0');
-  }
-
-  document.getElementById('hoursTotalSPT').textContent =
-    'SPT total: ' + toHHMM(T.spt) + ' (' + fmt3(T.spt) + 'h)';
-
-  const rows=[
-    {label:'🟢 Actual Production', h:T.utGood, pct:T.utGood/total*100, c:'#22c55e'},
-    {label:'🔴 Availability Loss', h:T.dt,     pct:T.dt/total*100,     c:'#ef4444'},
-    {label:'⬜ Performance Loss',  h:perfLoss,  pct:perfLoss/total*100,  c:'#64748b'},
-    {label:'🟠 Quality Loss',      h:T.utBad,  pct:T.utBad/total*100,  c:'#f59e0b'},
-    {label:'📋 Total SPT (Plan)',  h:T.spt,    pct:100, c:'var(--t3)', isTot:true},
-  ];
-
-  // Build via string concat to avoid raw HTML tags inside template literals
-  let html = '';
-  rows.forEach(function(r) {
-    const bStyle = r.isTot ? 'border-top:1px solid var(--card-border)' : '';
-    const lColor = r.isTot ? 'var(--t3)' : 'var(--t2)';
-    const fw     = r.isTot ? 400 : 600;
-    let barCell;
-    if (r.isTot) {
-      barCell = '<div style="font-size:10px;color:var(--t3)">100%</div>';
-    } else {
-      barCell = '<div style="height:6px;border-radius:3px;background:var(--bg3)">'
-              + '<div style="width:' + Math.min(r.pct,100) + '%;height:100%;background:' + r.c + ';border-radius:3px"></div>'
-              + '</div>';
-    }
-    html += '<tr style="' + bStyle + '">';
-    html += '<td style="padding:8px 14px;font-size:12px;color:' + lColor + '">' + r.label + '</td>';
-    html += '<td style="padding:8px 14px;text-align:right;font-family:monospace;font-size:12px;color:var(--t1);font-weight:600">' + toHHMM(r.h) + '</td>';
-    html += '<td style="padding:8px 14px;text-align:right;font-size:12px;font-weight:' + fw + ';color:' + r.c + '">' + fmt1(r.pct) + '%</td>';
-    html += '<td style="padding:8px 14px;min-width:120px">' + barCell + '</td>';
-    html += '<td style="padding:8px 14px;text-align:right;font-family:monospace;font-size:11.5px;color:var(--t1)">' + fmt3(r.h) + '</td>';
-    html += '</tr>';
-  });
-  document.getElementById('tbHoursSumm').innerHTML = html;
-}
-
-function renderHoursChart(keys, labels, agg) {
-  const c = cc();
-  const get = function(k,field){ return +Math.max(0,agg[k][field]).toFixed(3); };
-  const perfLossArr = keys.map(function(k){ return +Math.max(0,agg[k].upt-agg[k].rt).toFixed(3); });
-
-  mkChart('cHoursChart',{type:'bar',
-    data:{
-      labels:labels,
-      datasets:[
-        {label:'Actual Production (UT Good)', data:keys.map(function(k){return get(k,'utGood');}),
-         backgroundColor:'rgba(34,197,94,0.75)',  borderRadius:2, stack:'s'},
-        {label:'Quality Loss (UT Bad)',       data:keys.map(function(k){return get(k,'utBad');}),
-         backgroundColor:'rgba(245,158,11,0.75)', borderRadius:2, stack:'s'},
-        {label:'Performance Loss',            data:perfLossArr,
-         backgroundColor:'rgba(100,116,139,0.65)',borderRadius:2, stack:'s'},
-        {label:'Availability Loss (Downtime)',data:keys.map(function(k){return get(k,'dt');}),
-         backgroundColor:'rgba(239,68,68,0.75)',  borderRadius:2, stack:'s'},
-      ]
-    },
-    options:{responsive:true,maintainAspectRatio:false,
-      plugins:{
-        legend:{display:false},
-        tooltip:{mode:'index',intersect:false,
-          callbacks:{label:function(ctx){ return ctx.dataset.label + ': ' + fmt3(ctx.parsed.y) + 'h'; }}}
-      },
-      scales:{
-        x:{stacked:true,ticks:{color:c.text,font:{size:9,family:'Poppins'},maxTicksLimit:31},grid:{color:c.grid}},
-        y:{stacked:true,ticks:{color:c.text,font:{size:9},callback:function(v){return v.toFixed(1)+'h';}},
-           grid:{color:c.grid},title:{display:true,text:'Hours (DMH)',color:c.text,font:{size:9}}}
-      }}
-  });
-
-  // Build legend via DOM API — avoids any '<' escaping issue in ASPX script blocks
-  const legendEl = document.getElementById('hoursLegend');
-  if (legendEl) {
-    legendEl.innerHTML = '';
-    const items = [
-      {c:'rgba(34,197,94,0.75)',   l:'Actual Production'},
-      {c:'rgba(245,158,11,0.75)',  l:'Quality Loss'},
-      {c:'rgba(100,116,139,0.65)', l:'Performance Loss'},
-      {c:'rgba(239,68,68,0.75)',   l:'Availability Loss'},
-    ];
-    items.forEach(function(x) {
-      const wrap = document.createElement('span');
-      wrap.className = 'leg-i';
-      const dot = document.createElement('span');
-      dot.className = 'leg-dot';
-      dot.style.background = x.c;
-      wrap.appendChild(dot);
-      wrap.appendChild(document.createTextNode(x.l));
-      legendEl.appendChild(wrap);
-    });
-  }
-
-  const grpLabel = (document.getElementById('selHoursGroup') || {}).value || 'date';
-  document.getElementById('hoursChartSub').textContent =
-    keys.length + ' ' + grpLabel + '(s) \u00b7 DMH hours \u00b7 stacked';
-}
-
-/* ══════════════════════════════════════════════════════
-   WORKSTATION STATE TIMELINE
-══════════════════════════════════════════════════════ */
-function renderWorkstationState() {
-  const data = (D.wsState || []).filter(function(d){ return d.startMin >= 0 && d.endMin >= 0; });
-  const container = document.getElementById('wsStateContainer');
-  if (!container) return;
-
-  if (!data.length) {
-    container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--t3);font-size:11px">'
-      + 'No DateTimeAct data found in Andon records for this range.<br>'
-      + 'DateTimeAct / DateTimeNorm columns must be populated in Daily_Andon.'
-      + '</div>';
-    return;
-  }
-
-  // Group by date
-  const byDate = {};
-  data.forEach(function(r) {
-    if (!byDate[r.txDate]) byDate[r.txDate] = [];
-    byDate[r.txDate].push(r);
-  });
-
-  const dates = Object.keys(byDate).sort().slice(0, 10); // max 10 days
-  const dark = document.documentElement.getAttribute('data-theme') !== 'light';
-  const trackBg   = dark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)';
-  const runBg     = 'rgba(34,197,94,0.55)';
-  const dtBg      = 'rgba(239,68,68,0.82)';
-  const unknownBg = dark ? 'rgba(100,116,139,0.35)' : 'rgba(150,160,170,0.3)';
-  const textColor = dark ? '#3d647e' : '#6090b0';
-
-  let html = '';
-  dates.forEach(function(d) {
-    const events = byDate[d].filter(function(e){ return e.startMin >= 0; })
-                             .sort(function(a,b){ return a.startMin - b.startMin; });
-    if (!events.length) return;
-
-    // Auto-scale: 1h buffer on each side, capped at 00:00–23:59
-    const minT = Math.max(0,   Math.min.apply(null, events.map(function(e){return e.startMin;})) - 60);
-    const maxT = Math.min(1440, Math.max.apply(null, events.map(function(e){return e.endMin;}))  + 60);
-    const span = maxT - minT || 480;
-    function toX(m) { return ((m - minT) / span * 100).toFixed(2) + '%'; }
-    function toW(s,e){ return (Math.max(0.3,(e-s))/span*100).toFixed(2)+'%'; }
-
-    // Merge overlapping downtime intervals to find running gaps
-    const merged = [];
-    events.forEach(function(e) {
-      if (merged.length && e.startMin <= merged[merged.length-1].end) {
-        merged[merged.length-1].end = Math.max(merged[merged.length-1].end, e.endMin);
-      } else {
-        merged.push({start:e.startMin, end:e.endMin});
-      }
-    });
-
-    html += '<div style="margin-bottom:14px">';
-    // Date label
-    html += '<div style="font-size:10px;color:' + textColor + ';margin-bottom:4px;font-weight:600">';
-    html += (byDate[d][0] ? byDate[d][0].dateLabel : d);
-    html += ' \u2014 ' + events.length + ' downtime event(s) \u2014 ';
-    html += fmt2(events.reduce(function(s,e){return s+e.bdHours;},0)) + 'h total downtime';
-    html += '</div>';
-
-    // Timeline bar
-    html += '<div style="position:relative;height:24px;background:' + unknownBg + ';border-radius:4px;overflow:hidden;cursor:pointer">';
-
-    // Running segments (between downtime events)
-    let prev = minT;
-    merged.forEach(function(seg) {
-      if (seg.start > prev) {
-        // Running segment before this downtime
-        html += '<div style="position:absolute;top:0;height:100%;left:' + toX(prev) + ';width:' + toW(prev,seg.start) + ';background:' + runBg + '"></div>';
-      }
-      prev = seg.end;
-    });
-    // Running after last downtime
-    if (prev < maxT) {
-      html += '<div style="position:absolute;top:0;height:100%;left:' + toX(prev) + ';width:' + toW(prev,maxT) + ';background:' + runBg + '"></div>';
+        populateFilters();
+        renderAll();
+        restoreTab();
+        setLoading(false);
+        document.getElementById('metaLbl').textContent =
+            `Updated: ${D.meta.updated||'—'} · ${D.meta.rangeLabel||''}`;
+        const err = D.meta.error ? ` ⚠ ${D.meta.error}` : '';
+        notify(`Loaded · ${D.oee.length} station rows · ${D.andonLine.reduce((s,r)=>s+r.ev,0)} events${err}`,
+               D.meta.error ? 'err' : 'ok');
     }
 
-    // Downtime segments (on top)
-    events.forEach(function(e) {
-      const tipText = e.issue + ': ' + e.startLabel + '-' + e.endLabel + ' (' + fmt2(e.bdHours) + 'h)';
-      html += '<div style="position:absolute;top:0;height:100%;left:' + toX(e.startMin) + ';width:' + toW(e.startMin,e.endMin) + ';background:' + dtBg + ';border-left:1px solid rgba(255,100,100,.5)" title="' + tipText + '"></div>';
-    });
-    html += '</div>';
-
-    // Time axis (6 labels)
-    html += '<div style="position:relative;height:13px;font-size:8.5px;color:' + textColor + ';margin-top:1px">';
-    for (let i = 0; i <= 6; i++) {
-      const m  = minT + span * i / 6;
-      const hh = String(Math.floor(m/60)%24).padStart(2,'0');
-      const mm = String(Math.floor(m%60)).padStart(2,'0');
-      const pct = (i/6*100).toFixed(1) + '%';
-      html += '<span style="position:absolute;left:' + pct + ';transform:translateX(-50%)">' + hh + ':' + mm + '</span>';
+    function populateFilters() {
+        // CHANGE 2: removed selStLine population (filter removed from Station Detail)
+        const is  = [...new Set(D.incidents.map(r=>r.issue))].sort();
+        const si  = document.getElementById('selIncIss');
+        if (si) si.innerHTML = '<option value="">All Issues</option>' + is.map(x=>`<option>${x}</option>`).join('');
     }
-    html += '</div>';
 
-    // Downtime event list (compact)
-    html += '<div style="margin-top:5px;font-size:10px;color:' + textColor + ';display:flex;flex-wrap:wrap;gap:5px">';
-    events.forEach(function(e) {
-      html += '<span style="padding:2px 6px;border-radius:3px;background:rgba(239,68,68,.12);color:var(--danger)">';
-      html += e.startLabel + '-' + e.endLabel + ' ' + (e.issue||'') + ' (' + fmt2(e.bdHours) + 'h)';
-      html += '</span>';
-    });
-    html += '</div>';
+    function renderAll() {
+        renderKPIs(); renderTrend(); renderRadar(); renderGauges();
+        renderDtLine(); renderLineSumm(); renderAndonTrend(); renderShift('cShiftOv','shiftGaugeOv');
+        renderStTable(); renderScatter(); renderStRank();
+        renderAndonKPIs(); renderAndonLine(); renderShift('cShift','shiftGauge');
+        renderAndonPrd(); renderAndonLineTable();
+        renderMTTR(); renderMTTRTable();
+        renderIssueBar(); renderIssuePie(); renderIssueGauge(); renderIssueTable();
+        renderMatrix(); renderInc();
+        renderHours();
+        updateSubs();
+    }
 
-    html += '</div>'; // end date block
-  });
+    function updateSubs() {
+        const r = D.meta.rangeLabel||'—', p = D.meta.period||'daily';
+        document.getElementById('trendSub').textContent = `${cap(p)} · ${r}`;
+        document.getElementById('lineSummSub').textContent = r;
+        document.getElementById('andonLineSub').textContent = r;
+        document.getElementById('mxSub').textContent = r;
+    }
+    const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-  container.innerHTML = html;
-}
+    /* ── Colours ─────────────────────────────────────── */
+    const PAL = ['#00c896','#0ea5e9','#22c55e','#f59e0b','#14b8a6','#3b82f6',
+                 '#84cc16','#06b6d4','#f97316','#a3e635','#38bdf8','#10b981'];
+    function cc() {
+        const dark = document.documentElement.getAttribute('data-theme') !== 'light';
+        return dark ? {grid:'rgba(255,255,255,.05)',text:'#3d647e',bg:'transparent'}
+                    : {grid:'rgba(0,0,0,.07)',text:'#6090b0',bg:'transparent'};
+    }
+    function mkChart(id, cfg) {
+        const el = document.getElementById(id); if (!el) return;
+        if (CHARTS[id]) { CHARTS[id].destroy(); delete CHARTS[id]; }
+        CHARTS[id] = new Chart(el, cfg); return CHARTS[id];
+    }
 
-/* ══════════════════════════════════════════════════════
-   PAGE NAVIGATION
-══════════════════════════════════════════════════════ */
-function showPage(id, btn) {
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
-  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
-  const pg=document.getElementById('pg-'+id);
-  if(pg) pg.classList.add('on');
-  btn.classList.add('on');
-  document.getElementById('<%= hfActivePage.ClientID %>').value=id;
-  const sw=document.getElementById('stWrap');
-  if(sw) sw.style.display=(id==='overview'||id==='station'||id==='hours')?'':'none';
-}
-function restoreTab() {
-  const id=hfV('<%= hfActivePage.ClientID %>')||'overview';
-  const pages=['overview','station','andon','issue','matrix','incident','hours'];
-  const idx=pages.indexOf(id);
-  const btns=document.querySelectorAll('.tab');
-  if(idx>=0&&btns[idx]) showPage(id,btns[idx]);
-}
+    /* ══════════════════════════════════════════════════════
+       OVERVIEW
+    ══════════════════════════════════════════════════════ */
+    function renderKPIs() {
+        const k = D.kpis;
+        const items = [
+            {lbl:'Avg OEE',      val:fmt1(k.avgOEE)+'%',  fill:k.avgOEE,  c:'#00c896', sub:`Target 65% · ${k.stationCount||0} stations`, icon:'📊'},
+            {lbl:'Availability', val:fmt1(k.avgAvail)+'%', fill:k.avgAvail,c:'#0ea5e9', sub:`${k.lineCount||0} production lines`,          icon:'✅'},
+            { lbl: 'Performance', val: fmt1(k.avgPerf) + '%', fill: k.avgPerf, c:'#d33483', sub:'RT / UPT',                                    icon:'⚡'},
+            {lbl:'Quality',      val:fmt1(k.avgQual)+'%',  fill:k.avgQual, c:'#f59e0b', sub:'UT Good / RT',                                icon:'💎'},
+            {lbl:'Total DT',     val:fmt1(k.totalDT)+'h',  fill:Math.min((k.totalDT||0)/300*100,100), c:'#ef4444', sub:D.meta.rangeLabel||'—', icon:'⏱️'},
+            {lbl:'Total Events', val:fmtN(k.totalEv),      fill:Math.min((k.totalEv||0)/1200*100,100),c:'#14b8a6', sub:`Avg ${fmt2(k.avgBD)}h/event`, icon:'🔔'},
+            {lbl:'Days w/Data',  val:fmtN(k.dateCnt),      fill:Math.min((k.dateCnt||0)/365*100,100), c:'#3b82f6', sub:'Production days in range',    icon:'📅'},
+            {lbl:'Best Line',    val:(k.bestLine||'—').substring(0,14), fill:100, c:'#84cc16', sub:'Highest avg OEE', icon:'🏆'},
+        ];
+        document.getElementById('kpiGrid').innerHTML = items.map(i=>`
+        <div class="kpi" style="--kc:${i.c}">
+          <span class="kpi-icon">${i.icon}</span>
+          <div class="kpi-lbl">${i.lbl}</div>
+          <div class="kpi-val" style="font-size:${String(i.val).length>7?'18px':'26px'}">${i.val}</div>
+          <div class="kpi-track"><div class="kpi-fill" style="width:${Math.min(i.fill||0,100)}%"></div></div>
+          <div class="kpi-hint">${i.sub}</div>
+        </div>`).join('');
+    }
 
-/* ══════════════════════════════════════════════════════
-   THEME ENGINE
-══════════════════════════════════════════════════════ */
-function restoreTheme() { applyTheme(localStorage.getItem('mfg-theme')||'dark'); }
-function applyTheme(t) {
-  document.documentElement.setAttribute('data-theme',t);
-  document.documentElement.style.background=t==='dark'?'#07101f':'#edf1f7';
-  localStorage.setItem('mfg-theme',t);
-  rebuildCharts();
-}
-function rebuildCharts() {
-  Object.values(CHARTS).forEach(ch=>{try{ch.destroy();}catch{}});
-  Object.keys(CHARTS).forEach(k=>delete CHARTS[k]);
-  if(D.oee.length||D.trend.length) renderAll();
-}
-function initThemeSync() {
-  try{const bc=new BroadcastChannel('mfg-theme-channel');bc.onmessage=e=>{if(e.data?.theme)applyTheme(e.data.theme);};}catch{}
-  window.addEventListener('message',e=>{if(e.data?.type==='themeChange')applyTheme(e.data.theme);});
-  window.addEventListener('storage',e=>{if(e.key==='mfg-theme'&&e.newValue)applyTheme(e.newValue);});
-}
+    /* ── OEE Trend — 4 avg lines: OEE, Availability, Performance, Quality
+          Aggregated across ALL filtered lines/stations per period label
+          Values >100% capped to 110 visually; tooltip shows real value ── */
+    function renderTrend() {
+        const c = cc();
+        const labels = [...new Set(D.trend.map(r => r.label))];
+        if (!labels.length) { mkChart('cTrend', {type:'line',data:{labels:[],datasets:[]}}); return; }
 
-/* ── Format helpers ──────────────────────────────── */
-const fmt1=v=>isNaN(v)||v==null?'0':(+v).toFixed(1);
-const fmt2=v=>isNaN(v)||v==null?'—':(+v).toFixed(2);
-const fmt3=v=>isNaN(v)||v==null?'—':(+v).toFixed(3);
-const fmtN=v=>isNaN(v)?'0':Math.round(v).toLocaleString();
-function fmtPct(v){
-  if(!v||v===0)return '<span style="color:var(--t3)">—</span>';
-  const s=v>=90?'color:var(--green)':v>=70?'color:var(--warn)':'color:var(--danger)';
-  return `<span style="${s}">${fmt1(v)}%</span>`;
-}
+        // For each label, average across all lines in D.trend
+        const avgByLabel = (key) => labels.map(lb => {
+            const rows = D.trend.filter(r => r.label === lb && (r[key] || 0) > 0);
+            if (!rows.length) return 0;
+            return rows.reduce((s, r) => s + (r[key] || 0), 0) / rows.length;
+        });
 
-/* ── Loading + Notifications ─────────────────────── */
-function setLoading(on) {
-  const b=document.getElementById('loadBar');
-  if(on){b.style.visibility='visible';b.style.width='65%';b.style.transition='width 2s ease';}
-  else{b.style.width='100%';b.style.transition='width .2s';
-    setTimeout(()=>{b.style.opacity=0;setTimeout(()=>{b.style.width='0';b.style.opacity=1;b.style.transition='none';b.style.visibility='hidden';},300);},200);}
-}
-function notify(msg,type='info'){
-  const n=document.getElementById('notif');n.textContent=msg;n.className=`notif n-${type} show`;
-  setTimeout(()=>n.classList.remove('show'),4500);
-}
+        const rawOEE   = avgByLabel('oee');
+        const rawAvail = avgByLabel('avail');
+        const rawPerf  = avgByLabel('perf');
+        const rawQual  = avgByLabel('qual');
+
+        // Cap visual: >100 → 110
+        const cap = arr => arr.map(v => v > 100 ? 110 : v);
+
+        const ds = [
+            {
+                label: 'OEE',
+                data: cap(rawOEE),
+                borderColor: '#00c896', backgroundColor: 'rgba(0,200,150,.12)',
+                borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 3, pointHoverBackgroundColor: '#00c896',
+                tension: .35, fill: true, order: 1
+            },
+            {
+                label: 'Availability',
+                data: cap(rawAvail),
+                borderColor: '#0ea5e9', backgroundColor: 'transparent',
+                borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 3, pointHoverBackgroundColor: '#0ea5e9',
+                tension: .35, order: 2
+            },
+            {
+                label: 'Performance',
+                data: cap(rawPerf),
+                borderColor: '#d33483', backgroundColor: 'transparent',
+                borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 3, pointHoverBackgroundColor: '#d33483',
+                tension: .35, order: 3
+            },
+            {
+                label: 'Quality',
+                data: cap(rawQual),
+                borderColor: '#f59e0b', backgroundColor: 'transparent',
+                borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 3, pointHoverBackgroundColor: '#f59e0b',
+                tension: .35, order: 4
+            }
+        ];
+
+        // Determine flexible Y max: round up to nearest 10 above max value
+        const allVals = [...rawOEE, ...rawAvail, ...rawPerf, ...rawQual].filter(v => v > 0);
+        const dataMax = allVals.length ? Math.max(...allVals) : 100;
+        const yMax    = dataMax > 100 ? 110 : Math.ceil(dataMax / 10) * 10 + 10;
+
+        mkChart('cTrend', {
+            type: 'line',
+            data: { labels, datasets: ds },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => {
+                                const raw = [rawOEE, rawAvail, rawPerf, rawQual][ctx.datasetIndex];
+                                const v   = raw ? raw[ctx.dataIndex] : ctx.parsed.y;
+                                return ` ${ctx.dataset.label}: ${fmt1(v)}%${v > 100 ? ' ↑' : ''}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: c.text, font: { size: 9, family: 'Poppins' }, maxTicksLimit: 14 },
+                        grid: { color: c.grid }
+                    },
+                    y: {
+                        min: 0, max: yMax,
+                        ticks: {
+                            color: c.text, font: { size: 9 },
+                            callback: v => v === 110 ? '>100%' : v + '%'
+                        },
+                        grid: { color: c.grid }
+                    }
+                }
+            }
+        });
+
+        // Legend
+        const METRIC_COLORS = ['#00c896', '#0ea5e9','#d33483','#f59e0b'];
+        const METRIC_LABELS = ['OEE','Availability','Performance','Quality'];
+        document.getElementById('trendLegend').innerHTML = METRIC_LABELS.map((l, i) =>
+            `<span class="leg-i"><span class="leg-dot" style="background:${METRIC_COLORS[i]}"></span>${l}</span>`
+        ).join('');
+    }
+
+    function renderRadar() {
+        const c = cc(); const valid = D.oee.filter(r=>r.spt>0);
+        const avg = key => { const v = valid.map(r=>r[key]||0).filter(x=>x>0); return v.length ? (v.reduce((s,x)=>s+x,0)/v.length).toFixed(1) : 0; };
+        mkChart('cRadar', { type:'radar',
+            data:{ labels:['Availability','Performance','Quality','OEE'], datasets:[{ label:'Avg',
+                data:[avg('avail'),avg('perf'),avg('qual'),avg('oee')],
+                borderColor:'#00c896', backgroundColor:'rgba(0,200,150,.12)', pointBackgroundColor:'#00c896', pointRadius:4 }]},
+            options:{ responsive:true, maintainAspectRatio:false,
+                scales:{ r:{ min:0, max:100, ticks:{ stepSize:25, color:c.text, font:{size:9}, backdropColor:'transparent' },
+                    grid:{color:c.grid}, pointLabels:{color:c.text, font:{size:10, family:'Poppins'}} }},
+                plugins:{ legend:{display:false} }}});
+    }
+
+    function renderGauges() {
+        const valid = D.oee.filter(r=>r.spt>0);
+        const avg = key => { const v = valid.map(r=>r[key]||0).filter(x=>x>0); return v.length ? (v.reduce((s,x)=>s+x,0)/v.length) : 0; };
+        const items = [
+            {lbl:'Availability', val:avg('avail'), c:'#0ea5e9'},
+            { lbl: 'Performance', val: avg('perf'), c:'#d33483'},
+            {lbl:'Quality',      val:avg('qual'),  c:'#f59e0b'},
+            {lbl:'OEE',          val:avg('oee'),   c:'#00c896', bold:true}
+        ];
+        document.getElementById('gaugeList').innerHTML = items.map(it=>`
+        <div class="g-row">
+          <span class="g-lbl" style="${it.bold?'font-weight:600;color:var(--t1)':''}">${it.lbl}</span>
+          <div class="g-outer"><div class="g-inner" style="width:${Math.min(it.val,100)}%;background:${it.c}"></div></div>
+          <span class="g-pct" style="color:${it.c};${it.bold?'font-size:13px':''}">${fmt1(it.val)}%</span>
+        </div>`).join('');
+    }
+
+    function renderDtLine() {
+        const c = cc(); const tot = {};
+        D.andonLine.forEach(r => { tot[r.line] = (tot[r.line]||0) + r.bd; });
+        const s = Object.entries(tot).sort((a,b)=>b[1]-a[1]).slice(0,14);
+        mkChart('cDtLine', { type:'bar', data:{ labels:s.map(([l])=>l), datasets:[{ label:'BD Hours',
+            data:s.map(([,v])=>+v.toFixed(2)), backgroundColor:s.map((_,i)=>PAL[i%PAL.length]+'bb'), borderRadius:5 }]},
+            options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+                scales:{ x:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}}, y:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}} }}});
+    }
+
+    function renderLineSumm() {
+        const oc = v => v>=65?'b-teal':v>=50?'b-warn':v>0?'b-red':'';
+        document.getElementById('tbLine').innerHTML = D.lineSumm.length
+            ? D.lineSumm.map(r=>`<tr><td class="hi">${r.line}</td><td class="tr">${r.stations}</td>
+                <td class="tr">${fmtPct(r.avail)}</td><td class="tr">${fmtPct(r.perf)}</td><td class="tr">${fmtPct(r.qual)}</td>
+                <td class="tr"><span class="badge ${oc(r.oee)}">${fmt1(r.oee)}%</span></td>
+                <td class="mono" style="color:${r.dt>0?'var(--danger)':'var(--t3)'}">${fmt2(r.dt)}</td></tr>`).join('')
+            : '<tr><td colspan="7"><div class="empty"><div class="empty-icon">📊</div>No data</div></td></tr>';
+    }
+
+    function renderAndonTrend() {
+        const c = cc();
+        mkChart('cAndonTrend', { data:{ labels:D.andonPrd.map(r=>r.label), datasets:[
+            {type:'bar',  label:'Events', data:D.andonPrd.map(r=>r.ev),  backgroundColor:'rgba(0,200,150,.3)', yAxisID:'y2', order:2},
+            {type:'line', label:'BD Hrs', data:D.andonPrd.map(r=>r.bd),  borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,.08)',
+             fill:true, tension:.3, pointRadius:4, pointBackgroundColor:'#ef4444', yAxisID:'y1', order:1}]},
+            options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+                scales:{ y1:{type:'linear',position:'left', ticks:{color:'#ef4444',font:{size:9},callback:v=>v+'h'}, grid:{color:c.grid}},
+                         y2:{type:'linear',position:'right',ticks:{color:'#00c896',font:{size:9}}, grid:{display:false}},
+                         x:{ticks:{color:c.text,font:{size:9},maxTicksLimit:14},grid:{color:c.grid}} }}});
+    }
+
+    function renderShift(chartId, gaugeId) {
+        const SC = ['#0ea5e9','#00c896','#f59e0b'];
+        const labels = D.andonShift.map(r=>'Shift '+r.sh);
+        const data   = D.andonShift.map(r=>r.bd);
+        const total  = data.reduce((s,v)=>s+v,0);
+        mkChart(chartId, { type:'doughnut', data:{labels, datasets:[{data, backgroundColor:SC, borderWidth:0, hoverOffset:4}]},
+            options:{ responsive:true, maintainAspectRatio:false, cutout:'65%',
+                plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>ctx.label+': '+fmt1(ctx.parsed)+'h'}}}}});
+        const el = document.getElementById(gaugeId);
+        if (el) el.innerHTML = D.andonShift.map((r,i)=>`<div class="g-row">
+            <span class="g-lbl">Shift ${r.sh}</span>
+            <div class="g-outer"><div class="g-inner" style="width:${total>0?r.bd/total*100:0}%;background:${SC[i]}"></div></div>
+            <span class="g-pct" style="color:${SC[i]}">${fmt1(r.bd)}h</span></div>`).join('');
+    }
+
+    /* ══════════════════════════════════════════════════════
+       STATION DETAIL
+       CHANGE 2: renderStTable no longer filters by selStLine
+    ══════════════════════════════════════════════════════ */
+    function renderStTable() {
+        const sf  = document.getElementById('selSort')?.value || 'oee';
+        const mf  = parseFloat(document.getElementById('selMinOEE')?.value || '0');
+        let rows  = D.oee.filter(r => mf === 0 || r.oee >= mf);
+        rows.sort((a,b) => (b[sf]||0) - (a[sf]||0));
+        document.getElementById('stCnt').textContent = rows.length + ' rows';
+        const oc = v => v>=65?'b-teal':v>=50?'b-warn':v>0?'b-red':'';
+        document.getElementById('tbStation').innerHTML = rows.length
+            ? rows.map((r,i)=>`<tr><td class="dim">${i+1}</td>
+                <td class="dim" style="white-space:nowrap">${r.dateLabel}</td>
+                <td class="hi">${r.line}</td><td>${r.station}</td>
+                <td class="mono">${fmt3(r.spt)}</td>
+                <td class="mono" style="color:${r.dt>0?'var(--danger)':'var(--t3)'}">${fmt3(r.dt)}</td>
+                <td class="mono">${fmt3(r.upt)}</td><td class="mono">${fmt3(r.rt)}</td>
+                <td class="mono" style="color:var(--green)">${fmt3(r.utGood)}</td>
+                <td class="mono" style="color:var(--danger)">${fmt3(r.utBad)}</td>
+                <td class="tr">${fmtPct(r.avail)}</td><td class="tr">${fmtPct(r.perf)}</td>
+                <td class="tr">${fmtPct(r.qual)}</td>
+                <td class="tr"><span class="badge ${oc(r.oee)}">${r.oee>0?fmt1(r.oee)+'%':'—'}</span></td>
+              </tr>`).join('')
+            : '<tr><td colspan="14"><div class="empty"><div class="empty-icon">🔍</div>No data</div></td></tr>';
+    }
+
+    function renderScatter() {
+        const c = cc();
+        const pts = D.oee.filter(r=>r.spt>0&&r.avail>0&&r.oee>0).map(r=>({x:r.avail,y:r.oee,label:r.station}));
+        mkChart('cScatter', { type:'scatter', data:{datasets:[{label:'Station',data:pts,backgroundColor:'rgba(0,200,150,.55)',pointRadius:5,pointHoverRadius:7}]},
+            options:{ responsive:true, maintainAspectRatio:false,
+                plugins:{legend:{display:false}, tooltip:{callbacks:{label:ctx=>`${ctx.raw.label}: A=${fmt1(ctx.raw.x)}% OEE=${fmt1(ctx.raw.y)}%`}}},
+                scales:{ x:{title:{display:true,text:'Availability %',color:c.text,font:{size:10}}, ticks:{color:c.text,font:{size:9}}, grid:{color:c.grid}},
+                         y:{title:{display:true,text:'OEE %',color:c.text,font:{size:10}},          ticks:{color:c.text,font:{size:9}}, grid:{color:c.grid}} }}});
+    }
+
+    function renderStRank() {
+        const c = cc(); const stMap = {};
+        D.oee.filter(r=>r.spt>0).forEach(r=>{ if(!stMap[r.station]) stMap[r.station]=[]; stMap[r.station].push(r.oee||0); });
+        const avg = arr => arr.length ? (arr.reduce((s,v)=>s+v,0)/arr.length).toFixed(1) : 0;
+        const sorted = Object.entries(stMap).map(([s,v])=>({s,oee:+avg(v)})).sort((a,b)=>b.oee-a.oee).slice(0,15);
+        mkChart('cStRank', { type:'bar', data:{ labels:sorted.map(r=>r.s), datasets:[{ label:'Avg OEE%', data:sorted.map(r=>r.oee),
+            backgroundColor:sorted.map(r=>r.oee>=65?'rgba(0,200,150,.75)':r.oee>=50?'rgba(245,158,11,.75)':'rgba(239,68,68,.75)'), borderRadius:4 }]},
+            options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+                scales:{ x:{min:0,max:110,ticks:{color:c.text,font:{size:9},callback:v=>v+'%'},grid:{color:c.grid}},
+                         y:{ticks:{color:c.text,font:{size:9}},grid:{display:false}} }}});
+    }
+
+    /* ══════════════════════════════════════════════════════
+       ANDON MONITOR
+       CHANGE 3: kpi-fill uses margin-left:auto → fills right-to-left
+    ══════════════════════════════════════════════════════ */
+    function renderAndonKPIs() {
+        const tot    = D.andonLine.reduce((s,r)=>({bd:s.bd+r.bd,ev:s.ev+r.ev}),{bd:0,ev:0});
+        const avgBD  = tot.ev > 0 ? tot.bd / tot.ev : 0;
+        const worst  = [...D.andonLine].sort((a,b)=>b.bd-a.bd)[0] || {line:'—',bd:0};
+        const items  = [
+            {lbl:'Total BD Hours', val:fmt1(tot.bd)+'h',               fill:tot.bd/310*100,    c:'#ef4444', sub:D.meta.rangeLabel||'—',              icon:'⏱️'},
+            {lbl:'Total Events',   val:fmtN(tot.ev),                   fill:tot.ev/1200*100,   c:'#f59e0b', sub:`Avg ${fmt2(avgBD)}h/event`,          icon:'🔔'},
+            {lbl:'Avg BD/Event',   val:fmt2(avgBD)+'h',                fill:avgBD/0.5*100,     c:'#0ea5e9', sub:`≈ ${Math.round(avgBD*60)} min`,      icon:'📈'},
+            {lbl:'Worst Line',     val:(worst.line||'—').substring(0,14), fill:worst.bd/50*100, c:'#22c55e', sub:fmt1(worst.bd)+'h DT',               icon:'🚨'}
+        ];
+        document.getElementById('andonKPI').innerHTML = items.map(i=>`
+        <div class="kpi-2" style="--kc:${i.c}"><span class="kpi-icon">${i.icon}</span>
+          <div class="kpi-lbl">${i.lbl}</div>
+          <div class="kpi-val" style="font-size:${String(i.val).length>8?'18px':'24px'}">${i.val}</div>
+          <div class="kpi-track"><div class="kpi-fill" style="width:${Math.min(i.fill||0,100)}%;margin-left:auto"></div></div>
+          <div class="kpi-hint">${i.sub}</div>
+        </div>`).join('');
+    }
+
+    function renderAndonLine() {
+        const c = cc(); const s = [...D.andonLine].sort((a,b)=>b.bd-a.bd).slice(0,14);
+        mkChart('cAndonLine', { type:'bar', data:{ labels:s.map(r=>r.line), datasets:[{ label:'BD Hours',
+            data:s.map(r=>+r.bd.toFixed(2)), backgroundColor:'rgba(239,68,68,.72)', borderRadius:5 }]},
+            options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+                scales:{ x:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}}, y:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}} }}});
+    }
+
+    function renderAndonPrd() {
+        const c = cc();
+        mkChart('cAndonPrd', { type:'line', data:{ labels:D.andonPrd.map(r=>r.label), datasets:[{ label:'BD Hours',
+            data:D.andonPrd.map(r=>r.bd), borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,.1)',
+            fill:true, tension:.3, pointRadius:4, pointBackgroundColor:'#ef4444' }]},
+            options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+                scales:{ x:{ticks:{color:c.text,font:{size:9},maxTicksLimit:14},grid:{color:c.grid}}, y:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}} }}});
+    }
+
+    function renderAndonLineTable() {
+        const map = {};
+        D.andonLine.forEach(r=>{ if(!map[r.line]) map[r.line]={ev:0,bd:0}; map[r.line].ev+=r.ev; map[r.line].bd=+(map[r.line].bd+r.bd).toFixed(2); });
+        const rows = Object.entries(map).sort((a,b)=>b[1].bd-a[1].bd);
+        const max  = rows.length ? rows[0][1].bd : 1;
+        document.getElementById('tbAndonLine').innerHTML = rows.map(([l,v],i)=>`<tr>
+            <td class="dim">${i+1}</td>
+            <td class="hi" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l}</td>
+            <td class="tr">${v.ev}</td><td class="mono">${fmt2(v.bd)}</td>
+            <td><div class="prog"><div class="prog-bar"><div class="prog-fill" style="width:${v.bd/max*100}%;background:#ef4444"></div></div>
+            <span class="prog-pct" style="color:#ef4444">${Math.round(v.bd/max*100)}%</span></div></td></tr>`).join('');
+    }
+
+    function renderMTTR() {
+        const c = cc(); const top = D.mttr.slice(0,15); const vals = top.map(r=>+r.mttr.toFixed(3));
+        const avg = vals.length ? vals.reduce((s,v)=>s+v,0)/vals.length : 0;
+        mkChart('cMTTR', { type:'bar', data:{ labels:top.map(r=>r.tech), datasets:[{ label:'MTTR(h)', data:vals,
+            backgroundColor:vals.map(v=>v>avg?'rgba(239,68,68,.75)':'rgba(0,200,150,.75)'), borderRadius:4 }]},
+            options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+                plugins:{ legend:{display:false}, tooltip:{callbacks:{label:ctx=>`MTTR: ${fmt2(ctx.parsed.x)}h (${Math.round(ctx.parsed.x*60)} min)`}}},
+                scales:{ x:{ticks:{color:c.text,font:{size:9},callback:v=>v+'h'},grid:{color:c.grid}},
+                         y:{ticks:{color:c.text,font:{size:10,family:'Poppins'}},grid:{display:false}} }}});
+    }
+
+    function renderMTTRTable() {
+        const s = [...D.mttr].sort((a,b)=>b.mttr-a.mttr); const m = s.length ? s[0].mttr : 1;
+        document.getElementById('tbMTTR').innerHTML = s.length
+            ? s.map((r,i)=>{ const cl=r.mttr>m*.66?'b-red':r.mttr>m*.33?'b-warn':'b-teal';
+                return `<tr><td class="dim">${i+1}</td><td class="hi">${r.tech}</td>
+                    <td class="tr">${r.ev}</td><td class="mono">${fmt2(r.totalBD)}</td>
+                    <td class="tr"><span class="badge ${cl}">${fmt2(r.mttr)}h</span></td>
+                    <td class="mono">${Math.round(r.mttr*60)}</td></tr>`; }).join('')
+            : '<tr><td colspan="6"><div class="empty"><div class="empty-icon">👷</div>No data</div></td></tr>';
+    }
+
+    /* ══════════════════════════════════════════════════════
+       ISSUE ANALYSIS
+    ══════════════════════════════════════════════════════ */
+    function renderIssueBar() {
+        const c = cc(); const s = [...D.andonIssue].sort((a,b)=>b.bd-a.bd);
+        mkChart('cIssueBar', { type:'bar', data:{ labels:s.map(r=>r.issue), datasets:[{ label:'BD Hours',
+            data:s.map(r=>r.bd), backgroundColor:s.map((_,i)=>PAL[i%PAL.length]+'cc'), borderRadius:4 }]},
+            options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+                onClick:(_,els)=>{ if(els.length) drillP2(s[els[0].index].issue, PAL[els[0].index%PAL.length]); },
+                scales:{ x:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}}, y:{ticks:{color:c.text,font:{size:9}},grid:{display:false}} }}});
+    }
+
+    function drillP2(issue, color) {
+        const c = cc(); const rows = D.incidents.filter(r=>r.issue===issue); const map = {};
+        rows.forEach(r=>{ const k=(r.c||'(no comment)').substring(0,70).trim()||'(no comment)';
+            if(!map[k]) map[k]={bd:0,ev:0}; map[k].bd+=r.bd; map[k].ev++; });
+        const s = Object.entries(map).sort((a,b)=>b[1].bd-a[1].bd).slice(0,20);
+        document.getElementById('p2Card').style.display = '';
+        document.getElementById('p2Title').textContent  = issue;
+        document.getElementById('p2Sub').textContent    = `${rows.length} incidents · ${fmt2(rows.reduce((a,r)=>a+r.bd,0))}h total`;
+        mkChart('cP2', { type:'bar', data:{ labels:s.map(([k])=>k), datasets:[{ label:'BD Hours',
+            data:s.map(([,v])=>+v.bd.toFixed(2)), backgroundColor:color+'bb', borderRadius:4 }]},
+            options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+                plugins:{ legend:{display:false}, tooltip:{callbacks:{label:ctx=>fmt2(ctx.parsed.x)+'h ('+s[ctx.dataIndex][1].ev+' events)'}}},
+                scales:{ x:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}}, y:{ticks:{color:c.text,font:{size:9},maxTicksLimit:20},grid:{display:false}} }}});
+        document.getElementById('p2Card').scrollIntoView({behavior:'smooth',block:'start'});
+    }
+
+    function clearP2() {
+        document.getElementById('p2Card').style.display = 'none';
+        if (CHARTS['cP2']) { CHARTS['cP2'].destroy(); delete CHARTS['cP2']; }
+    }
+
+    function renderIssuePie() {
+        mkChart('cIssuePie', { type:'doughnut', data:{ labels:D.andonIssue.map(r=>r.issue),
+            datasets:[{ data:D.andonIssue.map(r=>r.ev), backgroundColor:PAL, borderWidth:0, hoverOffset:4 }]},
+            options:{ responsive:true, maintainAspectRatio:false, cutout:'58%',
+                plugins:{ legend:{display:false}, tooltip:{callbacks:{label:ctx=>ctx.label+': '+ctx.parsed+' events'}} }}});
+    }
+
+    function renderIssueGauge() {
+        const s = [...D.andonIssue].sort((a,b)=>b.bd-a.bd).slice(0,5); const m = s.length ? s[0].bd : 1;
+        document.getElementById('issueGauge').innerHTML = s.map((r,i)=>`<div class="g-row">
+            <span class="g-lbl" title="${r.issue}">${r.issue.substring(0,22)}</span>
+            <div class="g-outer"><div class="g-inner" style="width:${r.bd/m*100}%;background:${PAL[i]}"></div></div>
+            <span class="g-pct" style="color:${PAL[i]}">${fmt1(r.bd)}h</span></div>`).join('');
+    }
+
+    function renderIssueTable() {
+        const s = [...D.andonIssue].sort((a,b)=>b.bd-a.bd); const total = s.reduce((x,r)=>x+r.bd,0);
+        document.getElementById('tbIssue').innerHTML = s.map((r,i)=>`
+        <tr style="cursor:pointer" onclick="drillP2('${r.issue.replace(/'/g,"\\'")}','${PAL[i%PAL.length]}')">
+          <td class="dim">${i+1}</td>
+          <td class="hi"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${PAL[i%PAL.length]};margin-right:7px;vertical-align:middle"></span>${r.issue}</td>
+          <td class="mono">${fmtN(r.ev)}</td><td class="mono">${fmt2(r.bd)}</td>
+          <td><div class="prog"><div class="prog-bar"><div class="prog-fill" style="width:${total?r.bd/total*100:0}%;background:${PAL[i%PAL.length]}"></div></div>
+          <span class="prog-pct" style="color:${PAL[i%PAL.length]}">${total?fmt1(r.bd/total*100):'0'}%</span></div></td>
+          <td class="mono">${fmt2(r.bd/r.ev)}</td></tr>`).join('');
+    }
+
+    /* ══════════════════════════════════════════════════════
+       ISSUE MATRIX
+    ══════════════════════════════════════════════════════ */
+    function renderMatrix() {
+        const metric = document.getElementById('selMxMetric')?.value || 'bd';
+        const lines  = [...new Set(D.andonILW.map(r=>r.line))];
+        const issues = [...new Set(D.andonILW.map(r=>r.issue))];
+        const mat = {}; D.andonILW.forEach(r=>{ const k=r.line+'|'+r.issue; mat[k]=(mat[k]||0)+(metric==='bd'?r.bd:r.ev); });
+        const vals = Object.values(mat).filter(v=>v>0); const max = vals.length ? Math.max(...vals) : 1;
+        const p33 = vals.length ? [...vals].sort((a,b)=>a-b)[Math.floor(vals.length*.33)] : max*.33;
+        const p66 = vals.length ? [...vals].sort((a,b)=>a-b)[Math.floor(vals.length*.66)] : max*.66;
+        const hc  = v => v===0?'hm0':v<=p33?'hm-lo':v<=p66?'hm-md':'hm-hi';
+        const ab  = s => s.replace(' Issue','').replace(' & accessories','').substring(0,20);
+        document.getElementById('mxHead').innerHTML = '<tr><th>Line</th>' +
+            issues.map(i=>`<th class="thr" style="min-width:58px;font-size:9px">${ab(i)}</th>`).join('') +
+            '<th class="thr">Total</th></tr>';
+        document.getElementById('mxBody').innerHTML = lines.map(line=>{
+            const cells = issues.map(iss=>{ const v=mat[line+'|'+iss]||0;
+                return `<td class="tr"><span class="hm ${hc(v)}">${v===0?'—':(metric==='bd'?fmt1(v):v)}</span></td>`; }).join('');
+            const tot = issues.reduce((s,iss)=>s+(mat[line+'|'+iss]||0),0);
+            return `<tr><td class="hi" style="white-space:nowrap;font-size:11px">${line}</td>${cells}<td class="mono">${metric==='bd'?fmt1(tot):tot}</td></tr>`;
+        }).join('');
+    }
+
+    /* ══════════════════════════════════════════════════════
+       TOP INCIDENTS
+    ══════════════════════════════════════════════════════ */
+    function renderInc() {
+        const fi = document.getElementById('selIncIss')?.value  || '';
+        const fm = parseFloat(document.getElementById('selMinBD')?.value || '0');
+        const rows = D.incidents.filter(r=>(!fi||r.issue===fi)&&r.bd>=fm);
+        document.getElementById('incCnt').textContent = rows.length + ' incidents';
+        document.getElementById('tbInc').innerHTML = rows.length
+            ? rows.map((r,i)=>`<tr>
+                <td class="dim">${i+1}</td>
+                <td class="dim" style="white-space:nowrap">${r.d}</td>
+                <td class="hi" style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.line}</td>
+                <td style="color:var(--t2)">${r.issue}</td><td class="tr">${r.sh}</td>
+                <td class="tr"><span class="badge ${r.bd>=3?'b-red':r.bd>=1?'b-warn':'b-blue'}">${fmt2(r.bd)}h</span></td>
+                <td class="dim">${r.evState||'—'}</td><td class="dim">${r.tech||'—'}</td>
+                <td class="dim" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.c||r.cn||'—'}</td>
+              </tr>`).join('')
+            : '<tr><td colspan="9"><div class="empty"><div class="empty-icon">📭</div>No incidents match filter</div></td></tr>';
+    }
+
+    /* ══════════════════════════════════════════════════════
+       HOURS SUMMARY PAGE
+    ══════════════════════════════════════════════════════ */
+    function renderHours() {
+        const raw = D.hours;
+        const subEl = document.getElementById('hoursSubTitle');
+        if (!raw || !raw.length) {
+            if (subEl) subEl.textContent = 'No data — select a line/station and date range';
+            ['tbHoursSumm','hoursLegend'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=''; });
+            document.getElementById('hoursTotalSPT').textContent = '';
+            return;
+        }
+
+        const groupBy = document.getElementById('selHoursGroup')?.value || 'date';
+        const agg = {};
+        raw.forEach(r => {
+            let key, label;
+            if      (groupBy==='line')    { key=r.line;    label=r.line; }
+            else if (groupBy==='station') { key=r.station; label=r.station; }
+            else                          { key=r.txDate;  label=r.shortLabel; }
+            if (!agg[key]) agg[key]={label,spt:0,upt:0,dt:0,rt:0,utGood:0,utBad:0,avail:[],perf:[],qual:[],oee:[]};
+            const a=agg[key];
+            a.spt+=r.spt; a.upt+=r.upt; a.dt+=r.dt; a.rt+=r.rt; a.utGood+=r.utGood; a.utBad+=r.utBad;
+            if(r.avail>0)a.avail.push(r.avail); if(r.perf>0)a.perf.push(r.perf);
+            if(r.qual>0)a.qual.push(r.qual);     if(r.oee>0)a.oee.push(r.oee);
+        });
+
+        const avg  = arr => arr.length ? arr.reduce((s,v)=>s+v,0)/arr.length : 0;
+        const keys = Object.keys(agg).sort();
+        const labels = keys.map(k=>agg[k].label);
+
+        const T={spt:0,upt:0,dt:0,rt:0,utGood:0,utBad:0,avail:[],perf:[],qual:[],oee:[]};
+        keys.forEach(k=>{ const a=agg[k]; T.spt+=a.spt;T.upt+=a.upt;T.dt+=a.dt;T.rt+=a.rt;T.utGood+=a.utGood;T.utBad+=a.utBad;
+            a.avail.forEach(v=>T.avail.push(v)); a.perf.forEach(v=>T.perf.push(v));
+            a.qual.forEach(v=>T.qual.push(v));   a.oee.forEach(v=>T.oee.push(v)); });
+
+        if (subEl) subEl.textContent = `${D.meta.rangeLabel||''} · ${keys.length} ${groupBy}(s) · ${raw.length} station-days`;
+        renderHoursGauges(avg(T.oee), avg(T.avail), avg(T.perf), avg(T.qual));
+        renderHoursSummaryTable(T);
+        renderHoursChart(keys, labels, agg);
+        renderWorkstationState();
+    }
+
+    function renderHoursGauges(oee, avail, perf, qual) {
+        const GS = [
+            {chartId:'hGaugeOEE',  valId:'hValOEE',  val:oee,  c:'#00c896'},
+            {chartId:'hGaugeAvail',valId:'hValAvail', val:avail,c:'#0ea5e9'},
+            { chartId: 'hGaugePerf', valId: 'hValPerf', val: perf, c:'#d33483'},
+            {chartId:'hGaugeQual', valId:'hValQual',  val:qual, c:'#f59e0b'},
+        ];
+        GS.forEach(g => {
+            const el = document.getElementById(g.valId); if(el) el.textContent = fmt1(g.val)+'%';
+            const v = Math.min(g.val, 100);
+            mkChart(g.chartId, { type:'doughnut',
+                data:{ datasets:[{ data:[v, Math.max(0,100-v)],
+                    backgroundColor:[g.c, document.documentElement.getAttribute('data-theme')==='light'?'rgba(0,0,0,.07)':'rgba(255,255,255,.07)'],
+                    borderWidth:0, hoverOffset:0 }]},
+                options:{ responsive:true, maintainAspectRatio:false, cutout:'74%',
+                    plugins:{legend:{display:false}, tooltip:{enabled:false}}, animation:{duration:700} }});
+        });
+    }
+
+    function renderHoursSummaryTable(T) {
+        const total = T.spt || 1;
+        const perfLoss = Math.max(0, T.upt - T.rt);
+        function toHHMM(h) {
+            if (!h||h<=0) return '0:00';
+            const hh=Math.floor(h), mm=Math.round((h-hh)*60);
+            return hh+':'+String(mm).padStart(2,'0');
+        }
+        document.getElementById('hoursTotalSPT').textContent = 'SPT total: '+toHHMM(T.spt)+' ('+fmt3(T.spt)+'h)';
+        const rows = [
+            {label:'🟢 Actual Production', h:T.utGood,  pct:T.utGood/total*100,  c:'#22c55e'},
+            {label:'🔴 Availability Loss', h:T.dt,      pct:T.dt/total*100,      c:'#ef4444'},
+            {label:'⬜ Performance Loss',  h:perfLoss,   pct:perfLoss/total*100,  c:'#64748b'},
+            {label:'🟠 Quality Loss',      h:T.utBad,   pct:T.utBad/total*100,   c:'#f59e0b'},
+            {label:'📋 Total SPT (Plan)',  h:T.spt,     pct:100,                 c:'var(--t3)', isTot:true},
+        ];
+        let html = '';
+        rows.forEach(function(r) {
+            const bStyle = r.isTot ? 'border-top:1px solid var(--card-border)' : '';
+            const lColor = r.isTot ? 'var(--t3)' : 'var(--t2)';
+            const fw     = r.isTot ? 400 : 600;
+            let barCell;
+            if (r.isTot) {
+                barCell = '<div style="font-size:10px;color:var(--t3)">100%</div>';
+            } else {
+                barCell = '<div style="height:6px;border-radius:3px;background:var(--bg3)">'
+                        + '<div style="width:'+Math.min(r.pct,100)+'%;height:100%;background:'+r.c+';border-radius:3px"></div>'
+                        + '</div>';
+            }
+            html += '<tr style="'+bStyle+'">';
+            html += '<td style="padding:8px 14px;font-size:12px;color:'+lColor+'">'+r.label+'</td>';
+            html += '<td style="padding:8px 14px;text-align:right;font-family:monospace;font-size:12px;color:var(--t1);font-weight:600">'+toHHMM(r.h)+'</td>';
+            html += '<td style="padding:8px 14px;text-align:right;font-size:12px;font-weight:'+fw+';color:'+r.c+'">'+fmt1(r.pct)+'%</td>';
+            html += '<td style="padding:8px 14px;min-width:120px">'+barCell+'</td>';
+            html += '<td style="padding:8px 14px;text-align:right;font-family:monospace;font-size:11.5px;color:var(--t1)">'+fmt3(r.h)+'</td>';
+            html += '</tr>';
+        });
+        document.getElementById('tbHoursSumm').innerHTML = html;
+    }
+
+    function renderHoursChart(keys, labels, agg) {
+        const c = cc();
+        const get = function(k,field){ return +Math.max(0,agg[k][field]).toFixed(3); };
+        const perfLossArr = keys.map(function(k){ return +Math.max(0,agg[k].upt-agg[k].rt).toFixed(3); });
+        mkChart('cHoursChart', { type:'bar',
+            data:{ labels, datasets:[
+                {label:'Actual Production (UT Good)', data:keys.map(function(k){return get(k,'utGood');}), backgroundColor:'rgba(34,197,94,0.75)',   borderRadius:2, stack:'s'},
+                {label:'Quality Loss (UT Bad)',        data:keys.map(function(k){return get(k,'utBad');}),  backgroundColor:'rgba(245,158,11,0.75)',  borderRadius:2, stack:'s'},
+                {label:'Performance Loss',             data:perfLossArr,                                    backgroundColor:'rgba(100,116,139,0.65)', borderRadius:2, stack:'s'},
+                {label:'Availability Loss (Downtime)', data:keys.map(function(k){return get(k,'dt');}),    backgroundColor:'rgba(239,68,68,0.75)',   borderRadius:2, stack:'s'},
+            ]},
+            options:{ responsive:true, maintainAspectRatio:false,
+                plugins:{ legend:{display:false},
+                    tooltip:{mode:'index',intersect:false, callbacks:{label:function(ctx){ return ctx.dataset.label+': '+fmt3(ctx.parsed.y)+'h'; }}}},
+                scales:{ x:{stacked:true,ticks:{color:c.text,font:{size:9,family:'Poppins'},maxTicksLimit:31},grid:{color:c.grid}},
+                         y:{stacked:true,ticks:{color:c.text,font:{size:9},callback:function(v){return v.toFixed(1)+'h';}},
+                            grid:{color:c.grid},title:{display:true,text:'Hours (DMH)',color:c.text,font:{size:9}}} }}});
+        const legendEl = document.getElementById('hoursLegend');
+        if (legendEl) {
+            legendEl.innerHTML = '';
+            [{c:'rgba(34,197,94,0.75)',l:'Actual Production'},{c:'rgba(245,158,11,0.75)',l:'Quality Loss'},
+             {c:'rgba(100,116,139,0.65)',l:'Performance Loss'},{c:'rgba(239,68,68,0.75)',l:'Availability Loss'}].forEach(function(x){
+                const wrap=document.createElement('span'); wrap.className='leg-i';
+                const dot=document.createElement('span'); dot.className='leg-dot'; dot.style.background=x.c;
+                wrap.appendChild(dot); wrap.appendChild(document.createTextNode(x.l)); legendEl.appendChild(wrap);
+            });
+        }
+        document.getElementById('hoursChartSub').textContent =
+            keys.length+' '+(document.getElementById('selHoursGroup')||{}).value||'date'+'(s) \u00b7 DMH hours \u00b7 stacked';
+    }
+
+    /* ══════════════════════════════════════════════════════
+       WORKSTATION STATE TIMELINE
+    ══════════════════════════════════════════════════════ */
+    function renderWorkstationState() {
+        const data = (D.wsState||[]).filter(function(d){return d.startMin>=0&&d.endMin>=0;});
+        const container = document.getElementById('wsStateContainer');
+        if (!container) return;
+        if (!data.length) {
+            container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--t3);font-size:11px">'
+                +'No DateTimeAct data found in Andon records for this range.<br>'
+                +'DateTimeAct / DateTimeNorm columns must be populated in Daily_Andon.</div>';
+            return;
+        }
+        const byDate = {};
+        data.forEach(function(r){ if(!byDate[r.txDate]) byDate[r.txDate]=[]; byDate[r.txDate].push(r); });
+        const dates     = Object.keys(byDate).sort().slice(0,10);
+        const dark      = document.documentElement.getAttribute('data-theme') !== 'light';
+        const trackBg   = dark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.06)';
+        const runBg     = 'rgba(34,197,94,0.55)';
+        const dtBg      = 'rgba(239,68,68,0.82)';
+        const unknownBg = dark?'rgba(100,116,139,0.35)':'rgba(150,160,170,0.3)';
+        const textColor = dark?'#3d647e':'#6090b0';
+        let html = '';
+        dates.forEach(function(d){
+            const events = byDate[d].filter(function(e){return e.startMin>=0;}).sort(function(a,b){return a.startMin-b.startMin;});
+            if (!events.length) return;
+            const minT = Math.max(0,   Math.min.apply(null,events.map(function(e){return e.startMin;}))-60);
+            const maxT = Math.min(1440, Math.max.apply(null,events.map(function(e){return e.endMin;}))+60);
+            const span = maxT-minT||480;
+            function toX(m){ return ((m-minT)/span*100).toFixed(2)+'%'; }
+            function toW(s,e){ return (Math.max(0.3,(e-s))/span*100).toFixed(2)+'%'; }
+            const merged=[];
+            events.forEach(function(e){ if(merged.length&&e.startMin<=merged[merged.length-1].end){ merged[merged.length-1].end=Math.max(merged[merged.length-1].end,e.endMin); }else{ merged.push({start:e.startMin,end:e.endMin}); } });
+            html+='<div style="margin-bottom:14px">';
+            html+='<div style="font-size:10px;color:'+textColor+';margin-bottom:4px;font-weight:600">';
+            html+=(byDate[d][0]?byDate[d][0].dateLabel:d)+' \u2014 '+events.length+' downtime event(s) \u2014 '+fmt2(events.reduce(function(s,e){return s+e.bdHours;},0))+'h total downtime</div>';
+            html+='<div style="position:relative;height:24px;background:'+unknownBg+';border-radius:4px;overflow:hidden;cursor:pointer">';
+            let prev=minT;
+            merged.forEach(function(seg){ if(seg.start>prev){ html+='<div style="position:absolute;top:0;height:100%;left:'+toX(prev)+';width:'+toW(prev,seg.start)+';background:'+runBg+'"></div>'; } prev=seg.end; });
+            if(prev<maxT) html+='<div style="position:absolute;top:0;height:100%;left:'+toX(prev)+';width:'+toW(prev,maxT)+';background:'+runBg+'"></div>';
+            events.forEach(function(e){ const tipText=e.issue+': '+e.startLabel+'-'+e.endLabel+' ('+fmt2(e.bdHours)+'h)'; html+='<div style="position:absolute;top:0;height:100%;left:'+toX(e.startMin)+';width:'+toW(e.startMin,e.endMin)+';background:'+dtBg+';border-left:1px solid rgba(255,100,100,.5)" title="'+tipText+'"></div>'; });
+            html+='</div>';
+            html+='<div style="position:relative;height:13px;font-size:8.5px;color:'+textColor+';margin-top:1px">';
+            for(let i=0;i<=6;i++){ const m=minT+span*i/6; const hh=String(Math.floor(m/60)%24).padStart(2,'0'); const mm=String(Math.floor(m%60)).padStart(2,'0'); const pct=(i/6*100).toFixed(1)+'%'; html+='<span style="position:absolute;left:'+pct+';transform:translateX(-50%)">'+hh+':'+mm+'</span>'; }
+            html+='</div>';
+            html+='<div style="margin-top:5px;font-size:10px;color:'+textColor+';display:flex;flex-wrap:wrap;gap:5px">';
+            events.forEach(function(e){ html+='<span style="padding:2px 6px;border-radius:3px;background:rgba(239,68,68,.12);color:var(--danger)">'+e.startLabel+'-'+e.endLabel+' '+(e.issue||'')+' ('+fmt2(e.bdHours)+'h)</span>'; });
+            html+='</div></div>';
+        });
+        container.innerHTML = html;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       PAGE NAVIGATION
+    ══════════════════════════════════════════════════════ */
+    function showPage(id, btn) {
+        document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+        document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+        const pg = document.getElementById('pg-'+id);
+        if (pg) pg.classList.add('on');
+        btn.classList.add('on');
+        document.getElementById('<%= hfActivePage.ClientID %>').value = id;
+        const sw = document.getElementById('stWrap');
+        if (sw) sw.style.display = (id==='overview'||id==='station'||id==='hours') ? '' : 'none';
+    }
+
+    function restoreTab() {
+        const id = hfV('<%= hfActivePage.ClientID %>') || 'overview';
+        const pages = ['overview','station','andon','issue','matrix','incident','hours'];
+        const idx = pages.indexOf(id);
+        const btns = document.querySelectorAll('.tab');
+        if (idx >= 0 && btns[idx]) showPage(id, btns[idx]);
+    }
+
+    /* ══════════════════════════════════════════════════════
+       THEME ENGINE
+    ══════════════════════════════════════════════════════ */
+    function restoreTheme() { applyTheme(localStorage.getItem('mfg-theme')||'dark'); }
+    function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.style.background = t==='dark'?'#07101f':'#edf1f7';
+        localStorage.setItem('mfg-theme', t);
+        rebuildCharts();
+    }
+    function rebuildCharts() {
+        Object.values(CHARTS).forEach(ch=>{ try{ch.destroy();}catch{} });
+        Object.keys(CHARTS).forEach(k=>delete CHARTS[k]);
+        if (D.oee.length||D.trend.length) renderAll();
+    }
+    function initThemeSync() {
+        try { const bc=new BroadcastChannel('mfg-theme-channel'); bc.onmessage=e=>{ if(e.data?.theme) applyTheme(e.data.theme); }; } catch {}
+        window.addEventListener('message', e=>{ if(e.data?.type==='themeChange') applyTheme(e.data.theme); });
+        window.addEventListener('storage', e=>{ if(e.key==='mfg-theme'&&e.newValue) applyTheme(e.newValue); });
+    }
+
+    /* ── Format helpers ──────────────────────────────── */
+    const fmt1 = v => isNaN(v)||v==null ? '0'  : (+v).toFixed(1);
+    const fmt2 = v => isNaN(v)||v==null ? '—'  : (+v).toFixed(2);
+    const fmt3 = v => isNaN(v)||v==null ? '—'  : (+v).toFixed(3);
+    const fmtN = v => isNaN(v) ? '0' : Math.round(v).toLocaleString();
+    function fmtPct(v) {
+        if (!v||v===0) return '<span style="color:var(--t3)">—</span>';
+        const s = v>=90?'color:var(--green)':v>=70?'color:var(--warn)':'color:var(--danger)';
+        return `<span style="${s}">${fmt1(v)}%</span>`;
+    }
+
+    /* ── Loading + Notifications ─────────────────────── */
+    function setLoading(on) {
+        const b = document.getElementById('loadBar');
+        if (on) { b.style.visibility='visible'; b.style.width='65%'; b.style.transition='width 2s ease'; }
+        else { b.style.width='100%'; b.style.transition='width .2s';
+            setTimeout(()=>{ b.style.opacity=0; setTimeout(()=>{ b.style.width='0'; b.style.opacity=1; b.style.transition='none'; b.style.visibility='hidden'; },300); },200); }
+    }
+    function notify(msg, type='info') {
+        const n = document.getElementById('notif'); n.textContent=msg; n.className=`notif n-${type} show`;
+        setTimeout(()=>n.classList.remove('show'), 4500);
+    }
 </script>
 
 <script>
-window.addEventListener('DOMContentLoaded',function(){
-  var pg='<%= If(Session("DailyActivePage") IsNot Nothing, Session("DailyActivePage").ToString(), "overview") %>';
+window.addEventListener('DOMContentLoaded', function() {
+    var pg = '<%= If(Session("DailyActivePage") IsNot Nothing, Session("DailyActivePage").ToString(), "overview") %>';
     var pages = ['overview', 'station', 'andon', 'issue', 'matrix', 'incident', 'hours'];
     var idx = pages.indexOf(pg); var btns = document.querySelectorAll('.tab');
     if (idx >= 0 && btns[idx]) showPage(pg, btns[idx]);

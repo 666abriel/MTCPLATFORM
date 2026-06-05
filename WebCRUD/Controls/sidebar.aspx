@@ -370,6 +370,13 @@
                         </a>
                     </li>
 
+                    <li id="liLabelSetting" runat="server">
+                        <a class="nav-link" href="../Pages/LabelSetting/labelsetting.aspx" target="mainFrame" data-page="labelsetting">
+                            <span class="nav-icon"><i class="bi bi-sticky"></i></span>
+                            <span class="nav-text">Label Database Editor</span>
+                        </a>
+                    </li>
+
                     <li id="liE2ESetting" runat="server">
                         <a class="nav-link" href="../Pages/ProductLine/e2esetting.aspx" target="mainFrame" data-page="e2esetting">
                             <span class="nav-icon"><i class="bi bi-list-task"></i></span>
@@ -381,13 +388,6 @@
                         <a class="nav-link" href="../Pages/ProductLine/debugtraceability.aspx" target="mainFrame" data-page="debugtraceability">
                             <span class="nav-icon"><i class="bi bi-bug"></i></span>
                             <span class="nav-text">Debug Traceability</span>
-                        </a>
-                    </li>
-
-                    <li id="liLabelSetting" runat="server">
-                        <a class="nav-link" href="../Pages/LabelSetting/labelsetting.aspx" target="mainFrame" data-page="labelsetting">
-                            <span class="nav-icon"><i class="bi bi-sticky"></i></span>
-                            <span class="nav-text">Label Database Editor</span>
                         </a>
                     </li>
 
