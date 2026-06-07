@@ -266,78 +266,6 @@ Partial Public Class debugtraceability
     Protected WithEvents btnClearRouting As Global.System.Web.UI.WebControls.Button
 
     '''<summary>
-    '''modalAddRouting control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents modalAddRouting As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
-    '''<summary>
-    '''txtAddProductID control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtAddProductID As Global.System.Web.UI.WebControls.TextBox
-
-    '''<summary>
-    '''rfvAddProductID control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents rfvAddProductID As Global.System.Web.UI.WebControls.RequiredFieldValidator
-
-    '''<summary>
-    '''txtAddReference control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtAddReference As Global.System.Web.UI.WebControls.TextBox
-
-    '''<summary>
-    '''rfvAddReference control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents rfvAddReference As Global.System.Web.UI.WebControls.RequiredFieldValidator
-
-    '''<summary>
-    '''txtAddRouting control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtAddRouting As Global.System.Web.UI.WebControls.TextBox
-
-    '''<summary>
-    '''rfvAddRoutingNumber control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents rfvAddRoutingNumber As Global.System.Web.UI.WebControls.RequiredFieldValidator
-
-    '''<summary>
-    '''btnAddRouting control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents btnAddRouting As Global.System.Web.UI.WebControls.Button
-
-    '''<summary>
     '''lblInfo control.
     '''</summary>
     '''<remarks>
@@ -354,4 +282,58 @@ Partial Public Class debugtraceability
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents gvRouting As Global.System.Web.UI.WebControls.GridView
+
+    '''<summary>
+    '''modalAddRouting control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents modalAddRouting As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+
+    '''<summary>
+    '''upAddRouting control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents upAddRouting As Global.System.Web.UI.UpdatePanel
+
+    '''<summary>
+    '''txtAddProductID control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtAddProductID As Global.System.Web.UI.WebControls.TextBox
+
+    '''<summary>
+    '''txtAddReference control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtAddReference As Global.System.Web.UI.WebControls.TextBox
+
+    '''<summary>
+    '''txtAddRouting control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtAddRouting As Global.System.Web.UI.WebControls.TextBox
+
+    '''<summary>
+    '''btnAddRouting control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents btnAddRouting As Global.System.Web.UI.WebControls.Button
 End Class

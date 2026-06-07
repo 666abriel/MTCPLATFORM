@@ -323,12 +323,24 @@
             border-radius:var(--r-sm);margin-top:8px;}
         .ml-status.ok{background:rgba(0,212,170,.1);color:var(--accent);display:block;}
         .ml-status.err{background:rgba(239,68,68,.1);color:var(--danger);display:block;}
+
+        .btn-logout {
+            padding: 6px 14px;
+            border-radius: 7px;
+            border: 1px solid rgba(255,255,255,.1);
+            background: rgba(255,255,255,.05);
+            color: var(--hdr-muted);
+            cursor: pointer; font-size: 12px; font-weight: 500;
+            font-family: var(--font);
+            display: inline-flex; align-items: center; gap: 6px;
+            text-decoration: none; transition: all .2s; white-space: nowrap;
+            backdrop-filter: blur(4px);
+        }
     </style>
 </head>
 <body>
 <form id="form1" runat="server">
     <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true" />
-    <iframe src="../../Controls/header.aspx" class="header-frame" id="headerFrame"></iframe>
 
     <!-- TOAST -->
     <div class="toast-container">
@@ -370,24 +382,17 @@
                 <div class="hero-right">
                     <div class="h-stat"><div class="h-stat-v c1" id="hEquip">—</div><div class="h-stat-l">Equipment</div></div>
                     <div class="h-stat"><div class="h-stat-v c2" id="hChgToday">—</div><div class="h-stat-l">Changes Today</div></div>
-                    <div class="h-stat"><div class="h-stat-v c3" id="hUser" style="font-size:14px;padding-top:4px;">—</div><div class="h-stat-l">Logged In</div></div>
+                    <div class="h-stat">
+                        <div class="h-stat-v c3" id="userNameName" runat="server" style="font-size:14px;padding-top:4px"></div>
+                        <div class="h-stat-l" id="userRole" runat="server"></div>
+                    </div>
+                    <asp:LinkButton ID="btnLogout" runat="server" CssClass="btn-logout "
+                        OnClick="btnLogout_Click"
+                        OnClientClick="return confirm('Are you sure you want to logout?');">
+                        <i class="fas fa-sign-out-alt" style="color:aquamarine; font-size:10px">  Log out</i> 
+                    </asp:LinkButton>
                 </div>
             </div>
-        </div>
-
-        <!-- ══ SYS BAR ══ -->
-        <div class="sysbar">
-            <div class="sysbar-i"><i class="bi bi-clock"></i> <span id="sTime">—</span></div>
-            <div class="sysbar-sep"></div>
-            <div class="sysbar-i"><i class="bi bi-person-check"></i> User: <strong id="sUser">—</strong></div>
-            <div class="sysbar-sep"></div>
-            <div class="sysbar-i"><i class="bi bi-database"></i> <strong>DB_Drive1</strong></div>
-            <div class="sysbar-sep"></div>
-            <div class="sysbar-i"><i class="bi bi-server"></i> <strong>10.155.128.50</strong></div>
-            <div class="sysbar-sep"></div>
-            <div class="sysbar-i"><i class="bi bi-wifi"></i> Status: <strong id="sStatus" style="color:var(--tx-muted);">—</strong></div>
-            <div class="sysbar-sep"></div>
-            <div class="sysbar-i"><i class="bi bi-calendar3"></i> <span id="sDate">—</span></div>
         </div>
 
         <!-- ══ KPI STRIP: Equipment + Changes ══ -->
@@ -411,8 +416,8 @@
         </div>
 
         <!-- ══ ROW 1: EXTERNAL LINKS ══ -->
-        <div class="sec">
-            <div class="card">
+        <div class="sec" >
+            <div class="card" style="min-height=10px">
                 <div class="card-hdr">
                     <div class="card-hdr-title">
                         <i class="bi bi-link-45deg"></i>

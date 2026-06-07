@@ -32,6 +32,15 @@ Partial Public Class productline
     Protected WithEvents ScriptManager1 As Global.System.Web.UI.ScriptManager
 
     '''<summary>
+    '''hfFamilyOptions control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hfFamilyOptions As Global.System.Web.UI.WebControls.HiddenField
+
+    '''<summary>
     '''pnlInstruction control.
     '''</summary>
     '''<remarks>
@@ -137,7 +146,7 @@ Partial Public Class productline
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents ddlFamilyAdd As Global.System.Web.UI.WebControls.DropDownList
+    Protected WithEvents ddlFamilyAdd As Global.System.Web.UI.WebControls.HiddenField
 
     '''<summary>
     '''cblAddLines control.

@@ -41,15 +41,6 @@ Partial Public Class e2esetting
     Protected WithEvents pnlInstruction As Global.System.Web.UI.WebControls.Panel
 
     '''<summary>
-    '''hfModalOpen control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents hfModalOpen As Global.System.Web.UI.WebControls.HiddenField
-
-    '''<summary>
     '''btnBOMWPpnl control.
     '''</summary>
     '''<remarks>
@@ -140,114 +131,6 @@ Partial Public Class e2esetting
     Protected WithEvents btnClear As Global.System.Web.UI.WebControls.Button
 
     '''<summary>
-    '''modalAddProduct control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents modalAddProduct As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
-    '''<summary>
-    '''ddlAddLine control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents ddlAddLine As Global.System.Web.UI.WebControls.DropDownList
-
-    '''<summary>
-    '''rfvAddLine control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents rfvAddLine As Global.System.Web.UI.WebControls.RequiredFieldValidator
-
-    '''<summary>
-    '''txtAddReference control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtAddReference As Global.System.Web.UI.WebControls.TextBox
-
-    '''<summary>
-    '''rfvAddReference control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents rfvAddReference As Global.System.Web.UI.WebControls.RequiredFieldValidator
-
-    '''<summary>
-    '''txtAddBOM control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtAddBOM As Global.System.Web.UI.WebControls.TextBox
-
-    '''<summary>
-    '''rfvAddBOM control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents rfvAddBOM As Global.System.Web.UI.WebControls.RequiredFieldValidator
-
-    '''<summary>
-    '''revAddBOM control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents revAddBOM As Global.System.Web.UI.WebControls.RegularExpressionValidator
-
-    '''<summary>
-    '''txtAddWP control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents txtAddWP As Global.System.Web.UI.WebControls.TextBox
-
-    '''<summary>
-    '''rfvAddWP control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents rfvAddWP As Global.System.Web.UI.WebControls.RequiredFieldValidator
-
-    '''<summary>
-    '''revAddWP control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents revAddWP As Global.System.Web.UI.WebControls.RegularExpressionValidator
-
-    '''<summary>
-    '''btnAdd control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents btnAdd As Global.System.Web.UI.WebControls.Button
-
-    '''<summary>
     '''gvBOMWP control.
     '''</summary>
     '''<remarks>
@@ -264,4 +147,67 @@ Partial Public Class e2esetting
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents pnl2 As Global.System.Web.UI.UpdatePanel
+
+    '''<summary>
+    '''modalAddProduct control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents modalAddProduct As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+
+    '''<summary>
+    '''upAddProduct control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents upAddProduct As Global.System.Web.UI.UpdatePanel
+
+    '''<summary>
+    '''ddlAddLine control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents ddlAddLine As Global.System.Web.UI.WebControls.DropDownList
+
+    '''<summary>
+    '''txtAddReference control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtAddReference As Global.System.Web.UI.WebControls.TextBox
+
+    '''<summary>
+    '''txtAddBOM control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtAddBOM As Global.System.Web.UI.WebControls.TextBox
+
+    '''<summary>
+    '''txtAddWP control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents txtAddWP As Global.System.Web.UI.WebControls.TextBox
+
+    '''<summary>
+    '''btnAdd control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents btnAdd As Global.System.Web.UI.WebControls.Button
 End Class

@@ -211,12 +211,12 @@ tbody td{padding:7px 12px;color:var(--t2);}
 <!-- ══════ TOPBAR ══════ -->
 <div class="topbar">
   <div class="tab on" onclick="showPage('overview',this)">📊 Overview</div>
+  <div class="tab"    onclick="showPage('hours',this)">📈 Hours Summary</div>
   <div class="tab"    onclick="showPage('station',this)">🏭 Station Detail</div>
   <div class="tab"    onclick="showPage('andon',this)">⚡ Andon Monitor</div>
   <div class="tab"    onclick="showPage('issue',this)">🔍 Issue Analysis</div>
   <div class="tab"    onclick="showPage('matrix',this)">📋 Issue Matrix</div>
   <div class="tab"    onclick="showPage('incident',this)">🚨 Top Incidents</div>
-  <div class="tab"    onclick="showPage('hours',this)">📈 Hours Summary</div>
   <div class="tb-right">
     <a class="nav-link on" href="OEEDailyDash.aspx">Dashboard</a>
     <a class="nav-link" href="UploadDaily.aspx">Upload</a>
@@ -539,7 +539,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
         <div class="h-gauge-lbl">Performance</div>
         <div class="ch" style="height:78px;position:relative">
           <canvas id="hGaugePerf"></canvas>
-          <div class="h-gauge-ctr" id="hValPerf" style="color:#22c55e">—</div>
+          <div class="h-gauge-ctr" id="hValPerf" style="color:#d33483">—</div>
         </div>
         <div class="h-gauge-hint">Target: 100%</div>
       </div>

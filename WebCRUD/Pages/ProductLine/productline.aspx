@@ -21,7 +21,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="true" />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+    
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css"/>
     <link rel="stylesheet" href="../../Assets/css/mfg-theme.css" />
 
@@ -117,6 +117,15 @@
         .ls-hero .breadcrumb-actions{position:relative;z-index:1;display:flex;align-items:center;
           gap:8px;flex-wrap:wrap}
 
+        /* ── NATIVE DATALIST INPUT ── */
+        input[list]{appearance:none;-webkit-appearance:none;}
+        input[list]::-webkit-calendar-picker-indicator{
+            background:transparent;cursor:pointer;
+            padding:4px;margin-right:2px;opacity:.6;
+            filter:invert(var(--icon-invert,0));
+        }
+        [data-theme="dark"] input[list]::-webkit-calendar-picker-indicator{opacity:.4;}
+
         /* ── LINE CHECKBOX GRID in Add Modal ── */
         .cbl-lines-table td{padding:3px 10px 3px 0;}
         .cbl-lines-table input[type=checkbox]{accent-color:var(--accent,#00d4aa);
@@ -125,12 +134,13 @@
     </style>
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+    
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
 <form id="form1" runat="server">
     <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true"/>
+    <asp:HiddenField ID="hfFamilyOptions" runat="server"/>
     <iframe src="../../Controls/header.aspx" class="header-frame" id="headerFrame"></iframe>
 
     <!-- TOAST -->
@@ -363,7 +373,20 @@
                 </div>
                 <div class="filter-group" style="flex:1;min-width:180px;">
                     <label>Family <span style="color:var(--danger)">*</span></label>
-                    <asp:DropDownList ID="ddlFamilyAdd" runat="server" CssClass="form-select select2" AutoPostBack="false"/>
+                    <%-- Native datalist: no Select2 z-index issues, supports free-type new value --%>
+                    <div style="position:relative;">
+                        <input type="text" id="inpFamilyAdd"
+                            class="form-control"
+                            list="familyDatalist"
+                            placeholder="Select or type new family"
+                            autocomplete="off"
+                            oninput="syncFamilyHidden(this.value)"
+                            onchange="syncFamilyHidden(this.value)"
+                            style="width:100%"/>
+                        <datalist id="familyDatalist"></datalist>
+                        <%-- Hidden ASP field that VB reads via Request.Form(ddlFamilyAdd.UniqueID) --%>
+                        <asp:HiddenField ID="ddlFamilyAdd" runat="server"/>
+                    </div>
                 </div>
             </div>
 
@@ -497,37 +520,38 @@
     /* ══ ADD PRODUCT MODAL ══ */
     function openModalAddProduct() {
         document.getElementById('modalAddProduct').classList.add('open');
-        setTimeout(initFamilySelect2, 50);
+        populateFamilyDatalist();
     }
     function closeModalAddProduct() {
         document.getElementById('modalAddProduct').classList.remove('open');
     }
-    function initFamilySelect2() {
-        var el = $('#<%= ddlFamilyAdd.ClientID %>');
-        if (el.hasClass('select2-hidden-accessible')) el.select2('destroy');
-        el.select2({
-            tags: true,
-            width: '100%',
-            placeholder: 'Select or type new family',
-            allowClear: true,
-            dropdownParent: $('#modalAddProduct')
+
+    /* Sync text input → hidden field (VB reads this as ddlFamilyAdd value) */
+    function syncFamilyHidden(val) {
+        var hf = document.getElementById('<%= ddlFamilyAdd.ClientID %>');
+        if (hf) hf.value = val;
+    }
+
+    /* Populate datalist from VB-rendered options stored in hfFamilyOptions */
+    function populateFamilyDatalist() {
+        var dl = document.getElementById('familyDatalist');
+        if (!dl) return;
+        var raw = document.getElementById('<%= hfFamilyOptions.ClientID %>');
+        if (!raw || !raw.value) return;
+        var opts = raw.value.split('||').filter(function (s) { return s.trim(); });
+        dl.innerHTML = '';
+        opts.forEach(function (o) {
+            var opt = document.createElement('option');
+            opt.value = o.trim();
+            dl.appendChild(opt);
         });
     }
-    /* Backdrop click closes modal */
+
+    /* Backdrop click */
     document.addEventListener('click', function (e) {
         var m = document.getElementById('modalAddProduct');
         if (m && m.classList.contains('open') && e.target === m) closeModalAddProduct();
     });
-</script>
-
-<script>
-    /* ══ SELECT2 RE-INIT after UpdatePanel ══ */
-    $(document).ready(function () { initFamilySelect2(); });
-    if (typeof Sys !== 'undefined') {
-        Sys.WebForms.PageRequestManager.getInstance().add_endRequest(function () {
-            initFamilySelect2();
-        });
-    }
 </script>
 
 <script>
@@ -566,10 +590,10 @@
         }
         var html = '';
         rows.forEach(function (r) {
-            var actCls   = r.action === 'addproduct'    ? 'hb-add'
-                         : r.action === 'deleteproduct' ? 'hb-delete' : 'hb-edit';
-            var actLabel = r.action === 'addproduct'    ? 'ADD'
-                         : r.action === 'deleteproduct' ? 'DELETE' : 'EDIT';
+            var actCls = r.action === 'addproduct' ? 'hb-add'
+                : r.action === 'deleteproduct' ? 'hb-delete' : 'hb-edit';
+            var actLabel = r.action === 'addproduct' ? 'ADD'
+                : r.action === 'deleteproduct' ? 'DELETE' : 'EDIT';
             html += '<tr>'
                 + '<td style="white-space:nowrap;font-size:11px">' + esc2(formatDt(r.dt)) + '</td>'
                 + '<td>' + esc2(r.user) + '</td>'
@@ -584,16 +608,16 @@
     }
 
     function plHistFilter() {
-        var kw       = (document.getElementById('plHistSearch').value || '').toLowerCase();
+        var kw = (document.getElementById('plHistSearch').value || '').toLowerCase();
         var dateFrom = document.getElementById('plHistDateFrom').value;
-        var dateTo   = document.getElementById('plHistDateTo').value;
+        var dateTo = document.getElementById('plHistDateTo').value;
         var filtered = _plHistData.filter(function (r) {
             if (kw && !(r.user + r.productId + r.field + r.oldVal + r.newVal + r.action).toLowerCase().includes(kw))
                 return false;
             if (dateFrom || dateTo) {
                 var rowDate = (r.dt || '').substring(0, 10);
                 if (dateFrom && rowDate < dateFrom) return false;
-                if (dateTo   && rowDate > dateTo)   return false;
+                if (dateTo && rowDate > dateTo) return false;
             }
             return true;
         });
@@ -602,9 +626,9 @@
     }
 
     function clearPlHistFilter() {
-        document.getElementById('plHistSearch').value   = '';
+        document.getElementById('plHistSearch').value = '';
         document.getElementById('plHistDateFrom').value = '';
-        document.getElementById('plHistDateTo').value   = '';
+        document.getElementById('plHistDateTo').value = '';
         renderPlHistory(_plHistData);
         document.getElementById('plHistSub').textContent = _plHistData.length + ' record(s)';
     }

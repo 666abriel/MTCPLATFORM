@@ -24,7 +24,7 @@ Partial Public Class DoorLockVisual
         'Public Property No As Integer
         Public Property Line As String
         Public Property Station As String
-        Public Property ID As String
+        Public Property Panel_ID As String
         Public Property Status As Integer   ' 0=CLOSED  1=OPEN
         Public Property Last_Opened As String
         Public Property Last_Closed As String
@@ -111,10 +111,10 @@ Partial Public Class DoorLockVisual
         Using cn As New SqlConnection(cs)
             cn.Open()
             Const sql As String =
-                "SELECT [Line],[Station],[ID],[Status]," &
+                "SELECT [Line],[Station],[Panel_ID],[Status]," &
                 "       [Last_Opened],[Last_Closed] " &
-                "FROM   [DB_IIOT].[dbo].[Panel_PEL] " &
-                "ORDER  BY [Line],[Station],[ID]"
+                "FROM   [DB_IIOT].[dbo].[Panel_Position] " &
+                "ORDER  BY [Line],[Station],[Panel_ID]"
             Using cmd As New SqlCommand(sql, cn)
                 cmd.CommandTimeout = 30
                 Using dr As SqlDataReader = cmd.ExecuteReader()
@@ -122,7 +122,7 @@ Partial Public Class DoorLockVisual
                         result.Add(New PanelRow With {
                             .Line = SafeStr(dr, "Line", "Unknown"),
                             .Station = SafeStr(dr, "Station", "-"),
-                            .ID = SafeStr(dr, "ID", "-"),
+                            .Panel_ID = SafeStr(dr, "Panel_ID", "-"),
                             .Status = SafeInt(dr, "Status"),
                             .Last_Opened = SafeDate(dr, "Last_Opened"),
                             .Last_Closed = SafeDate(dr, "Last_Closed")
@@ -176,7 +176,7 @@ Partial Public Class DoorLockVisual
                 sb.AppendFormat(
                     "{{""station"":{0},""id"":{1},""status"":{2}," &
                     """opened"":{3},""closed"":{4}}}",
-                    EJQ(p.Station), EJQ(p.ID), p.Status,
+                    EJQ(p.Station), EJQ(p.Panel_ID), p.Status,
                     EJQ(p.Last_Opened), EJQ(p.Last_Closed))
             Next
             sb.Append("]}")
@@ -247,7 +247,7 @@ Partial Public Class DoorLockVisual
                 sb.AppendFormat(
                     "{{""station"":{0},""id"":{1},""status"":{2}," &
                     """opened"":{3},""closed"":{4}}}",
-                    EJQ(p.Station), EJQ(p.ID), p.Status,
+                    EJQ(p.Station), EJQ(p.Panel_ID), p.Status,
                     EJQ(p.Last_Opened), EJQ(p.Last_Closed))
             Next
             sb.Append("]}")
