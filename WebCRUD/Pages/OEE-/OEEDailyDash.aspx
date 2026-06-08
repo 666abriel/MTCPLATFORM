@@ -231,8 +231,8 @@ tbody td{padding:7px 12px;color:var(--t2);}
   <div style="display:flex;align-items:center;gap:6px">
     <span class="fb-lbl">Period</span>
     <div class="pills">
-      <div class="pill on"  onclick="setPeriod('daily',this)">Daily</div>
-      <div class="pill"     onclick="setPeriod('weekly',this)">Weekly</div>
+      <div class="pill"  onclick="setPeriod('daily',this)">Daily</div>
+      <div class="pill on"     onclick="setPeriod('weekly',this)">Weekly</div>
       <div class="pill"     onclick="setPeriod('monthly',this)">Monthly</div>
       <div class="pill"     onclick="setPeriod('yearly',this)">Yearly</div>
     </div>

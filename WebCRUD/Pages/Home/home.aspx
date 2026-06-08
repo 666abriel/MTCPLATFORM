@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="true" />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900&display=swap" rel="stylesheet"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" />
     <link rel="stylesheet" href="../../Assets/css/mfg-theme.css" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -77,7 +77,7 @@
         .h-stat-v.c1{color:var(--accent);}
         .h-stat-v.c2{color:var(--accent-2);}
         .h-stat-v.c3{color:#f59e0b;}
-        .h-stat-l{font-size:9.5px;color:#475569;text-transform:uppercase;letter-spacing:.8px;margin-top:3px;}
+        .h-stat-l{font-size:9.5px;color:#dbdbdb;text-transform:uppercase;letter-spacing:.8px;margin-top:3px;}
 
         /* ══ SYS BAR ══ */
         .sysbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;
@@ -380,10 +380,8 @@
                     <div class="hero-live" id="heroStatus">System Online</div>
                 </div>
                 <div class="hero-right">
-                    <div class="h-stat"><div class="h-stat-v c1" id="hEquip">—</div><div class="h-stat-l">Equipment</div></div>
-                    <div class="h-stat"><div class="h-stat-v c2" id="hChgToday">—</div><div class="h-stat-l">Changes Today</div></div>
                     <div class="h-stat">
-                        <div class="h-stat-v c3" id="userNameName" runat="server" style="font-size:14px;padding-top:4px"></div>
+                        <div class="h-stat-v c2" id="userNameName" runat="server" style="font-size:14px;padding-top:4px"></div>
                         <div class="h-stat-l" id="userRole" runat="server"></div>
                     </div>
                     <asp:LinkButton ID="btnLogout" runat="server" CssClass="btn-logout "
@@ -417,7 +415,7 @@
 
         <!-- ══ ROW 1: EXTERNAL LINKS ══ -->
         <div class="sec" >
-            <div class="card" style="min-height=10px">
+            <div class="card" style="height:220px !important">
                 <div class="card-hdr">
                     <div class="card-hdr-title">
                         <i class="bi bi-link-45deg"></i>

@@ -296,6 +296,7 @@
     <Content Include="Controls\header.aspx" />
     <Content Include="Controls\sidebar.aspx" />
     <Content Include="main.aspx" />
+    <Content Include="Pages\Auth\noaccess.aspx" />
     <Content Include="Pages\Auth\login.aspx" />
     <Content Include="Pages\DBEditor\db_addform.aspx" />
     <Content Include="Pages\DBEditor\db_editbase.aspx" />
@@ -376,6 +377,13 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <Compile Include="Pages\Auth\noaccess.aspx.designer.vb">
+      <DependentUpon>noaccess.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\Auth\noaccess.aspx.vb">
+      <DependentUpon>noaccess.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Pages\Auth\login.aspx.designer.vb">
       <DependentUpon>login.aspx</DependentUpon>

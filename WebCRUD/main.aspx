@@ -16,13 +16,13 @@
             overflow: hidden;
             background: #f8fafc;
         }
-    
+
         .main-container {
             display: flex;
             height: 100vh;
             width: 100vw;
         }
-    
+
         .sidebar-frame {
             width: 80px;
             border: none;
@@ -30,12 +30,12 @@
             flex-shrink: 0;
             box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
         }
-    
+
         .sidebar-frame:hover {
             width: 280px;
             box-shadow: 4px 0 16px rgba(0,0,0,0.35);
         }
-    
+
         .content-frame {
             flex: 1;
             border: none;
@@ -45,24 +45,14 @@
 </head>
 <body>
     <div class="main-container">
-    <iframe id="sidebarFrame" src="Controls/sidebar.aspx" class="sidebar-frame"></iframe>
-    <iframe src="Pages/Home/home.aspx" name="mainFrame" class="content-frame"></iframe>
+        <iframe id="sidebarFrame" src="Controls/sidebar.aspx" class="sidebar-frame"></iframe>
+
+        <%-- src is resolved server-side: first page the user's role is allowed to access.
+             Falls back to home.aspx for admin or when tbl_TabAccess has no data. --%>
+        <iframe src="<%=InitialPage%>" name="mainFrame" class="content-frame"></iframe>
     </div>
 
     <script>
-        var sidebarState = {
-            collapsed: false,
-            activePage: 'home'
-        };
-
-        window.getSidebarState = function () {
-            return sidebarState;
-        };
-
-        window.setSidebarState = function (state) {
-            sidebarState = state;
-        };
-
         window.addEventListener('message', function (event) {
             if (event.data && event.data.type === 'sidebarToggle') {
                 var sidebarFrame = document.getElementById('sidebarFrame');
@@ -75,13 +65,12 @@
         });
     </script>
 
-    
-<script>
-    (function () {
-        var theme = localStorage.getItem("theme") || "light";
-        document.documentElement.setAttribute("data-theme", theme);
-    })();
-</script>
+    <script>
+        (function () {
+            var theme = localStorage.getItem("mfg-theme") || "light";
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
 
 </body>
 </html>

@@ -40,6 +40,10 @@ Public Class OEEDailyDash
     '  PAGE LOAD
     ' ══════════════════════════════════════════════════════════
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
+        If Session("Username") Is Nothing Then
+            Response.Redirect("~/Pages/Auth/login.aspx")
+            Return
+        End If
         ' Persist active tab across postbacks
         Dim postedPage = Request.Form(hfActivePage.UniqueID)
         If Not String.IsNullOrEmpty(postedPage) Then

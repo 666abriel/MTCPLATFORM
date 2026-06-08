@@ -35,15 +35,30 @@ Public Class sidebar1
         liDebugTraceability.Visible = CanAccess("debugtraceability", levelId)
         liLabelSetting.Visible = CanAccess("labelsetting", levelId)
         liISDList.Visible = CanAccess("isdlist", levelId)
+        ' -- Equipment children -----------------------------------------
         liEquipment.Visible = CanAccess("equipment", levelId)
         liDoorLock.Visible = CanAccess("doorlock", levelId)
         liContactorCounter.Visible = CanAccess("contactorcounter", levelId)
+        liPCPerformance.Visible = CanAccess("pcperformance", levelId)
+
+        ' Hide Equipment dropdown parent if none of its children are allowed
+        liEquipmentStatus.Visible = liEquipment.Visible OrElse
+                                    liDoorLock.Visible OrElse
+                                    liContactorCounter.Visible OrElse
+                                    liPCPerformance.Visible
+
+        ' -- Jig children ----------------------------------------------------
         liJigListddl.Visible = CanAccess("jiglistddl", levelId)
         liJigListMTCddl.Visible = CanAccess("jiglistmtcddl", levelId)
         liJigListOPddl.Visible = CanAccess("jiglistopddl", levelId)
+
+        ' Hide Jig dropdown parent if none of its children are allowed
+        liJigDropdown.Visible = liJigListddl.Visible OrElse
+                                liJigListMTCddl.Visible OrElse
+                                liJigListOPddl.Visible
+
         liPreventiveMaintenance.Visible = CanAccess("preventivemaintenance", levelId)
         liDBEditor.Visible = CanAccess("dbeditor", levelId)
-        liPCPerformance.Visible = CanAccess("pcperformance", levelId)
         liChangePassword.Visible = CanAccess("changepassword", levelId)
         liUsers.Visible = CanAccess("users", levelId)
         liTabSetting.Visible = CanAccess("tab", levelId)
