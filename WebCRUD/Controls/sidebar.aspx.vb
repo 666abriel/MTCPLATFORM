@@ -13,10 +13,12 @@ Public Class sidebar1
         If Session("Username") Is Nothing Then
             pnlSidebar.Visible = False
 
-            ' Inject JS untuk redirect seluruh parent window (bukan hanya iframe ini)
-            Dim script As String =
-                "try { window.top.location.href = '/Pages/Auth/login.aspx'; } " &
-                "catch(e) { window.location.href = '/Pages/Auth/login.aspx'; }"
+            ' Redirect entire top-level window to login (sidebar runs inside iframe)
+            ' Use ResolveUrl to get the correct path regardless of IIS virtual directory
+            Dim loginUrl As String = ResolveUrl("~/Pages/Auth/login.aspx")
+            Dim script As String = String.Format(
+                "try {{ window.top.location.href = '{0}'; }} " &
+                "catch(e) {{ window.location.href = '{0}'; }}", loginUrl)
             ClientScript.RegisterStartupScript(Me.GetType(), "redirectToLogin", script, True)
             Return
         End If
@@ -35,7 +37,7 @@ Public Class sidebar1
         liDebugTraceability.Visible = CanAccess("debugtraceability", levelId)
         liLabelSetting.Visible = CanAccess("labelsetting", levelId)
         liISDList.Visible = CanAccess("isdlist", levelId)
-        ' -- Equipment children -----------------------------------------
+        ' ── Equipment children ─────────────────────────────────────────
         liEquipment.Visible = CanAccess("equipment", levelId)
         liDoorLock.Visible = CanAccess("doorlock", levelId)
         liContactorCounter.Visible = CanAccess("contactorcounter", levelId)
@@ -47,7 +49,7 @@ Public Class sidebar1
                                     liContactorCounter.Visible OrElse
                                     liPCPerformance.Visible
 
-        ' -- Jig children ----------------------------------------------------
+        ' ── Jig children ────────────────────────────────────────────────────
         liJigListddl.Visible = CanAccess("jiglistddl", levelId)
         liJigListMTCddl.Visible = CanAccess("jiglistmtcddl", levelId)
         liJigListOPddl.Visible = CanAccess("jiglistopddl", levelId)
