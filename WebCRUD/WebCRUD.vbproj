@@ -275,6 +275,7 @@
     <Content Include="Assets\css\bootstrap.rtl.css" />
     <Content Include="Assets\css\bootstrap.rtl.min.css" />
     <Content Include="Assets\css\mfg-theme.css" />
+    <Content Include="Assets\css\mfg-theme_old.css" />
     <Content Include="Assets\css\site.css" />
     <Content Include="Assets\images\background_1.jpg" />
     <Content Include="Assets\images\background_2.jpg" />
