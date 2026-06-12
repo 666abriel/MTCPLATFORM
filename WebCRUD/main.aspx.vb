@@ -8,7 +8,7 @@ Public Class main
     ' PageKey ? relative URL mapping (same order as sidebar)
     Private Shared ReadOnly PageUrlMap As String(,) = {
         {"home", "Pages/Home/home.aspx"},
-        {"oee", "Pages/OEE-/Dashboard.aspx"},
+        {"oee", "Pages/OEE-/OEEDailyDash.aspx"},
         {"productline", "Pages/ProductLine/productline.aspx"},
         {"e2esetting", "Pages/E2ESetting/e2esetting.aspx"},
         {"debugtraceability", "Pages/DebugTraceability/debugtraceability.aspx"},

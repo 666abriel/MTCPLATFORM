@@ -89,4 +89,12 @@ Public Class sidebar1
         End Try
     End Function
 
+    Protected Sub btnLogout_Click(sender As Object, e As EventArgs)
+        Session.Clear()
+        Session.Abandon()
+        ' Redirect parent window (main.aspx / frameset) ke halaman login
+        Dim script As String = "window.top.location.href = '/main.aspx';"
+        ClientScript.RegisterStartupScript(Me.GetType(), "redirectToLogin", script, True)
+    End Sub
+
 End Class

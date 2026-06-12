@@ -262,6 +262,8 @@
             border-radius: var(--r);
             transition: background .2s;
             position: relative;
+            color: var(--sb-text);
+font-size: 13px; font-weight: 400;
         }
         .theme-row:hover { background: var(--sb-hover); }
 
@@ -505,6 +507,12 @@
 
                 <!-- ══ FOOTER: THEME TOGGLE — single source of truth ══ -->
                 <div class="sb-footer">
+                    <asp:LinkButton ID="btnLogout" runat="server" CssClass="theme-row"
+                        OnClick="btnLogout_Click" OnClientClick="return confirm('Are you sure you want to logout?');">
+                        <span class="nav-icon"><i class="fas fa-sign-out-alt"></i></span>
+                        <span class="nav-text">Log Out</span>
+                    </asp:LinkButton>
+
                     <div class="theme-row" onclick="toggleTheme()" id="themeRow" title="Toggle Light / Dark">
                         <div class="theme-icon-wrap" id="themeIconWrap">
                             <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
