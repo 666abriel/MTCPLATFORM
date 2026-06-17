@@ -38,13 +38,27 @@
         .ls-hero-left{display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
         .ls-hero-tag{font-size:9px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
           color:#a5b4fc;font-family:'JetBrains Mono',monospace}
-        .ls-hero-title{font-size:clamp(16px,2.5vw,22px);font-weight:800;color:#fff;
-          letter-spacing:-.5px;line-height:1}
+        .ls-hero-title{font-size:clamp(36px,2.5vw,22px);font-weight:800;color:#fff;
+          letter-spacing:-.5px;line-height:1;margin-top:10px;}
         .ls-hero-title span{background:linear-gradient(90deg,#818cf8,#a78bfa);
           -webkit-background-clip:text;-webkit-text-fill-color:transparent}
         .ls-hero-sub{font-size:11px;color:#64748b;margin-top:3px;font-family:'JetBrains Mono',monospace}
         .ls-hero .breadcrumb-actions{position:relative;z-index:1;display:flex;
           align-items:center;gap:8px;flex-wrap:wrap}
+        .hero-live{
+            display:inline-flex;
+            align-items:center;
+            gap:6px;
+            margin-top:10px;
+            background:rgba(0,212,170,.1);
+            border:1px solid rgba(0,212,170,.2);
+            border-radius:100px;
+            padding:3px 10px;
+            font-size:11px;
+            font-weight:600;
+            color:var(--accent);
+        }
+
     </style>
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -54,7 +68,7 @@
 <body>
 <form id="form1" runat="server">
     <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true"/>
-    <iframe src="../../Controls/header.aspx" class="header-frame" id="headerFrame"></iframe>
+    <iframe src="../../Controls/header.aspx" class="header-frame" id="headerFrame" style="display:none;"></iframe>
 
     <!-- TOAST -->
     <div class="toast-container">
@@ -84,7 +98,7 @@
                 <div class="ls-hero-left">
                     <div class="ls-hero-tag">Manufacturing · Traceability</div>
                     <div class="ls-hero-title">Debug <span>Traceability</span></div>
-                    <div class="ls-hero-sub" id="dbgHeroTime">Ready</div>
+                    <div id="dbgHeroTime">Ready</div>
                 </div>
                 <div class="breadcrumb-actions">
                     <%-- Add New Routing button: only visible when Routing tab is active --%>
@@ -593,13 +607,47 @@
             f.contentWindow.postMessage({ type: 'setHeaderInfo', title: 'Debug Traceability', icon: 'bi bi-lock' }, '*');
     });
 
+    window.addEventListener('message', function (e) {
+
+        if (e.data && e.data.type === 'setUserInfo') {
+
+            var el = document.getElementById('dbgHeroTime');
+
+            if (el) {
+                el.setAttribute('data-user', e.data.user);
+                el.setAttribute('data-role', e.data.role);
+            }
+        }
+
+    });
+
+
     /* ── Hero clock ── */
     function tickHero() {
-        var el = document.getElementById('dbgHeroTime'); if (!el) return;
-        var n = new Date(), p = function(x){ return String(x).padStart(2,'0'); };
-        el.textContent = p(n.getHours()) + ':' + p(n.getMinutes()) + ':' + p(n.getSeconds());
+
+        var el = document.getElementById('dbgHeroTime');
+        if (!el) return;
+
+        var n = new Date();
+        var p = function (x) { return String(x).padStart(2, '0'); };
+
+        var time =
+            p(n.getHours()) + ':' +
+            p(n.getMinutes()) + ':' +
+            p(n.getSeconds());
+
+        var user = el.getAttribute('data-user') || '';
+        var role = el.getAttribute('data-role') || '';
+
+        el.innerHTML =
+            '<span class="hero-live">' + time + '</span>' +
+            (user ? ' · <span style="color:#fff;font-size:11px;">' + user + '</span>' : '') +
+            (role ? ' <span style="color:#10b981;font-size:11px;">(' + role + ')</span>' : '');
     }
-    tickHero(); setInterval(tickHero, 1000);
+
+    /* start */
+    tickHero();
+    setInterval(tickHero, 1000);
 </script>
 
 <script>

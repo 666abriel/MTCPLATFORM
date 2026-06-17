@@ -24,6 +24,109 @@
     <style>
         html,body{transition:background .25s,color .25s!important}
 
+        /* ── LS HERO (CONSISTENT WITH OTHER PAGES) ── */
+        .ls-hero{
+            background:var(--bg-dark-hdr);
+            border-radius:var(--r-lg);
+            padding:14px 22px;
+            border:1px solid rgba(129,140,248,.2);
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:16px;
+            flex-wrap:wrap;
+            position:relative;
+            overflow:hidden;
+            margin-bottom:12px;
+        }
+
+        .ls-hero::before{
+            content:'';
+            position:absolute;
+            inset:0;
+            pointer-events:none;
+            background:radial-gradient(
+                ellipse 55% 110% at 90% 50%,
+                rgba(129,140,248,.08),
+                transparent 70%
+            );
+        }
+
+        .ls-hero-left{
+            display:flex;
+            flex-direction:column;
+            gap:2px;
+            position:relative;
+            z-index:1;
+        }
+
+        /* Tag kecil atas */
+        .ls-hero-tag{
+            font-size:9px;
+            font-weight:700;
+            letter-spacing:2.5px;
+            text-transform:uppercase;
+            color:#a5b4fc;
+            font-family:'JetBrains Mono', monospace;
+        }
+
+        /* Title besar */
+        .ls-hero-title{
+            font:var(--font-disp);
+            font-size:clamp(36px,2.5vw,22px);
+            font-weight:800;
+            color:#fff;
+            letter-spacing:-.5px;
+            line-height:1;
+            margin-top:10px;
+        }
+
+        /* Gradient highlight */
+        .ls-hero-title span{
+            background:linear-gradient(90deg,#818cf8,#a78bfa);
+            -webkit-background-clip:text;
+            -webkit-text-fill-color:transparent;
+        }
+
+        /* area jam + user */
+        .hero-live{
+            display:inline-flex;
+            align-items:center;
+            gap:6px;
+            margin-top:10px;
+            background:rgba(0,212,170,.1);
+            border:1px solid rgba(0,212,170,.2);
+            border-radius:100px;
+            padding:3px 10px;
+            font-size:11px;
+            font-weight:600;
+            color:var(--accent);
+        }
+
+        /* kanan hero */
+        .ls-hero .breadcrumb-actions{
+            position:relative;
+            z-index:1;
+            display:flex;
+            align-items:center;
+            gap:8px;
+            flex-wrap:wrap;
+        }
+        .hero-live{
+            display:inline-flex;
+            align-items:center;
+            gap:6px;
+            margin-top:10px;
+            background:rgba(0,212,170,.1);
+            border:1px solid rgba(0,212,170,.2);
+            border-radius:100px;
+            padding:3px 10px;
+            font-size:11px;
+            font-weight:600;
+            color:var(--accent);
+        }
+
+
         /* ── FILTER CARD ── */
         .filter-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--r-md);padding:14px 16px;margin-bottom:12px;box-shadow:var(--sh-sm);}
         .filter-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;}
@@ -166,7 +269,7 @@
 <body>
 <form id="form1" runat="server">
     <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true" />
-    <iframe src="../../Controls/header.aspx" class="header-frame" id="headerFrame"></iframe>
+    <iframe src="../../Controls/header.aspx" class="header-frame" id="headerFrame" style="display:none;"></iframe>
 
     <!-- ══ TOAST ══ -->
     <div class="toast-container">
@@ -357,14 +460,16 @@
     <div class="content-wrapper">
         <div class="container-fluid">
 
-            <!-- Breadcrumb -->
-            <div class="breadcrumb-card">
-                <div class="breadcrumb-wrapper">
-                    <nav aria-label="breadcrumb"><ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="../Home/home.aspx"><i class="bi bi-house-fill"></i> Home</a></li>
-                        <li class="breadcrumb-item active">Equipment List</li>
-                    </ol></nav>
+            <!-- Hero -->
+            <div class="ls-hero">
+                <div class="ls-hero-left">
+                    <div class="ls-hero-tag">Manufacturing · Equipment</div>
+                    <div class="ls-hero-title">
+                        Equipment <span>List</span>
+                    </div>
+                    <div id="eqHeroTime">Ready</div>
                 </div>
+
                 <div class="breadcrumb-actions">
                     <asp:Button ID="btnOpenAdd" runat="server" Text="+ Add Equipment"
                         CssClass="btn btn-success" OnClick="btnOpenAdd_Click" />
@@ -539,6 +644,46 @@
     }
     try { var _bc = new BroadcastChannel('mfg-theme-channel'); _bc.onmessage = function (e) { if (e.data && e.data.theme) applyTheme(e.data.theme); }; } catch (e) { }
     window.addEventListener('message', function (e) { if (e.data && e.data.type === 'themeChange') applyTheme(e.data.theme); });
+
+    window.addEventListener('message', function (e) {
+
+        if (e.data && e.data.type === 'setUserInfo') {
+
+            var el = document.getElementById('eqHeroTime');
+
+            if (el) {
+                el.setAttribute('data-user', e.data.user);
+                el.setAttribute('data-role', e.data.role);
+            }
+        }
+
+    });
+    function tickHero() {
+
+        var el = document.getElementById('eqHeroTime');
+        if (!el) return;
+
+        var n = new Date();
+        var p = function (x) { return String(x).padStart(2, '0'); };
+
+        var time =
+            p(n.getHours()) + ':' +
+            p(n.getMinutes()) + ':' +
+            p(n.getSeconds());
+
+        var user = el.getAttribute('data-user') || '';
+        var role = el.getAttribute('data-role') || '';
+
+        el.innerHTML =
+            '<span class="hero-live">' + time + '</span>' +
+            (user ? ' · <span style="color:#fff;font-size:11px;">' + user + '</span>' : '') +
+            (role ? ' <span style="color:#10b981;font-size:11px;">(' + role + ')</span>' : '');
+    }
+
+    /* start */
+    tickHero();
+    setInterval(tickHero, 1000);
+
     window.addEventListener('storage', function (e) { if (e.key === THEME_KEY && e.newValue) applyTheme(e.newValue); });
 
     /* ════════════════════════════════════════

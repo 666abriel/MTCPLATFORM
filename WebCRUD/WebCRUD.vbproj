@@ -323,6 +323,7 @@
     <Content Include="Pages\OEE-\OEEDailyDash.aspx" />
     <Content Include="Pages\OEE-\Upload.aspx" />
     <Content Include="Pages\OEE-\UploadDaily.aspx" />
+    <Content Include="Pages\OEE\DashboardOEE.aspx" />
     <Content Include="Pages\OEE\oee.aspx" />
     <Content Include="Pages\OEE\_Default.aspx" />
     <Content Include="Pages\OEE\_Report.aspx" />
@@ -556,6 +557,13 @@
     </Compile>
     <Compile Include="Pages\OEE-\UploadDaily.aspx.vb">
       <DependentUpon>UploadDaily.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Pages\OEE\DashboardOEE.aspx.designer.vb">
+      <DependentUpon>DashboardOEE.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\OEE\DashboardOEE.aspx.vb">
+      <DependentUpon>DashboardOEE.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Pages\OEE\oee.aspx.designer.vb">

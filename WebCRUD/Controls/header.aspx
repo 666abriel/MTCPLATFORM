@@ -273,6 +273,21 @@
         window.addEventListener('storage', function (e) {
             if (e.key === THEME_KEY && e.newValue) applyThemeHere(e.newValue);
         });
+
+        window.addEventListener('load', function () {
+
+            var userName = document.getElementById('<%= userNameName.ClientID %>').innerText;
+            var userRole = document.getElementById('<%= userRole.ClientID %>').innerText;
+
+            if (window.parent) {
+                window.parent.postMessage({
+                    type: 'setUserInfo',
+                    user: userName,
+                    role: userRole
+                }, '*');
+            }
+
+        });
     </script>
 </body>
 </html>

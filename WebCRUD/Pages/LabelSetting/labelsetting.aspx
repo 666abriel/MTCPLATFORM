@@ -29,6 +29,62 @@
     <link rel="stylesheet" href="../../Assets/css/mfg-theme.css" />
     <style>
         html, body { transition: background .25s ease, color .25s ease !important; }
+        .badge-invalid{
+            background:rgba(239,68,68,.12);
+            color:#ef4444;
+            border:1px solid rgba(239,68,68,.3);
+            padding:3px 8px;
+            border-radius:6px;
+            font-weight:700;
+            font-size:11px;
+        }
+
+        .invalid-row{
+            background:rgba(239,68,68,.08) !important;
+        }
+
+        .insert-row{
+            background:rgba(16,185,129,.08) !important;
+        }
+
+        .update-row{
+            background:rgba(59,130,246,.08) !important;
+        }
+
+        .badge-ins {
+            background: rgba(16,185,129,.15);
+            color: #10b981;
+            border: 1px solid rgba(16,185,129,.4);
+            padding:3px 8px;
+            border-radius:6px;
+            font-weight:700;
+            font-size:11px;
+        }
+
+        .badge-upd {
+            background: rgba(59,130,246,.15); /* 🔵 */
+            color: #3b82f6;
+            border: 1px solid rgba(59,130,246,.4);
+            padding:3px 8px;
+            border-radius:6px;
+            font-weight:700;
+            font-size:11px;
+        }
+
+        .badge-skip {
+            background: rgba(234,179,8,.15); /* 🟡 */
+            color: #eab308;
+            border: 1px solid rgba(234,179,8,.4);
+            padding:3px 8px;
+            border-radius:6px;
+            font-weight:700;
+            font-size:11px;
+        }
+
+        .hero-live{display:inline-flex;align-items:center;gap:6px;margin-top:10px;
+            background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.2);
+            border-radius:100px;padding:3px 10px;font-size:11px;font-weight:600;color:var(--accent);
+        }
     </style>
     <%-- ── ADDED: Hero + E2E Changelog + PDF + Upload + Toggle styles ── --%>
     <style>
@@ -41,7 +97,7 @@
         .ls-hero-left{display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
         .ls-hero-tag{font-size:9px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
           color:#a5b4fc;font-family:'JetBrains Mono',monospace}
-        .ls-hero-title{font:var(--font-disp);font-size:clamp(16px,2.5vw,22px);font-weight:800;color:#fff;letter-spacing:-.5px;line-height:1}
+        .ls-hero-title{font:var(--font-disp);font-size:clamp(36px,2.5vw,22px);font-weight:800;color:#fff;letter-spacing:-.5px;line-height:1;margin-top:10px;}
         .ls-hero-title span{background:linear-gradient(90deg,#818cf8,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
         .ls-hero-sub{font-size:10px;color:rgba(255,255,255,.45);font-family:'JetBrains Mono',monospace;margin-top:2px}
         /* MFG-MODAL (e2esetting changelog) */
@@ -114,11 +170,25 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
+    <!-- TOAST -->
+    <script>
+        function showToast(type, message) {
+            function go() {
+                var el = document.getElementById(type === 'success' ? 'successToast' : 'errorToast');
+                var msg = document.getElementById(type === 'success' ? 'successMessage' : 'errorMessage');
+                if (!el || !msg) return;
+                msg.textContent = message;
+                if (typeof bootstrap !== 'undefined') new bootstrap.Toast(el, { autohide: true, delay: 3500 }).show();
+            }
+            document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
+        }
+        window.showToast = showToast;
+    </script>
 </head>
 <body>
     <form id="form1" runat="server">
         <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePageMethods="true"></asp:ScriptManager>
-        <iframe src="../../Controls/header.aspx" class="header-frame" id="headerFrame"></iframe>
+        <iframe src="../../Controls/header.aspx" class="header-frame" id="headerFrame" style="display:none;"></iframe>
         
         <!-- TOAST -->
         <div class="toast-container">
@@ -140,7 +210,7 @@
                     <div class="ls-hero-left">
                         <div class="ls-hero-tag">Manufacturing · Quality</div>
                         <div class="ls-hero-title">Label <span>Database Editor</span></div>
-                        <div class="ls-hero-sub" id="lsHeroTime">Ready</div>
+                        <div class="" id="lsHeroTime">Ready</div>
                     </div>
                     <div class="breadcrumb-actions">
                         <asp:LinkButton ID="btnAddNewLabel" runat="server" CssClass="btn-link-action btn-add" OnClick="btnAddNewLabel_Click">
@@ -279,22 +349,60 @@
                 </div>
 
                 <!-- MODAL — REASON -->
-                <div class="modal" id="modalReason" runat="server">
-                    <div class="modal-inner" onclick="event.stopPropagation()" style="max-width:480px;">
-                        <div class="modal-title">
-                            <div class="modal-title-left"><i class="bi bi-chat-left-quote"></i> Reason for Change</div>
-                            <button class="modal-close-x" type="button" onclick="modalClose('modalReason')"><i class="bi bi-x-lg"></i></button>
+                <asp:UpdatePanel ID="upReason" runat="server" UpdateMode="Conditional">
+                    <ContentTemplate>
+
+                        <div class="modal" id="modalReason" runat="server">
+                            <div class="modal-inner" onclick="event.stopPropagation()" style="max-width:480px;">
+
+                                <div class="modal-title">
+                                    <div class="modal-title-left">
+                                        <i class="bi bi-chat-left-quote"></i> Reason for Change
+                                    </div>
+                                    <button class="modal-close-x" type="button" onclick="modalClose('modalReason')">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Please describe the reason</label>
+                                    <asp:TextBox ID="txtReason" runat="server"
+                                        CssClass="form-control"
+                                        TextMode="MultiLine"
+                                        Rows="4"
+                                        placeholder="Enter reason here...">
+                                    </asp:TextBox>
+                                </div>
+
+                                <div class="modal-footer">
+                                    <asp:Button ID="btnReasonSubmit"
+                                        runat="server"
+                                        Text="Submit"
+                                        CssClass="btn btn-success"
+                                        CausesValidation="False"
+                                        UseSubmitBehavior="false"
+                                        OnClick="btnReasonSubmit_Click" />
+
+                                    <asp:Button ID="btnReasonCancel"
+                                        runat="server"
+                                        Text="Cancel"
+                                        CssClass="btn btn-secondary"
+                                        CausesValidation="False"
+                                        UseSubmitBehavior="false"
+                                        OnClick="btnReasonCancel_Click" />
+                                </div>
+
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label>Please describe the reason</label>
-                            <asp:TextBox ID="txtReason" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="4" placeholder="Enter reason here..."></asp:TextBox>
-                        </div>
-                        <div class="modal-footer">
-                            <asp:Button ID="btnReasonSubmit" runat="server" Text="Submit" CssClass="btn btn-success" OnClick="btnReasonSubmit_Click" />
-                            <asp:Button ID="btnReasonCancel" runat="server" Text="Cancel" CssClass="btn btn-secondary" OnClick="btnReasonCancel_Click" />
-                        </div>
-                    </div>
-                </div>
+
+                    </ContentTemplate>
+
+                    <Triggers>
+                        <asp:PostBackTrigger ControlID="btnReasonSubmit" />
+                        <asp:PostBackTrigger ControlID="btnReasonCancel" />
+                    </Triggers>
+                </asp:UpdatePanel>
+
 
                 <!-- PANEL EDIT LABEL -->
                 <asp:Panel ID="pnlEditLabel" runat="server">
@@ -468,6 +576,8 @@
                                     <span style="font-size:11px;color:var(--text-muted);font-weight:400;">INSERT new · UPDATE existing</span>
                                 </div>
                                 <div class="up-btns">
+                                    
+                                    
                                     <label class="btn btn-upload btn-success btn-sm" style="cursor:pointer;margin:0;">
                                         <i class="bi bi-file-earmark-excel"></i> Upload Excel / CSV
                                         <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelUpload(this)" />
@@ -529,6 +639,7 @@
                                     <div class="table-toolbar-actions">
                                         <span id="uploadSummaryBadges" style="display:flex;gap:6px;align-items:center;"></span>
                                         <button type="button" class="btn btn-success btn-sm" onclick="applyExcelUpload()"><i class="bi bi-check-circle"></i> Apply to Database</button>
+                                        <button type="button" class="btn btn-danger btn-sm" onclick="exportInvalidRows()"><i class="bi bi-exclamation-triangle"></i> Export Error</button>
                                         <button type="button" class="btn btn-secondary btn-sm" onclick="clearUpload()"><i class="bi bi-x"></i> Clear</button>
                                     </div>
                                 </div>
@@ -611,14 +722,66 @@
 
     <!-- HEADER MSG -->
     <script>
+
+        /* ── HEADER MSG ── */
         window.addEventListener('load', function () {
+
+            // set header title + icon
             var hf = document.getElementById('headerFrame');
-            if (hf && hf.contentWindow)
-                hf.contentWindow.postMessage({ type: 'setHeaderInfo', title: 'Label Database Editor', icon: 'bi bi-sticky-fill' }, '*');
-            updateTimeline();
-            var ht = document.getElementById('lsHeroTime');
-            if (ht) ht.textContent = new Date().toLocaleTimeString();
+            if (hf && hf.contentWindow) {
+                hf.contentWindow.postMessage({
+                    type: 'setHeaderInfo',
+                    title: 'Label Database Editor',
+                    icon: 'bi bi-sticky-fill'
+                }, '*');
+            }
+
+            // start clock
+            tickHero();
+            setInterval(tickHero, 1000);
         });
+
+        /* ── RECEIVE USER INFO FROM HEADER ── */
+        window.addEventListener('message', function (e) {
+
+            if (e.data && e.data.type === 'setUserInfo') {
+                var el = document.getElementById('lsHeroTime');
+
+                if (el) {
+                    // ✅ simpan, jangan render dulu
+                    el.setAttribute('data-user', e.data.user);
+                    el.setAttribute('data-role', e.data.role);
+                }
+            }
+
+        });
+
+        /* ── HERO CLOCK (24 JAM + USER) ── */
+        function tickHero() {
+
+            var el = document.getElementById('lsHeroTime');
+            if (!el) return;
+
+            var n = new Date();
+            var p = function (x) { return String(x).padStart(2, '0'); };
+
+            // ✅ FORMAT 24 JAM
+            var time =
+                p(n.getHours()) + ':' +
+                p(n.getMinutes()) + ':' +
+                p(n.getSeconds());
+
+            // ambil user & role
+            var user = el.getAttribute('data-user') || '';
+            var role = el.getAttribute('data-role') || '';
+
+            // ✅ render final (clean & stabil)
+            el.innerHTML =
+                '<span class="hero-live">' + time + '</span>' +
+                (user ? ' · <span style="color:#fff;font-size:11px;">' + user + '</span>' : '') +
+            (role ? ' <span style="color:#10b981;font-size:11px;">(' + role + ')</span>' : '');
+        }
+
     </script>
 
     <!-- THEME -->
@@ -716,21 +879,6 @@
             prm.add_initializeRequest(function () { var h = getHost(); if (h) last = h.scrollTop; });
             prm.add_endRequest(function () { var h = getHost(); if (h) h.scrollTop = last; });
         })();
-    </script>
-
-    <!-- TOAST -->
-    <script>
-        function showToast(type, message) {
-            function go() {
-                var el = document.getElementById(type === 'success' ? 'successToast' : 'errorToast');
-                var msg = document.getElementById(type === 'success' ? 'successMessage' : 'errorMessage');
-                if (!el || !msg) return;
-                msg.textContent = message;
-                if (typeof bootstrap !== 'undefined') new bootstrap.Toast(el, { autohide: true, delay: 3500 }).show();
-            }
-            document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
-        }
-        window.showToast = showToast;
     </script>
 
     <!-- EXCEL EXPORT -->
@@ -1002,49 +1150,212 @@
             reader.readAsText(file, 'utf-8');
         }
         function upLoadDbAndPreview() {
+
             var tv = document.getElementById('upTableSel').value;
-            if (!tv) { hideProgress(); alert('Please select Target Table first.'); return; }
-            if (typeof PageMethods === 'undefined' || !PageMethods.GetTableRows) { hideProgress(); alert('PageMethods unavailable.'); return; }
-            PageMethods.GetTableRows(tv, function (json) {
-                setProgress('Building preview...', 85);
-                var dbData = {};
-                try { var rows = JSON.parse(json || '[]'); rows.forEach(function (r) { var pk = String(r['product_id'] || r['Product id'] || '').trim(); if (pk) dbData[pk] = r; }); } catch (e) { }
-                upBuildPreview(dbData); setProgress('Done.', 100); setTimeout(hideProgress, 600);
-            }, function (err) { hideProgress(); alert('DB load failed: ' + (err.message || err)); });
-        }
-        function upBuildPreview(dbData) {
-            _upPkCol = _upHeaders[0] || 'product_id'; _upPreviewData = []; var insN = 0, updN = 0, skipN = 0;
-            _upRows.forEach(function (exRow) {
-                var pk = String(exRow[_upPkCol] !== undefined ? exRow[_upPkCol] : '').trim(), dbRow = dbData[pk];
-                if (!dbRow) { _upPreviewData.push({ _action: 'INSERT', _pk: pk, _changes: null, data: exRow }); insN++; }
-                else {
-                    var changed = {}, hasChange = false;
-                    _upHeaders.forEach(function (col) { var eV = String(exRow[col] !== undefined ? exRow[col] : '').trim(), dV = String(dbRow[col] !== undefined ? dbRow[col] : '').trim(); if (eV !== dV) { changed[col] = { old: dV, nw: eV }; hasChange = true; } });
-                    if (hasChange) { _upPreviewData.push({ _action: 'UPDATE', _pk: pk, _changes: changed, data: exRow }); updN++; }
-                    else { _upPreviewData.push({ _action: 'SKIP', _pk: pk, _changes: null, data: exRow }); skipN++; }
-                }
-            });
-            var thead = document.getElementById('uploadPreviewHead'), tbody = document.getElementById('uploadPreviewBody');
-            var thHtml = '<tr><th style="min-width:70px">Action</th><th>' + esc(_upPkCol) + '</th>';
-            _upHeaders.forEach(function (h) { if (h !== _upPkCol) thHtml += '<th>' + esc(h) + '</th>'; });
-            thead.innerHTML = thHtml + '</tr>';
-            var trHtml = '';
-            _upPreviewData.forEach(function (r) {
-                var cls = r._action === 'INSERT' ? 'badge-ins' : r._action === 'UPDATE' ? 'badge-upd' : 'badge-skip';
-                trHtml += '<tr><td><span class="' + cls + '">' + r._action + '</span></td><td>' + esc(r._pk) + '</td>';
-                _upHeaders.forEach(function (col) {
-                    if (col === _upPkCol) return; var val = r.data[col] !== undefined ? r.data[col] : '';
-                    if (r._action === 'UPDATE' && r._changes && r._changes[col]) { trHtml += '<td class="changed-cell" title="Was: ' + esc(r._changes[col].old) + '">' + esc(String(val)) + '</td>'; }
-                    else { trHtml += '<td>' + esc(String(val)) + '</td>'; }
+
+            if (!tv) {
+                hideProgress();
+                alert('Please select Target Table first.');
+                return;
+            }
+
+            // ✅ 1. LOAD PRODUCT LINE DULU
+            PageMethods.GetValidProductIDs(function (jsonPL) {
+
+                var arr = JSON.parse(jsonPL || '[]');
+
+                _validProducts = new Set(arr.map(x => String(x))); // ✅ ISI DI SINI
+
+                // ✅ 2. BARU LOAD LABEL TABLE
+                PageMethods.GetTableRows(tv, function (json) {
+
+                    setProgress('Building preview...', 85);
+
+                    var dbData = {};
+
+                    try {
+                        var rows = JSON.parse(json || '[]');
+
+                        rows.forEach(function (r) {
+                            var pk = String(r["product_id"] || r["Product id"] || '').trim();
+                            if (pk) {
+                                dbData[pk] = r;
+                            }
+                        });
+
+                    } catch (e) {
+                        console.error(e);
+                    }
+
+                    // ✅ 3. BARU MASUK PREVIEW
+                    upBuildPreview(dbData);
+
+                    setProgress('Done.', 100);
+                    setTimeout(hideProgress, 600);
+
                 });
+
+            });
+        }
+        
+        function upBuildPreview(dbData) {
+
+            if (!_upHeaders || !_upHeaders.length) {
+                alert('Header not detected');
+                hideProgress();
+                return;
+            }
+
+            if (!_validProducts || _validProducts.size === 0) {
+                alert('ProductLine data not loaded');
+                hideProgress();
+                return;
+            }
+
+            _upPkCol = _upHeaders[0] || 'product_id';
+            _upPreviewData = [];
+
+            var insN = 0, updN = 0, skipN = 0, invalidN = 0;
+
+            _upRows.forEach(function (exRow) {
+
+                var pk = String(exRow[_upPkCol] || '').trim();
+                var dbRow = dbData[pk];
+
+                var action = '';
+                var remark = '';
+                var changed = {};
+
+                // ✅ VALIDASI PRODUCT LINE
+                if (!_validProducts.has(pk)) {
+                    action = 'INVALID';
+                    remark = 'Product not registered';
+                    invalidN++;
+                }
+
+                else if (!dbRow) {
+                    action = 'INSERT';
+                    remark = 'Data valid';
+                    insN++;
+                }
+
+                else {
+                    var hasChange = false;
+
+                    _upHeaders.forEach(function (col) {
+
+                        var eV = String(exRow[col] || '').trim();
+                        var dV = String(dbRow[col] || '').trim();
+
+                        if (eV !== dV) {
+                            changed[col] = { old: dV, nw: eV };
+                            hasChange = true;
+                        }
+                    });
+
+                    if (hasChange) {
+                        action = 'UPDATE';
+                        remark = 'Product already registered';
+                        updN++;
+                    } else {
+                        action = 'SKIP';
+                        remark = 'Product has no change';
+                        skipN++;
+                    }
+                }
+
+                _upPreviewData.push({
+                    _action: action,
+                    _pk: pk,
+                    _remark: remark,
+                    _changes: (action === 'UPDATE') ? changed : null,
+                    data: exRow
+                });
+
+            });
+
+            // ✅ BUILD HEADER (FIXED)
+            var thead = document.getElementById('uploadPreviewHead');
+            var tbody = document.getElementById('uploadPreviewBody');
+
+            var thHtml = '<tr><th>Action</th><th>Remark</th><th>' + esc(_upPkCol) + '</th>';
+
+            _upHeaders.forEach(function (h) {
+                if (h !== _upPkCol) thHtml += '<th>' + esc(h) + '</th>';
+            });
+
+            thead.innerHTML = thHtml + '</tr>'; // ✅ FIX
+
+            // ✅ BUILD ROW
+            var trHtml = '';
+
+            _upPreviewData.forEach(function (r) {
+
+                var cls = '';
+                var badge = '';
+
+                if (r._action === 'INVALID') {
+                    cls = 'invalid-row';
+                    badge = '<span class="badge-invalid">INVALID</span>';
+                } else if (r._action === 'INSERT') {
+                    cls = 'insert-row';
+                    badge = '<span class="badge-ins">INSERT</span>';
+                } else if (r._action === 'UPDATE') {
+                    cls = 'update-row';
+                    badge = '<span class="badge-upd">UPDATE</span>';
+                } else {
+                    badge = '<span class="badge-skip">SKIP</span>';
+                }
+
+                trHtml += '<tr class="' + cls + '">';
+                trHtml += '<td>' + badge + '</td>';
+                trHtml += '<td><b>' + esc(r._remark) + '</b></td>';
+                trHtml += '<td>' + esc(r._pk) + '</td>';
+
+                _upHeaders.forEach(function (col) {
+
+                    if (col === _upPkCol) return;
+
+                    var val = r.data[col] || '';
+
+                    if (r._changes && r._changes[col]) {
+                        trHtml += '<td class="changed-cell" title="Old: ' +
+                            esc(r._changes[col].old) + '">' +
+                            esc(val) + '</td>';
+                    } else {
+                        trHtml += '<td>' + esc(val) + '</td>';
+                    }
+                });
+
                 trHtml += '</tr>';
             });
+
             tbody.innerHTML = trHtml;
-            var sb = ''; if (insN) sb += '<span class="badge-ins">+' + insN + ' Insert</span>'; if (updN) sb += '<span class="badge-upd">&#8635; ' + updN + ' Update</span>'; if (skipN) sb += '<span class="badge-skip">= ' + skipN + ' Skip</span>';
+
+            // ✅ SUMMARY
+            var sb = '';
+            if (insN) sb += '<span class="badge-ins">+' + insN + '</span>';
+            if (updN) sb += '<span class="badge-upd">' + updN + '</span>';
+            if (skipN) sb += '<span class="badge-skip">' + skipN + '</span>';
+            if (invalidN) sb += '<span class="badge-invalid">' + invalidN + '</span>';
+
             document.getElementById('uploadSummaryBadges').innerHTML = sb;
             document.getElementById('uploadResultArea').style.display = 'block';
         }
+        
         function applyExcelUpload() {
+
+            var invalidRows = _upPreviewData.filter(r => r._action === 'INVALID');
+
+            if (invalidRows.length > 0) {
+                showToast('error',
+                    'Upload blocked!\n\n' +
+                    'There are ' + invalidRows.length + ' invalid ProductID.\n' +
+                    'Make sure all ProductID exist in ProductLine.'
+                );
+                return;
+            }
+
             var toApply = _upPreviewData.filter(function (r) { return r._action !== 'SKIP'; });
             if (!toApply.length) { alert('No changes to apply.'); return; }
             var tv = document.getElementById('upTableSel').value, lv = document.getElementById('upLabelSel').value;
@@ -1054,9 +1365,63 @@
             if (typeof PageMethods === 'undefined' || !PageMethods.ApplyBulkUpsert) { alert('PageMethods unavailable.'); return; }
             showToast('success', 'Processing...');
             PageMethods.ApplyBulkUpsert(JSON.stringify({ label: lv, table: tv, pkCol: _upPkCol, rows: toApply }),
-                function (res) { var r = JSON.parse(res || '{}'); if (r.ok) { showToast('success', 'Applied: ' + r.inserted + ' inserted, ' + r.updated + ' updated.'); clearUpload(); } else showToast('error', r.error || 'Upsert failed.'); },
+                function (res) {
+                    var r = JSON.parse(res || '{}'); if (r.ok) {
+                        if (r.ok) {
+
+                            let msg =
+                                'Inserted: ' + r.inserted +
+                                ' | Updated: ' + r.updated +
+                                ' | Skipped: ' + (r.skipped || 0);
+
+                            if (r.skipped > 0 && r.skippedList) {
+                                msg += '\n\n⚠ Skipped ProductID (not in ProductLine):\n' + r.skippedList.join(', ');
+                            }
+
+                            showToast('success', msg);
+
+                            clearUpload();
+
+                        } else {
+                            showToast('error', r.error || 'Upsert failed.');
+                        } clearUpload(); } else showToast('error', r.error || 'Upsert failed.'); },
                 function (err) { showToast('error', 'Network error: ' + (err.message || err)); }
             );
+        }
+
+        function exportInvalidRows() {
+
+            var invalid = _upPreviewData.filter(r => r._action === 'INVALID');
+
+            if (!invalid.length) {
+                alert('No invalid data.');
+                return;
+            }
+
+            if (typeof XLSX === 'undefined') {
+                alert('XLSX lib not loaded');
+                return;
+            }
+
+            var data = [];
+            var headers = _upHeaders.slice();
+
+            data.push(headers);
+
+            invalid.forEach(function (r) {
+                var row = [];
+                headers.forEach(function (h) {
+                    row.push(r.data[h] || '');
+                });
+                data.push(row);
+            });
+
+            var wb = XLSX.utils.book_new();
+            var ws = XLSX.utils.aoa_to_sheet(data);
+
+            XLSX.utils.book_append_sheet(wb, ws, 'Invalid');
+
+            XLSX.writeFile(wb, 'Invalid_ProductID_List.xlsx');
         }
     </script>
 

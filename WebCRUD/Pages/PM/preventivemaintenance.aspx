@@ -16,6 +16,93 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 html,body{transition:background .25s,color .25s!important;}
+
+/* ── LS HERO ── */
+.ls-hero{
+    background:var(--bg-dark-hdr);
+    border-radius:var(--r-lg);
+    padding:14px 22px;
+    border:1px solid rgba(129,140,248,.2);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    position:relative;
+    overflow:hidden;
+    margin-bottom:12px;
+}
+
+.ls-hero::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:radial-gradient(
+        ellipse 55% 110% at 90% 50%,
+        rgba(129,140,248,.08),
+        transparent 70%
+    );
+}
+
+.ls-hero-left{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    position:relative;
+    z-index:1;
+}
+
+.ls-hero-tag{
+    font-size:9px;
+    font-weight:700;
+    letter-spacing:2.5px;
+    text-transform:uppercase;
+    color:#a5b4fc;
+    font-family:'JetBrains Mono', monospace;
+}
+
+.ls-hero-title{
+    font:var(--font-disp);
+    font-size:clamp(36px,2.5vw,22px);
+    font-weight:800;
+    color:#fff;
+    letter-spacing:-.5px;
+    line-height:1;
+    margin-top:10px;
+}
+
+.ls-hero-title span{
+    background:linear-gradient(90deg,#818cf8,#a78bfa);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.ls-hero .breadcrumb-actions{
+    position:relative;
+    z-index:1;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+/* live badge */
+.hero-live{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:10px;
+    background:rgba(0,212,170,.1);
+    border:1px solid rgba(0,212,170,.2);
+    border-radius:100px;
+    padding:3px 10px;
+    font-size:11px;
+    font-weight:600;
+    color:var(--accent);
+}
+
+
 .slide-panel{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--sh-sm);margin-bottom:12px;overflow:hidden;max-height:0;opacity:0;transition:max-height .38s cubic-bezier(.4,0,.2,1),opacity .28s ease;}
 .slide-panel.open{max-height:1100px;opacity:1;}
 .panel-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);}
@@ -192,7 +279,7 @@ canvas.cam-canvas{display:none;}
 <body>
 <form id="form1" runat="server">
 <asp:ScriptManager ID="SM1" runat="server" EnablePageMethods="true" />
-<iframe src="../../Controls/header.aspx" class="header-frame" id="hdrFrame"></iframe>
+<iframe src="../../Controls/header.aspx" class="header-frame" id="hdrFrame" style="display:none;"></iframe>
 
 <!-- TOAST -->
 <div class="toast-container">
@@ -245,23 +332,24 @@ canvas.cam-canvas{display:none;}
 <div class="content-wrapper">
 <div class="container-fluid">
 
-<!-- BREADCRUMB -->
-<div class="breadcrumb-card">
-  <div class="breadcrumb-wrapper">
-    <nav aria-label="breadcrumb"><ol class="breadcrumb">
-      <li class="breadcrumb-item"><a href="../Home/home.aspx"><i class="bi bi-house-fill"></i> Home</a></li>
-      <li class="breadcrumb-item active">Preventive Maintenance</li>
-    </ol></nav>
-  </div>
-  <div class="breadcrumb-actions">
-    <button type="button" class="btn btn-success" onclick="toggleAddPanel()">
-      <i class="bi bi-plus-circle-fill"></i> Add Equipment
-    </button>
-    <button type="button" class="btn btn-export btn-sm" onclick="exportExcel()">
-      <i class="bi bi-file-earmark-excel"></i> Export
-    </button>
-  </div>
-</div>
+    <div class="ls-hero">
+        <div class="ls-hero-left">
+            <div class="ls-hero-tag">Manufacturing · Maintenance</div>
+            <div class="ls-hero-title">
+                Preventive <span>Maintenance</span>
+            </div>
+            <div id="pmHeroTime">Ready</div>
+        </div>
+
+        <div class="breadcrumb-actions">
+            <button type="button" class="btn btn-success" onclick="toggleAddPanel()">
+              <i class="bi bi-plus-circle-fill"></i> Add Equipment
+            </button>
+            <button type="button" class="btn btn-export btn-sm" onclick="exportExcel()">
+              <i class="bi bi-file-earmark-excel"></i> Export
+            </button>
+        </div>
+    </div>
 
 <!-- ADD PANEL — Line/Station populated client-side, NO AutoPostBack, NO modal close -->
 <div class="slide-panel" id="addPanel">
@@ -535,6 +623,46 @@ canvas.cam-canvas{display:none;}
     try { var _bc = new BroadcastChannel('mfg-theme-channel'); _bc.onmessage = function (e) { if (e.data && e.data.theme) applyTheme(e.data.theme); }; } catch (e) { }
     window.addEventListener('message', function (e) { if (e.data && e.data.type === 'themeChange') applyTheme(e.data.theme); });
     window.addEventListener('storage', function (e) { if (e.key === TK && e.newValue) applyTheme(e.newValue); });
+
+
+    window.addEventListener('message', function (e) {
+
+        if (e.data && e.data.type === 'setUserInfo') {
+
+            var el = document.getElementById('pmHeroTime');
+
+            if (el) {
+                el.setAttribute('data-user', e.data.user);
+                el.setAttribute('data-role', e.data.role);
+            }
+        }
+
+    });
+    function tickHero() {
+
+        var el = document.getElementById('pmHeroTime');
+        if (!el) return;
+
+        var n = new Date();
+        var p = function (x) { return String(x).padStart(2, '0'); };
+
+        var time =
+            p(n.getHours()) + ':' +
+            p(n.getMinutes()) + ':' +
+            p(n.getSeconds());
+
+        var user = el.getAttribute('data-user') || '';
+        var role = el.getAttribute('data-role') || '';
+
+        el.innerHTML =
+            '<span class="hero-live">' + time + '</span>' +
+            (user ? ' · <span style="color:#fff;font-size:11px;">' + user + '</span>' : '') +
+            (role ? ' <span style="color:#10b981;font-size:11px;">(' + role + ')</span>' : '');
+    }
+
+    /* start */
+    tickHero();
+    setInterval(tickHero, 1000);
 
     /* ── UTILS ── */
     function esc(s) { return (s || '').toString().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }

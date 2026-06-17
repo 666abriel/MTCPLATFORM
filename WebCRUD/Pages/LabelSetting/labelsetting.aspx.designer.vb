@@ -212,6 +212,15 @@ Partial Public Class labelsetting
     Protected WithEvents gvStatus As Global.System.Web.UI.WebControls.GridView
 
     '''<summary>
+    '''upReason control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents upReason As Global.System.Web.UI.UpdatePanel
+
+    '''<summary>
     '''modalReason control.
     '''</summary>
     '''<remarks>

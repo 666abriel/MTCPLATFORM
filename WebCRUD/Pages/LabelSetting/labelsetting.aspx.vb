@@ -122,87 +122,173 @@ Public Class labelsetting
 
     <System.Web.Services.WebMethod(EnableSession:=True)>
     Public Shared Function ApplyBulkUpsert(jsonPayload As String) As String
+
         Dim sess As System.Web.SessionState.HttpSessionState = System.Web.HttpContext.Current.Session
         If sess("Username") Is Nothing Then Return "{""ok"":false,""error"":""auth""}"
+
         Dim cs As String = "Server=10.155.128.50; Database=DB_FLP; User=DriveFLP; Password=Flpmachine@1433!; TrustServerCertificate=True"
+
         Try
             Dim jss As New JavaScriptSerializer()
             jss.MaxJsonLength = Integer.MaxValue
+
             Dim payload As Dictionary(Of String, Object) = jss.Deserialize(Of Dictionary(Of String, Object))(jsonPayload)
+
             Dim tableName As String = payload("table").ToString()
-            Dim labelMode As String = If(payload.ContainsKey("label") AndAlso payload("label") IsNot Nothing, payload("label").ToString(), "")
-            If Not IsValidUploadTable(tableName) Then Return "{""ok"":false,""error"":""Invalid table""}"
+            Dim labelMode As String = If(payload.ContainsKey("label"), payload("label").ToString(), "")
+
+            If Not IsValidUploadTable(tableName) Then
+                Return "{""ok"":false,""error"":""Invalid table""}"
+            End If
+
             Dim rowsArr As System.Collections.ArrayList = CType(payload("rows"), System.Collections.ArrayList)
             Dim userId As String = sess("Username").ToString()
+
             Dim insCount As Integer = 0
             Dim updCount As Integer = 0
+            Dim skipCount As Integer = 0
+
+            ' ✅ LIST SKIPPED PRODUCT
+            Dim skippedList As New List(Of String)
+
             Using cn As New SqlConnection(cs)
                 cn.Open()
                 Dim tr As SqlTransaction = cn.BeginTransaction()
+
                 Try
                     For Each rowObj As Object In rowsArr
+
                         Dim rowDict As Dictionary(Of String, Object) = CType(rowObj, Dictionary(Of String, Object))
                         Dim action As String = rowDict("_action").ToString()
                         Dim pk As String = rowDict("_pk").ToString()
+
+                        Dim pid As Integer = 0
+                        Integer.TryParse(pk, pid)
+
+                        ' ✅ VALIDASI PRODUCT LINE
+                        If Not ProductExists(cn, tr, pid) Then
+                            skipCount += 1
+                            skippedList.Add(pk)
+                            Continue For
+                        End If
+
                         Dim dataObj As Dictionary(Of String, Object) = CType(rowDict("data"), Dictionary(Of String, Object))
+
+                        ' ================= INSERT =================
                         If action = "INSERT" Then
-                            Dim cols As New List(Of String)()
-                            Dim prms As New List(Of SqlParameter)()
-                            For Each kv As KeyValuePair(Of String, Object) In dataObj
+
+                            Dim cols As New List(Of String)
+                            Dim prms As New List(Of SqlParameter)
+
+                            For Each kv In dataObj
                                 cols.Add("[" & kv.Key & "]")
-                                Dim pVal As Object
-                                If kv.Value Is Nothing OrElse kv.Value.ToString() = "" Then
-                                    pVal = DBNull.Value
-                                Else
-                                    pVal = kv.Value.ToString()
-                                End If
-                                prms.Add(New SqlParameter("@p" & prms.Count, pVal))
+                                Dim val = If(kv.Value Is Nothing OrElse kv.Value.ToString() = "", DBNull.Value, kv.Value.ToString())
+                                prms.Add(New SqlParameter("@p" & prms.Count, val))
                             Next
-                            Using cmd As New SqlCommand("INSERT INTO " & tableName & " (" & String.Join(",", cols) & ") VALUES (" & String.Join(",", prms.Select(Function(p) p.ParameterName)) & ")", cn, tr)
+
+                            Using cmd As New SqlCommand(
+                            "INSERT INTO " & tableName &
+                            " (" & String.Join(",", cols) & ") VALUES (" &
+                            String.Join(",", prms.Select(Function(p) p.ParameterName)) & ")",
+                            cn, tr)
+
                                 cmd.Parameters.AddRange(prms.ToArray())
                                 cmd.ExecuteNonQuery()
                             End Using
+
                             InsertBulkHistory(cn, tr, userId, pk, labelMode, "bulkupload", "__INSERT__", "", pk, "Bulk upload")
                             insCount += 1
+
+                            ' ================= UPDATE =================
                         ElseIf action = "UPDATE" Then
+
                             Dim changesObj As Dictionary(Of String, Object) = CType(rowDict("_changes"), Dictionary(Of String, Object))
-                            Dim setClauses As New List(Of String)()
-                            Dim prms As New List(Of SqlParameter)()
-                            For Each kv As KeyValuePair(Of String, Object) In changesObj
+
+                            Dim setClauses As New List(Of String)
+                            Dim prms As New List(Of SqlParameter)
+
+                            For Each kv In changesObj
+
                                 Dim chg As Dictionary(Of String, Object) = CType(kv.Value, Dictionary(Of String, Object))
-                                Dim newV As String = If(chg.ContainsKey("nw") AndAlso chg("nw") IsNot Nothing, chg("nw").ToString(), "")
-                                Dim oldV As String = If(chg.ContainsKey("old") AndAlso chg("old") IsNot Nothing, chg("old").ToString(), "")
+                                Dim newV As String = If(chg.ContainsKey("nw"), chg("nw").ToString(), "")
+                                Dim oldV As String = If(chg.ContainsKey("old"), chg("old").ToString(), "")
+
                                 setClauses.Add("[" & kv.Key & "]=@p" & prms.Count)
-                                If newV = "" Then
-                                    prms.Add(New SqlParameter("@p" & prms.Count, DBNull.Value))
-                                Else
-                                    prms.Add(New SqlParameter("@p" & prms.Count, newV))
-                                End If
+                                prms.Add(New SqlParameter("@p" & prms.Count, If(newV = "", DBNull.Value, newV)))
+
                                 InsertBulkHistory(cn, tr, userId, pk, labelMode, "bulkupload", kv.Key, oldV, newV, "Bulk upload")
                             Next
+
                             If setClauses.Count > 0 Then
-                                Dim pid As Integer = 0
-                                Integer.TryParse(pk, pid)
-                                Using cmd As New SqlCommand("UPDATE " & tableName & " SET " & String.Join(",", setClauses) & " WHERE [Product id]=@pid", cn, tr)
+                                Using cmd As New SqlCommand(
+                                "UPDATE " & tableName &
+                                " SET " & String.Join(",", setClauses) &
+                                " WHERE [Product id]=@pid",
+                                cn, tr)
+
                                     cmd.Parameters.AddRange(prms.ToArray())
                                     cmd.Parameters.AddWithValue("@pid", pid)
                                     cmd.ExecuteNonQuery()
                                 End Using
+
                                 updCount += 1
                             End If
                         End If
+
                     Next
+
                     tr.Commit()
+
                 Catch exI As Exception
                     tr.Rollback()
                     Throw exI
                 End Try
             End Using
-            Return "{""ok"":true,""inserted"":" & insCount & ",""updated"":" & updCount & "}"
-        Catch exO As Exception
-            Dim msg As String = exO.Message.Replace(Chr(34), Chr(39))
+
+            ' ✅ RETURN DENGAN DETAIL SKIPPED
+            Dim skippedJson As String = (New JavaScriptSerializer()).Serialize(skippedList)
+
+            Return "{""ok"":true,""inserted"":" & insCount &
+               ",""updated"":" & updCount &
+               ",""skipped"":" & skipCount &
+               ",""skippedList"":" & skippedJson &
+               ",""message"":""Skipped = ProductID not found in tbl_ProductLine""}"
+
+        Catch ex As Exception
+            Dim msg As String = ex.Message.Replace(Chr(34), Chr(39))
             Return "{""ok"":false,""error"":""" & msg & """}"
         End Try
+
+    End Function
+
+    <System.Web.Services.WebMethod(EnableSession:=True)>
+    Public Shared Function GetValidProductIDs() As String
+
+        Dim cs As String = "Server=10.155.128.50; Database=DB_FLP; User=DriveFLP; Password=Flpmachine@1433!; TrustServerCertificate=True"
+
+        Try
+            Dim list As New List(Of Integer)
+
+            Using cn As New SqlConnection(cs)
+                Using cmd As New SqlCommand("SELECT ProductID FROM dbo.tbl_ProductLine", cn)
+                    cn.Open()
+
+                    Using rdr As SqlDataReader = cmd.ExecuteReader()
+                        While rdr.Read()
+                            list.Add(Convert.ToInt32(rdr("ProductID")))
+                        End While
+                    End Using
+
+                End Using
+            End Using
+
+            Dim jss As New JavaScriptSerializer()
+            Return jss.Serialize(list)
+
+        Catch ex As Exception
+            Return "[]"
+        End Try
+
     End Function
 
     Private Shared Sub InsertBulkHistory(cn As SqlConnection, tr As SqlTransaction,
@@ -225,6 +311,13 @@ Public Class labelsetting
             cmd.ExecuteNonQuery()
         End Using
     End Sub
+
+    Private Shared Function ProductExists(cn As SqlConnection, tr As SqlTransaction, pid As Integer) As Boolean
+        Using cmd As New SqlCommand("SELECT 1 FROM dbo.tbl_ProductLine WHERE ProductID=@pid", cn, tr)
+            cmd.Parameters.Add("@pid", SqlDbType.Int).Value = pid
+            Return cmd.ExecuteScalar() IsNot Nothing
+        End Using
+    End Function
 
     Private Shared Function IsValidUploadTable(t As String) As Boolean
         Dim ok As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
@@ -491,7 +584,7 @@ Public Class labelsetting
         AddHandler gvResult.PreRender, AddressOf gvResult_PreRender
     End Sub
 
-    Protected Sub gvResult_RowUpdating(sender As Object, e As GridViewUpdateEventArgs) Handles gvResult.RowUpdating
+    Protected Sub gvResult_RowUpdating(sender As Object, e As GridViewUpdateEventArgs)
         Try
             Dim productId As Integer = Convert.ToInt32(gvResult.DataKeys(e.RowIndex).Values("product_id"))
             Dim tableName As String = Convert.ToString(gvResult.DataKeys(e.RowIndex).Values("src_table"))
@@ -537,7 +630,7 @@ Public Class labelsetting
         End If
     End Sub
 
-    Protected Sub gvResult_RowDataBound(sender As Object, e As GridViewRowEventArgs) Handles gvResult.RowDataBound
+    Protected Sub gvResult_RowDataBound(sender As Object, e As GridViewRowEventArgs)
         If e.Row.RowType = DataControlRowType.DataRow OrElse e.Row.RowType = DataControlRowType.Footer Then
             Dim actionsColIndex As Integer = If(ViewState("ActionsColIndex") IsNot Nothing, CInt(ViewState("ActionsColIndex")), -1)
             Dim productIdColIndex As Integer = If(ViewState("ProductIdColIndex") IsNot Nothing, CInt(ViewState("ProductIdColIndex")), -1)
@@ -761,7 +854,7 @@ Public Class labelsetting
         End If
     End Sub
 
-    Protected Sub gvHistory_RowDataBound(sender As Object, e As GridViewRowEventArgs) Handles gvHistory.RowDataBound
+    Protected Sub gvHistory_RowDataBound(sender As Object, e As GridViewRowEventArgs)
         If e.Row.RowType = DataControlRowType.DataRow OrElse e.Row.RowType = DataControlRowType.Footer Then
             Dim actionsColIndex As Integer = If(ViewState("ActionsColIndex") IsNot Nothing, CInt(ViewState("ActionsColIndex")), -1)
             Dim productIdColIndex As Integer = If(ViewState("ProductIdColIndex") IsNot Nothing, CInt(ViewState("ProductIdColIndex")), -1)
@@ -823,43 +916,61 @@ Public Class labelsetting
     End Sub
 
     Protected Sub btnReasonSubmit_Click(sender As Object, e As EventArgs)
-        Dim reason As String = txtReason.Text.Trim()
-        If reason = "" Then
-            ShowToast("error", "Reason must be filled!")
-            OpenReasonModal()
-            Exit Sub
-        End If
-        If ViewState("PendingDelete_Mode") = "1" Then
-            PerformFinalDelete(reason)
+        Try
+            Dim reason As String = txtReason.Text.Trim()
+            If reason = "" Then
+                ShowToast("error", "Reason must be filled!")
+                OpenReasonModal()
+                Exit Sub
+            End If
+
+            If Convert.ToString(ViewState("PendingDelete_Mode")) = "1" Then
+                PerformFinalDelete(reason)
+                txtReason.Text = ""
+                CloseReasonModal()
+                RebindGrid()
+                ShowToast("success", "Deleted successfully.")
+                Exit Sub
+            End If
+
+            If ViewState("PendingUpdate_ProductId") Is Nothing OrElse ViewState("PendingUpdate_NewValues") Is Nothing Then
+                ShowToast("error", "Session expired, please edit the row again.")
+                CloseReasonModal()
+                Exit Sub
+            End If
+
+            Dim productId As Integer = Convert.ToInt32(ViewState("PendingUpdate_ProductId"))
+            Dim tableName As String = Convert.ToString(ViewState("PendingUpdate_Table"))
+            Dim newValues As Dictionary(Of String, Object) = CType(ViewState("PendingUpdate_NewValues"), Dictionary(Of String, Object))
+
+            PerformFinalUpdate(productId, tableName, newValues, reason)
             txtReason.Text = ""
             CloseReasonModal()
+            gvResult.EditIndex = -1
             RebindGrid()
-            ShowToast("success", "Deleted successfully.")
-            Exit Sub
-        End If
-        Dim productId As Integer = ViewState("PendingUpdate_ProductId")
-        Dim tableName As String = ViewState("PendingUpdate_Table")
-        Dim newValues As Dictionary(Of String, Object) = CType(ViewState("PendingUpdate_NewValues"), Dictionary(Of String, Object))
-        PerformFinalUpdate(productId, tableName, newValues, reason)
-        txtReason.Text = ""
-        CloseReasonModal()
-        gvResult.EditIndex = -1
-        RebindGrid()
-        ShowToast("success", "Updated successfully.")
+            ShowToast("success", "Updated successfully.")
+        Catch ex As Exception
+            ShowToast("error", "Submit failed: " & ex.Message)
+        End Try
+        Response.Write("CLICKED SUBMIT")
     End Sub
 
     Protected Sub btnReasonCancel_Click(sender As Object, e As EventArgs)
-        CloseReasonModal()
-        txtReason.Text = ""
-        ViewState("PendingDelete_Mode") = Nothing
-        ViewState("PendingDelete_ProductId") = Nothing
-        ViewState("PendingDelete_Table") = Nothing
-        ViewState("PendingUpdate_ProductId") = Nothing
-        ViewState("PendingUpdate_Table") = Nothing
-        ViewState("PendingUpdate_NewValues") = Nothing
-        gvResult.EditIndex = -1
-        RebindGrid()
-        ShowToast("error", "Action cancelled.")
+        Try
+            CloseReasonModal()
+            txtReason.Text = ""
+            ViewState("PendingDelete_Mode") = Nothing
+            ViewState("PendingDelete_ProductId") = Nothing
+            ViewState("PendingDelete_Table") = Nothing
+            ViewState("PendingUpdate_ProductId") = Nothing
+            ViewState("PendingUpdate_Table") = Nothing
+            ViewState("PendingUpdate_NewValues") = Nothing
+            gvResult.EditIndex = -1
+            RebindGrid()
+            ShowToast("error", "Action cancelled.")
+        Catch ex As Exception
+            ShowToast("error", "Cancel failed: " & ex.Message)
+        End Try
     End Sub
 
     Private Sub PerformFinalUpdate(productId As Integer, tableName As String, newValues As Dictionary(Of String, Object), reason As String)
@@ -884,7 +995,7 @@ Public Class labelsetting
                 If Not oldDt.Columns.Contains(col) Then Continue For
                 Dim oldVal As String = If(oldRow(col) Is DBNull.Value, Nothing, oldRow(col).ToString())
                 Dim newVal As String = If(newValues(col), Nothing)
-                If Not String.Equals(oldVal, newVal) Then
+                If Not String.Equals(oldVal, newVal) AndAlso Not (String.IsNullOrEmpty(oldVal) AndAlso String.IsNullOrEmpty(newVal)) Then
                     Dim pName As String = "@p" & pIndex
                     setClauses.Add("[" & col & "] = " & pName)
                     updateParams.Add(New SqlParameter(pName, If(newVal Is Nothing, DBNull.Value, newVal)))
@@ -902,11 +1013,12 @@ Public Class labelsetting
                         cmdU.Parameters.Add("@pid", SqlDbType.Int).Value = productId
                         cmdU.ExecuteNonQuery()
                     End Using
-                    Dim editId As String = Guid.NewGuid().ToString()
+
                     Dim userId As String = TryCast(Session("Username"), String)
                     Dim dateNow As DateTime = DateTime.Now
                     Dim sqlH As String = "INSERT INTO dbo.tbl_HistoryEdit(edit_id,user_id,product_id,dateAt,label_mode,histCat,nameVal,oldVal,newVal,reason) VALUES(@edit_id,@user_id,@product_id,@dateAt,@label_mode,@histCat,@nameVal,@oldVal,@newVal,@reason)"
                     For Each ch In changedList
+                        Dim editId As String = Guid.NewGuid().ToString()
                         Using cmdH As New SqlCommand(sqlH, cn, tr)
                             cmdH.Parameters.Add("@edit_id", SqlDbType.NVarChar).Value = editId
                             cmdH.Parameters.Add("@user_id", SqlDbType.NVarChar).Value = userId
@@ -1208,6 +1320,7 @@ Public Class labelsetting
         ddlAddTable.Items.Clear() : ddlAddTable.Items.Add(New ListItem("-- Select Table --", "")) : ddlAddTable.Enabled = False
         txtAddProductId.Text = "" : pnlAddFields.Controls.Clear() : pnlAddLabel.Visible = False
     End Sub
+
 #End Region
 
 #Region "HELPERS - LABEL"
