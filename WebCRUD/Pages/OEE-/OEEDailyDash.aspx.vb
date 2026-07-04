@@ -21,7 +21,7 @@ Public Class OEEDailyDash
     Inherits System.Web.UI.Page
 
     Private ReadOnly ConnStr As String =
-        "Server=10.155.128.50;Database=DB_Drive1;" &
+        "Server=10.155.128.50;Database=DBRecord;" &
         "User=automation;Password=Pass1234;TrustServerCertificate=True;" &
         "Connect Timeout=30;"
 
@@ -63,7 +63,7 @@ Public Class OEEDailyDash
         Dim dtFrom As New Date(Date.Now.Year, 1, 1)
         hfDateFrom.Value = dtFrom.ToString("yyyy-MM-dd")
         hfDateTo.Value = Date.Today.ToString("yyyy-MM-dd")
-        hfPeriod.Value = "daily"
+        hfPeriod.Value = "weekly"
     End Sub
 
     ' ── Populate Line DDL from MasterStation ──────────────────
@@ -133,7 +133,7 @@ Public Class OEEDailyDash
         f.DtTo = dtt
         f.Line = If(ddlLine.SelectedValue, "")
         f.Station = If(ddlStation.SelectedValue, "")
-        f.Period = If(hfPeriod.Value <> "", hfPeriod.Value.ToLower(), "daily")
+        f.Period = If(hfPeriod.Value <> "", hfPeriod.Value.ToLower(), "weekly")
         Return f
     End Function
 
@@ -253,8 +253,8 @@ Public Class OEEDailyDash
     ' 1. Station rows — period-aware grouping so table reflects selected period
     Private Function LoadOEEStations(conn As SqlConnection, f As FilterSet) As String
         Dim where = DateWhere("o") & LineW("o", f.Line) & StW("o", f.Station)
-        Dim grp   = PeriodGrp("o", f.Period) & ",o.LineName,o.StationDesc"
-        Dim lbl   = PeriodLbl("o", f.Period)
+        Dim grp = PeriodGrp("o", f.Period) & ",o.LineName,o.StationDesc"
+        Dim lbl = PeriodLbl("o", f.Period)
         ' Always use MIN() for yr/mo/wk — avoids GROUP BY error on daily period
         ' (for daily: one row per date, MIN = the actual value; for longer periods: first value in group)
         Dim extraCols As String = "MIN(o.YearNum) AS yr, MIN(o.MonthNum) AS mo, MIN(o.WeekNum) AS wk,"
@@ -284,7 +284,7 @@ Public Class OEEDailyDash
 
         Return QueryJSON(conn, sql,
             Sub(cmd)
-                AddDateP(cmd,f.DtFrom,f.DtTo)
+                AddDateP(cmd, f.DtFrom, f.DtTo)
                 AddLineP(cmd, f.Line)
                 AddStP(cmd, f.Station)
             End Sub,
@@ -303,9 +303,9 @@ Public Class OEEDailyDash
 
     ' 2. Period-aggregated OEE trend per line
     Private Function LoadOEETrend(conn As SqlConnection, f As FilterSet) As String
-        Dim where = DateWhere("o") & LineW("o",f.Line) & StW("o",f.Station)
-        Dim grp   = PeriodGrp("o", f.Period) & ",o.LineName"
-        Dim lbl   = PeriodLbl("o", f.Period)
+        Dim where = DateWhere("o") & LineW("o", f.Line) & StW("o", f.Station)
+        Dim grp = PeriodGrp("o", f.Period) & ",o.LineName"
+        Dim lbl = PeriodLbl("o", f.Period)
         Dim sql = $"
             SELECT {lbl} AS lbl, o.LineName AS line,
                    ROUND(AVG(ISNULL(o.Availability,0))*100,2) AS avail,
@@ -318,7 +318,7 @@ Public Class OEEDailyDash
 
         Return QueryJSON(conn, sql,
             Sub(cmd)
-                AddDateP(cmd,f.DtFrom,f.DtTo)
+                AddDateP(cmd, f.DtFrom, f.DtTo)
                 AddLineP(cmd, f.Line)
                 AddStP(cmd, f.Station)
             End Sub,
@@ -331,7 +331,7 @@ Public Class OEEDailyDash
 
     ' 3. Line summary — average across range
     Private Function LoadLineSummary(conn As SqlConnection, f As FilterSet) As String
-        Dim where = DateWhere("o") & LineW("o",f.Line)
+        Dim where = DateWhere("o") & LineW("o", f.Line)
         Dim sql = $"
             SELECT o.LineName AS line,
                    COUNT(DISTINCT o.StationDesc) AS stations,
@@ -348,7 +348,7 @@ Public Class OEEDailyDash
 
         Return QueryJSON(conn, sql,
             Sub(cmd)
-                AddDateP(cmd,f.DtFrom,f.DtTo)
+                AddDateP(cmd, f.DtFrom, f.DtTo)
                 AddLineP(cmd, f.Line)
             End Sub,
             Function(dr) New Dictionary(Of String, Object) From {
@@ -362,7 +362,7 @@ Public Class OEEDailyDash
 
     ' 4. Andon BD by Line (NodeName)
     Private Function LoadAndonByLine(conn As SqlConnection, f As FilterSet) As String
-        Dim where = DateWhere("a") & NodeW("a",f.Line)
+        Dim where = DateWhere("a") & NodeW("a", f.Line)
         Dim sql = $"
             SELECT a.NodeName AS line,
                    COUNT(*)             AS ev,
@@ -373,7 +373,7 @@ Public Class OEEDailyDash
 
         Return QueryJSON(conn, sql,
             Sub(cmd)
-                AddDateP(cmd,f.DtFrom,f.DtTo)
+                AddDateP(cmd, f.DtFrom, f.DtTo)
                 AddLineP(cmd, f.Line)
             End Sub,
             Function(dr) New Dictionary(Of String, Object) From {
@@ -384,7 +384,7 @@ Public Class OEEDailyDash
 
     ' 5. Andon Pareto by Issue
     Private Function LoadAndonByIssue(conn As SqlConnection, f As FilterSet) As String
-        Dim where = DateWhere("a") & NodeW("a",f.Line)
+        Dim where = DateWhere("a") & NodeW("a", f.Line)
         Dim sql = $"
             SELECT a.Issue AS issue,
                    COUNT(*) AS ev,
@@ -395,7 +395,7 @@ Public Class OEEDailyDash
 
         Return QueryJSON(conn, sql,
             Sub(cmd)
-                AddDateP(cmd,f.DtFrom,f.DtTo)
+                AddDateP(cmd, f.DtFrom, f.DtTo)
                 AddLineP(cmd, f.Line)
             End Sub,
             Function(dr) New Dictionary(Of String, Object) From {
@@ -406,9 +406,9 @@ Public Class OEEDailyDash
 
     ' 6. Andon trend by period
     Private Function LoadAndonByPeriod(conn As SqlConnection, f As FilterSet) As String
-        Dim where = DateWhere("a") & NodeW("a",f.Line)
-        Dim grp   = PeriodGrp("a",f.Period)
-        Dim lbl   = PeriodLbl("a",f.Period)
+        Dim where = DateWhere("a") & NodeW("a", f.Line)
+        Dim grp = PeriodGrp("a", f.Period)
+        Dim lbl = PeriodLbl("a", f.Period)
         Dim sql = $"
             SELECT {lbl} AS lbl,
                    COUNT(*) AS ev,
@@ -420,7 +420,7 @@ Public Class OEEDailyDash
 
         Return QueryJSON(conn, sql,
             Sub(cmd)
-                AddDateP(cmd,f.DtFrom,f.DtTo)
+                AddDateP(cmd, f.DtFrom, f.DtTo)
                 AddLineP(cmd, f.Line)
             End Sub,
             Function(dr) New Dictionary(Of String, Object) From {
@@ -431,7 +431,7 @@ Public Class OEEDailyDash
 
     ' 7. Andon by Shift
     Private Function LoadAndonShift(conn As SqlConnection, f As FilterSet) As String
-        Dim where = DateWhere("a") & NodeW("a",f.Line)
+        Dim where = DateWhere("a") & NodeW("a", f.Line)
         Dim sql = $"
             SELECT CAST(ISNULL(a.Shift,0) AS INT) AS sh,
                    COUNT(*) AS ev,
@@ -443,7 +443,7 @@ Public Class OEEDailyDash
 
         Return QueryJSON(conn, sql,
             Sub(cmd)
-                AddDateP(cmd,f.DtFrom,f.DtTo)
+                AddDateP(cmd, f.DtFrom, f.DtTo)
                 AddLineP(cmd, f.Line)
             End Sub,
             Function(dr) New Dictionary(Of String, Object) From {
@@ -453,9 +453,9 @@ Public Class OEEDailyDash
 
     ' 8. Issue × Line × Period matrix
     Private Function LoadAndonILW(conn As SqlConnection, f As FilterSet) As String
-        Dim where = DateWhere("a") & NodeW("a",f.Line)
-        Dim grp   = PeriodGrp("a",f.Period) & ",a.NodeName,a.Issue"
-        Dim lbl   = PeriodLbl("a",f.Period)
+        Dim where = DateWhere("a") & NodeW("a", f.Line)
+        Dim grp = PeriodGrp("a", f.Period) & ",a.NodeName,a.Issue"
+        Dim lbl = PeriodLbl("a", f.Period)
         Dim sql = $"
             SELECT {lbl} AS lbl, a.NodeName AS line, a.Issue AS issue,
                    COUNT(*) AS ev,
@@ -468,7 +468,7 @@ Public Class OEEDailyDash
 
         Return QueryJSON(conn, sql,
             Sub(cmd)
-                AddDateP(cmd,f.DtFrom,f.DtTo)
+                AddDateP(cmd, f.DtFrom, f.DtTo)
                 AddLineP(cmd, f.Line)
             End Sub,
             Function(dr) New Dictionary(Of String, Object) From {
@@ -480,7 +480,7 @@ Public Class OEEDailyDash
 
     ' 9. MTTR per UserNameNorm (technician)
     Private Function LoadMTTR(conn As SqlConnection, f As FilterSet) As String
-        Dim where = DateWhere("a") & NodeW("a",f.Line)
+        Dim where = DateWhere("a") & NodeW("a", f.Line)
         Dim sql = $"
             SELECT
                 ISNULL(NULLIF(LTRIM(RTRIM(a.UserNameNorm)),''),'Unknown') AS tech,
@@ -495,7 +495,7 @@ Public Class OEEDailyDash
 
         Return QueryJSON(conn, sql,
             Sub(cmd)
-                AddDateP(cmd,f.DtFrom,f.DtTo)
+                AddDateP(cmd, f.DtFrom, f.DtTo)
                 AddLineP(cmd, f.Line)
             End Sub,
             Function(dr) New Dictionary(Of String, Object) From {
@@ -507,7 +507,7 @@ Public Class OEEDailyDash
 
     ' 10. Top Incidents — includes EventState, PeriodNorm from real schema
     Private Function LoadIncidents(conn As SqlConnection, f As FilterSet) As String
-        Dim where = DateWhere("a") & NodeW("a",f.Line)
+        Dim where = DateWhere("a") & NodeW("a", f.Line)
         Dim sql = $"
             SELECT TOP 300
                 FORMAT(a.TxDate,'dd MMM yyyy')                          AS d,
@@ -528,7 +528,7 @@ Public Class OEEDailyDash
 
         Return QueryJSON(conn, sql,
             Sub(cmd)
-                AddDateP(cmd,f.DtFrom,f.DtTo)
+                AddDateP(cmd, f.DtFrom, f.DtTo)
                 AddLineP(cmd, f.Line)
             End Sub,
             Function(dr) New Dictionary(Of String, Object) From {

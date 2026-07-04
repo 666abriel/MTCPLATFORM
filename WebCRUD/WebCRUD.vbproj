@@ -58,6 +58,10 @@
     <Reference Include="EPPlus, Version=4.5.3.3, Culture=neutral, PublicKeyToken=ea159fdaa78159a1, processorArchitecture=MSIL">
       <HintPath>..\packages\EPPlus.4.5.3.3\lib\net40\EPPlus.dll</HintPath>
     </Reference>
+    <Reference Include="IMSApiDotNet, Version=10.0.0.3, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\IMSApiDotNet.dll</HintPath>
+    </Reference>
     <Reference Include="itext.barcodes, Version=9.6.0.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
       <HintPath>..\packages\itext.9.6.0\lib\net461\itext.barcodes.dll</HintPath>
     </Reference>
@@ -274,9 +278,10 @@
     <Content Include="Assets\css\bootstrap.min.css" />
     <Content Include="Assets\css\bootstrap.rtl.css" />
     <Content Include="Assets\css\bootstrap.rtl.min.css" />
+    <Content Include="Assets\css\mfg-theme.css" />
     <Content Include="Assets\css\mfg-theme3.css" />
     <Content Include="Assets\css\mfg-theme2.css" />
-    <Content Include="Assets\css\mfg-theme.css" />
+    <Content Include="Assets\css\mfg-theme-blue.css" />
     <Content Include="Assets\css\site.css" />
     <Content Include="Assets\images\background_1.jpg" />
     <Content Include="Assets\images\background_2.jpg" />
@@ -309,6 +314,7 @@
     <Content Include="Pages\Equipment\equipmentlist.aspx" />
     <Content Include="Pages\Home\home.aspx" />
     <Content Include="Pages\ISDList\isdlist.aspx" />
+    <Content Include="Pages\iTAC\iTACList.aspx" />
     <Content Include="Pages\Jig\jiglistmtc.aspx" />
     <Content Include="Pages\Jig\jiglistop.aspx" />
     <Content Include="Pages\Jig\jiglist.aspx" />
@@ -317,6 +323,7 @@
     <Content Include="Pages\Jig\jigoperator.aspx" />
     <Content Include="Pages\LabelSetting\labelsetting.aspx" />
     <Content Include="Pages\MaintenanceSchedule\maintenanceschedule.aspx" />
+    <Content Include="Pages\MapSetting\MapSetting.aspx" />
     <Content Include="Pages\OEE-\Dashboard.aspx" />
     <Content Include="Pages\OEE-\MTM.aspx" />
     <Content Include="Pages\OEE-\MTMDaily.aspx" />
@@ -340,6 +347,9 @@
     <Content Include="Pages\User\user.aspx" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="App_Code\OEECalcEngine.vb" />
+    <Compile Include="iTAC.vb" />
+    <Compile Include="MapHelper.vb" />
     <Compile Include="Controls\header.aspx.designer.vb">
       <DependentUpon>header.aspx</DependentUpon>
     </Compile>
@@ -353,6 +363,9 @@
     <Compile Include="Controls\sidebar.aspx.vb">
       <DependentUpon>sidebar.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Handlers\MapImage.ashx.vb">
+      <DependentUpon>MapImage.ashx</DependentUpon>
     </Compile>
     <Compile Include="main.aspx.designer.vb">
       <DependentUpon>main.aspx</DependentUpon>
@@ -458,6 +471,13 @@
       <DependentUpon>isdlist.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
+    <Compile Include="Pages\iTAC\iTACList.aspx.designer.vb">
+      <DependentUpon>iTACList.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\iTAC\iTACList.aspx.vb">
+      <DependentUpon>iTACList.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
     <Compile Include="Pages\Jig\jiglistmtc.aspx.designer.vb">
       <DependentUpon>jiglistmtc.aspx</DependentUpon>
     </Compile>
@@ -517,6 +537,13 @@
       <DependentUpon>maintenanceschedule.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
+    <Compile Include="Pages\MapSetting\MapSetting.aspx.designer.vb">
+      <DependentUpon>MapSetting.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\MapSetting\MapSetting.aspx.vb">
+      <DependentUpon>MapSetting.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
     <Compile Include="Pages\OEE-\Dashboard.aspx.designer.vb">
       <DependentUpon>Dashboard.aspx</DependentUpon>
     </Compile>
@@ -557,7 +584,7 @@
     </Compile>
     <Compile Include="Pages\OEE-\UploadDaily.aspx.vb">
       <DependentUpon>UploadDaily.aspx</DependentUpon>
-      <SubType>ASPXCodebehind</SubType>
+      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Pages\OEE\DashboardOEE.aspx.designer.vb">
       <DependentUpon>DashboardOEE.aspx</DependentUpon>
@@ -700,6 +727,7 @@
     <Content Include="Assets\pdf\OWS_ProductLine.pdf" />
     <Content Include="Assets\pdf\OWS_DebugTraceability.pdf" />
     <Content Include="Assets\pdf\OWS_E2Esetting.pdf" />
+    <Content Include="Handlers\MapImage.ashx" />
     <None Include="My Project\Application.myapp">
       <Generator>MyApplicationCodeGenerator</Generator>
       <LastGenOutput>Application.Designer.vb</LastGenOutput>

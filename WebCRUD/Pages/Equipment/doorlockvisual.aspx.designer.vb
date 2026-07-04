@@ -41,6 +41,51 @@ Partial Public Class DoorLockVisual
     Protected WithEvents hfLineData As Global.System.Web.UI.WebControls.HiddenField
 
     '''<summary>
+    '''hfMapLines control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hfMapLines As Global.System.Web.UI.WebControls.HiddenField
+
+    '''<summary>
+    '''hfHasImage control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hfHasImage As Global.System.Web.UI.WebControls.HiddenField
+
+    '''<summary>
+    '''hfImageUrl control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hfImageUrl As Global.System.Web.UI.WebControls.HiddenField
+
+    '''<summary>
+    '''hfPlant control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hfPlant As Global.System.Web.UI.WebControls.HiddenField
+
+    '''<summary>
+    '''hfFloor control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents hfFloor As Global.System.Web.UI.WebControls.HiddenField
+
+    '''<summary>
     '''litStatLines control.
     '''</summary>
     '''<remarks>
@@ -77,24 +122,6 @@ Partial Public Class DoorLockVisual
     Protected WithEvents litStatClosed As Global.System.Web.UI.WebControls.Literal
 
     '''<summary>
-    '''litLastRefresh control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents litLastRefresh As Global.System.Web.UI.WebControls.Literal
-
-    '''<summary>
-    '''litLineCards control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents litLineCards As Global.System.Web.UI.WebControls.Literal
-
-    '''<summary>
     '''pnlError control.
     '''</summary>
     '''<remarks>
@@ -111,4 +138,13 @@ Partial Public Class DoorLockVisual
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents litErrMsg As Global.System.Web.UI.WebControls.Literal
+
+    '''<summary>
+    '''litInitScript control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents litInitScript As Global.System.Web.UI.WebControls.Literal
 End Class

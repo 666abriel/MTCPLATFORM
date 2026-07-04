@@ -189,7 +189,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
 
 <!-- STATE -->
 <asp:HiddenField ID="hfActivePage" runat="server" Value="overview"/>
-<asp:HiddenField ID="hfPeriod"     runat="server" Value="daily"/>
+<asp:HiddenField ID="hfPeriod"     runat="server" Value="weekly"/>
 <asp:HiddenField ID="hfDateFrom"   runat="server"/>
 <asp:HiddenField ID="hfDateTo"     runat="server"/>
 <!-- DATA -->
@@ -334,7 +334,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
       <div class="card-body"><div class="ch" style="height:220px"><canvas id="cAndonTrend"></canvas></div></div>
     </div>
     <div class="card mb14">
-      <div class="card-header"><div><div class="card-title">Shift Distribution</div></div></div>
+      <div class="card-header"><div><div class="card-title">Shift Breakdown Distribution</div></div></div>
       <div class="card-body">
         <div class="ch" style="height:135px"><canvas id="cShiftOv"></canvas></div>
         <div class="gauges" id="shiftGaugeOv" style="margin-top:12px"></div>
@@ -389,7 +389,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
       <div class="card-body"><div class="ch" style="height:260px"><canvas id="cAndonLine"></canvas></div></div>
     </div>
     <div class="card mb14">
-      <div class="card-header"><div><div class="card-title">Shift Distribution</div></div></div>
+      <div class="card-header"><div><div class="card-title">Shift Breakdown Distribution</div></div></div>
       <div class="card-body">
         <div class="ch" style="height:140px"><canvas id="cShift"></canvas></div>
         <div class="gauges" id="shiftGauge" style="margin-top:12px"></div>
@@ -682,7 +682,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
         if (fwEl && !fwEl.value) fwEl.value = 1;
         if (twEl && !twEl.value) twEl.value = curWk;
 
-        const p = hfV('<%= hfPeriod.ClientID %>') || 'daily';
+        const p = hfV('<%= hfPeriod.ClientID %>') || 'weekly';
         showFilterForPeriod(p);
         syncUIFromHidden();
         document.querySelectorAll('.pill').forEach(el =>
@@ -886,16 +886,23 @@ tbody td{padding:7px 12px;color:var(--t2);}
     ══════════════════════════════════════════════════════ */
     function renderKPIs() {
         const k = D.kpis;
+        // Ambil dari D.oee — sama dengan OEE Components card
+        const valid = D.oee.filter(r => r.spt > 0);
+        const oAvg = key => { const v = valid.map(r => r[key] || 0).filter(x => x > 0); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : 0; };
+        const avgOEE = oAvg('oee'), avgAvail = oAvg('avail'), avgPerf = oAvg('perf'), avgQual = oAvg('qual');
+        const lineCnt = new Set(valid.map(r => r.line)).size;
+        const staCnt = new Set(valid.map(r => r.station)).size;
         const items = [
-            {lbl:'Avg OEE',      val:fmt1(k.avgOEE)+'%',  fill:k.avgOEE,  c:'#00c896', sub:`Target 65% · ${k.stationCount||0} stations`, icon:'📊'},
-            {lbl:'Availability', val:fmt1(k.avgAvail)+'%', fill:k.avgAvail,c:'#0ea5e9', sub:`${k.lineCount||0} production lines`,          icon:'✅'},
-            { lbl: 'Performance', val: fmt1(k.avgPerf) + '%', fill: k.avgPerf, c:'#d33483', sub:'RT / UPT',                                    icon:'⚡'},
-            {lbl:'Quality',      val:fmt1(k.avgQual)+'%',  fill:k.avgQual, c:'#f59e0b', sub:'UT Good / RT',                                icon:'💎'},
-            {lbl:'Total DT',     val:fmt1(k.totalDT)+'h',  fill:Math.min((k.totalDT||0)/300*100,100), c:'#ef4444', sub:D.meta.rangeLabel||'—', icon:'⏱️'},
-            {lbl:'Total Events', val:fmtN(k.totalEv),      fill:Math.min((k.totalEv||0)/1200*100,100),c:'#14b8a6', sub:`Avg ${fmt2(k.avgBD)}h/event`, icon:'🔔'},
-            {lbl:'Days w/Data',  val:fmtN(k.dateCnt),      fill:Math.min((k.dateCnt||0)/365*100,100), c:'#3b82f6', sub:'Production days in range',    icon:'📅'},
-            {lbl:'Best Line',    val:(k.bestLine||'—').substring(0,14), fill:100, c:'#84cc16', sub:'Highest avg OEE', icon:'🏆'},
+            { lbl: 'Avg OEE', val: fmt1(avgOEE) + '%', fill: avgOEE, c: '#00c896', sub: 'Target 65% \u00b7 ' + staCnt + ' stations', icon: '📊' },
+            { lbl: 'Availability', val: fmt1(avgAvail) + '%', fill: avgAvail, c: '#0ea5e9', sub: lineCnt + ' production lines', icon: '✅' },
+            { lbl: 'Performance', val: fmt1(avgPerf) + '%', fill: avgPerf, c: '#d33483', sub: 'RT / UPT', icon: '⚡' },
+            { lbl: 'Quality', val: fmt1(avgQual) + '%', fill: avgQual, c: '#f59e0b', sub: 'UT Good / RT', icon: '💎' },
+            { lbl: 'Total DT', val: fmt1(k.totalDT) + 'h', fill: Math.min((k.totalDT || 0) / 300 * 100, 100), c: '#ef4444', sub: D.meta.rangeLabel || '—', icon: '⏱️' },
+            { lbl: 'Total Events', val: fmtN(k.totalEv), fill: Math.min((k.totalEv || 0) / 1200 * 100, 100), c: '#14b8a6', sub: 'Avg ' + fmt2(k.avgBD) + 'h/event', icon: '🔔' },
+            { lbl: 'Days w/Data', val: fmtN(k.dateCnt), fill: Math.min((k.dateCnt || 0) / 365 * 100, 100), c: '#3b82f6', sub: 'Production days in range', icon: '📅' },
+            { lbl: 'Best Line', val: (k.bestLine || '—').substring(0, 14), fill: 100, c: '#84cc16', sub: 'Highest avg OEE', icon: '🏆' },
         ];
+    
         document.getElementById('kpiGrid').innerHTML = items.map(i=>`
         <div class="kpi" style="--kc:${i.c}">
           <span class="kpi-icon">${i.icon}</span>
@@ -1025,10 +1032,10 @@ tbody td{padding:7px 12px;color:var(--t2);}
         const valid = D.oee.filter(r=>r.spt>0);
         const avg = key => { const v = valid.map(r=>r[key]||0).filter(x=>x>0); return v.length ? (v.reduce((s,x)=>s+x,0)/v.length) : 0; };
         const items = [
+            { lbl: 'OEE', val: avg('oee'), c: '#00c896', bold: true },
             {lbl:'Availability', val:avg('avail'), c:'#0ea5e9'},
             { lbl: 'Performance', val: avg('perf'), c:'#d33483'},
-            {lbl:'Quality',      val:avg('qual'),  c:'#f59e0b'},
-            {lbl:'OEE',          val:avg('oee'),   c:'#00c896', bold:true}
+            {lbl:'Quality',      val:avg('qual'),  c:'#f59e0b'}
         ];
         document.getElementById('gaugeList').innerHTML = items.map(it=>`
         <div class="g-row">

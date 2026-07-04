@@ -1,459 +1,242 @@
-﻿<%@ Page Language="vb" AutoEventWireup="false" CodeBehind="login.aspx.vb" Inherits="WebCRUD.login" %>
+﻿<%@ Page Language="vb" AutoEventWireup="false" CodeBehind="login.aspx.vb" Inherits="WebCRUD.login" EnableEventValidation="false" %>
 
 <!DOCTYPE html>
-
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html lang="en">
 <head runat="server">
-    <title>MES — Sign In</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in &middot; Maintenance Platform</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="true" />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="crossorigin" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
     <style>
-        /* ══ RESET ══ */
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #06120c; color: #0a2016; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        a { text-decoration: none; }
 
-        :root {
-            --font:      'Poppins', sans-serif;
-            --font-mono: 'JetBrains Mono', monospace;
-            --font-disp: 'Plus Jakarta', sans-serif;
-            --accent:    #00d4aa;
-            --accent-2:  #0097ff;
-            --accent-d:  #00b391;
-            --danger:    #ef4444;
-            --bg:        #060c18;
-            --surface:   rgba(15, 23, 42, 0.85);
-            --border:    rgba(0, 212, 170, 0.18);
-            --border-2:  rgba(255,255,255,.07);
-            --text:      #e2e8f0;
-            --text-2:    #64748b;
-            --radius:    14px;
-        }
+        @keyframes floatBadge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        @keyframes drawIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(2px); } 30%, 50%, 70% { transform: translateX(-4px); } 40%, 60% { transform: translateX(4px); } }
 
-        html, body {
-            min-height: 100vh; width: 100%;
-            background: var(--bg);
-            font-family: var(--font);
-            color: var(--text);
-            overflow: hidden;
-        }
-        form { margin: 0 !important; padding: 0 !important; border: none !important; }
+        .wrap { display: flex; width: 100%; min-height: 100vh; overflow: hidden; }
 
-        /* ══ ANIMATED CANVAS BACKGROUND ══ */
-        #bgCanvas {
-            position: fixed; inset: 0;
-            z-index: 0; pointer-events: none;
+        /* ---------- LEFT PANEL ---------- */
+        .panel {
+            position: relative; flex: 1.2; min-width: 0;
+            background: linear-gradient(155deg, #07150d 0%, #0b2417 52%, #082016 100%);
+            overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+            padding: 44px 52px;
         }
+        .panel canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        .panel .glow { position: absolute; inset: 0; pointer-events: none;
+            background: radial-gradient(115% 80% at 25% 18%, rgba(52,211,153,0.10), transparent 58%); }
 
-        /* ══ GRID OVERLAY ══ */
-        .grid-overlay {
-            position: fixed; inset: 0; z-index: 1; pointer-events: none;
-            background-image:
-                linear-gradient(rgba(0,212,170,.035) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0,212,170,.035) 1px, transparent 1px);
-            background-size: 48px 48px;
-            mask-image: radial-gradient(ellipse at center, rgba(0,0,0,.4) 0%, transparent 75%);
-        }
+        .brand { position: relative; z-index: 3; display: flex; align-items: center; gap: 13px; }
+        .brand .logo { width: 38px; height: 38px; border: 1.5px solid #34d399; border-radius: 11px;
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 0 26px rgba(52,211,153,0.3); }
+        .brand .logo i { width: 14px; height: 14px; border: 1.5px solid #34d399; border-radius: 3px; transform: rotate(45deg); display: block; }
+        .brand .name { color: #eafaf2; font-weight: 800; font-size: 16px; letter-spacing: 0.01em; line-height: 1.15; }
+        .brand .sub { color: #34d399; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; margin-top: 2px; }
 
-        /* ══ FULL-SCREEN LAYOUT ══ */
-        .login-layout {
-            position: relative; z-index: 10;
-            min-height: 100vh;
-            display: flex;
-        }
+        .center { position: relative; z-index: 3; max-width: 480px; }
+        .status { color: #34d399; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+            margin-bottom: 18px; display: flex; align-items: center; gap: 9px; }
+        .status .dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399; }
+        .center h2 { color: #f4fbf7; font-size: 40px; line-height: 1.1; font-weight: 800; letter-spacing: -0.025em; }
+        .center p { color: #9fc4b2; font-size: 15px; line-height: 1.65; margin-top: 20px; max-width: 420px; }
 
-        /* LEFT PANEL — Brand / Info */
-        .brand-panel {
-            flex: 1; display: flex; flex-direction: column;
-            justify-content: center; align-items: flex-start;
-            padding: 60px 64px;
-            position: relative; overflow: hidden;
-        }
+        .feats { margin-top: 34px; display: flex; flex-direction: column; gap: 16px; }
+        .feat { display: flex; align-items: center; gap: 14px; animation: drawIn .6s ease both; }
+        .feat .ic { width: 38px; height: 38px; flex-shrink: 0; border-radius: 10px; background: rgba(52,211,153,0.1);
+            border: 1px solid rgba(52,211,153,0.25); display: flex; align-items: center; justify-content: center;
+            color: #34d399; font-size: 15px; }
+        .feat .t { color: #eafaf2; font-weight: 600; font-size: 14.5px; }
+        .feat .d { color: #86a896; font-size: 12.5px; margin-top: 2px; }
 
-        .brand-panel::before {
-            content: '';
-            position: absolute; inset: 0;
-            background: linear-gradient(135deg, rgba(0,212,170,.04) 0%, transparent 60%);
-            pointer-events: none;
-        }
+        .stats { position: relative; z-index: 3; display: flex; align-items: center; gap: 40px; }
+        .stats .v { color: #f4fbf7; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+        .stats .v span { color: #34d399; }
+        .stats .k { color: #7e9c8c; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.12em; margin-top: 4px; }
+        .stats .sep { width: 1px; height: 34px; background: rgba(255,255,255,0.1); }
 
-        .brand-logo-wrap {
-            display: flex; align-items: center; gap: 16px;
-            margin-bottom: 36px;
-            animation: slideRight .7s cubic-bezier(.22,1,.36,1) both;
-        }
-        .brand-logo-box {
-            width: 250px; height: 100px;
-            background: linear-gradient(135deg, var(--accent), var(--accent-2));
-            border-radius: 13px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 24px; color: #0f172a;
-            box-shadow: 0 0 0 1px rgba(0,212,170,.3), 0 8px 24px rgba(0,212,170,.25);
-        }
-        .brand-name {
-            font-family: var(--font-disp);
-            font-size: 22px; font-weight: 800;
-            color: #fff; letter-spacing: -.3px; line-height: 1.1;
-        }
-        .brand-name span { color: var(--accent); }
-        .brand-tagline {
-            font-family: var(--font-mono);
-            font-size: 10px; color: var(--text-2);
-            letter-spacing: 2px; text-transform: uppercase;
-        }
+        .badge { position: absolute; top: 44px; right: 44px; z-index: 3; animation: floatBadge 5s ease-in-out infinite; }
+        .badge span { font-size: 10.5px; color: #bfe0d0; border: 1px solid rgba(52,211,153,0.28);
+            background: rgba(11,36,23,0.55); border-radius: 8px; padding: 9px 13px; letter-spacing: 0.06em; }
+        .badge span b { color: #34d399; }
 
-        .brand-headline {
-            animation: slideRight .7s .1s cubic-bezier(.22,1,.36,1) both;
-        }
-        .brand-headline h1 {
-            font-family: var(--font-disp);
-            font-size: clamp(36px, 4vw, 56px);
-            font-weight: 800;
-            color: #fff;
-            line-height: 1.05;
-            letter-spacing: -1.5px;
-            margin-bottom: 20px;
-        }
-        .brand-headline h1 .hl {
-            background: linear-gradient(90deg, var(--accent), var(--accent-2));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .brand-headline p {
-            font-size: 15px; color: var(--text-2);
-            line-height: 1.7; max-width: 420px;
-        }
+        /* ---------- RIGHT FORM ---------- */
+        .form { width: 500px; flex-shrink: 0; background: #ffffff; display: flex; align-items: center; justify-content: center; padding: 48px 60px; }
+        .form-inner { width: 100%; max-width: 368px; }
 
-        /* Stat chips */
-        .brand-stats {
-            display: flex; gap: 16px; margin-top: 52px; flex-wrap: wrap;
-            animation: slideRight .7s .2s cubic-bezier(.22,1,.36,1) both;
-        }
-        .stat-chip {
-            padding: 10px 18px;
-            border: 1px solid var(--border);
-            border-radius: 100px;
-            background: rgba(0,212,170,.05);
-            display: flex; align-items: center; gap: 8px;
-            backdrop-filter: blur(8px);
-        }
-        .stat-dot {
-            width: 7px; height: 7px; border-radius: 50%;
-            background: var(--accent);
-            box-shadow: 0 0 6px var(--accent);
-            animation: pulse-dot 2s ease-in-out infinite;
-        }
-        .stat-text { font-size: 12px; color: var(--text-2); font-weight: 500; }
-        .stat-text strong { color: var(--text); }
+        .dept { display: inline-flex; align-items: center; gap: 7px; font-size: 10.5px; letter-spacing: 0.16em;
+            color: #0f9d63; text-transform: uppercase; margin-bottom: 18px; background: #eef7f1;
+            border: 1px solid #d6ebdf; border-radius: 7px; padding: 6px 11px; }
+        .form-inner h1 { color: #0a2016; font-size: 34px; font-weight: 1000; letter-spacing: -0.03em; line-height: 1.1; }
+        .lead { color: #5e7568; font-size: 14.5px; margin-top: 14px; line-height: 1.55; }
 
-        @keyframes pulse-dot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: .5; transform: scale(.8); }
-        }
+        .err { display: flex; align-items: flex-start; gap: 10px; margin-top: 22px; padding: 12px 14px;
+            background: #fdeeee; border: 1px solid #f4c9c9; border-radius: 11px; color: #b3261e;
+            font-size: 13px; line-height: 1.45; animation: shake .4s ease; }
+        .err .x { font-weight: 800; }
 
-        /* RIGHT PANEL — Login form */
-        .form-panel {
-            width: 460px; flex-shrink: 0;
-            display: flex; align-items: center; justify-content: center;
-            padding: 40px 48px;
-            background: rgba(6,12,24,.6);
-            border-left: 1px solid var(--border);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            position: relative;
-            animation: slideUp .65s cubic-bezier(.22,1,.36,1) both;
-        }
-        .form-panel::before {
-            content: '';
-            position: absolute; top: 0; left: 0; right: 0; height: 1px;
-            background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent);
-            opacity: .4;
-        }
+        .fields { margin-top: 30px; display: flex; flex-direction: column; gap: 18px; }
+        .field { display: flex; flex-direction: column; gap: 8px; }
+        .field .row { display: flex; align-items: center; justify-content: space-between; }
+        .field label.lab { font-size: 12.5px; font-weight: 600; color: #374b40; letter-spacing: 0.01em; }
+        .field a.link { font-size: 12px; color: #0f9d63; font-weight: 600; }
 
-        .form-inner { width: 100%; max-width: 380px; }
+        .inbox { position: relative; display: flex; align-items: center; }
+        .inp {
+            width: 100%; background: #f5f8f6; border: 1.5px solid #e2e9e4; border-radius: 12px;
+            padding: 14px 15px; color: #0a2016; font-size: 14.5px; font-family: 'Plus Jakarta Sans', sans-serif;
+            outline: none; transition: border-color .2s, box-shadow .2s;
+        }
+        .inp.pw { padding-right: 50px; }
+        .inp::placeholder { color: #9bafa3; }
+        .inp:focus { border-color: #0f9d63; box-shadow: 0 0 0 3px rgba(15,157,99,0.14); }
+        .toggle { position: absolute; right: 8px; background: none; border: none; cursor: pointer; padding: 8px;
+            color: #6c8475; font-size: 11px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
 
-        .form-header { margin-bottom: 36px; }
-        .form-greeting {
-            font-size: 12px; font-weight: 500;
-            color: var(--accent); letter-spacing: 2px;
-            text-transform: uppercase; font-family: var(--font-mono);
-            margin-bottom: 8px;
-        }
-        .form-title {
-            font-family: var(--font-disp);
-            font-size: 30px; font-weight: 800;
-            color: #fff; letter-spacing: -.5px;
-            line-height: 1.1; margin-bottom: 8px;
-        }
-        .form-sub { font-size: 13.5px; color: var(--text-2); }
+        /* custom remember-me checkbox (asp:CheckBox => span > input + label) */
+        .remember { margin-top: 2px; }
+        .remember input[type="checkbox"] { position: absolute; opacity: 0; width: 0; height: 0; }
+        .remember label { position: relative; padding-left: 28px; font-size: 13px; color: #5e7568; cursor: pointer; user-select: none; line-height: 18px; }
+        .remember label::before { content: ""; position: absolute; left: 0; top: 0; width: 18px; height: 18px;
+            border-radius: 5px; border: 1.5px solid #c4d2c9; background: #fff; transition: all .15s; }
+        .remember label::after { content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px;
+            border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform .15s; }
+        .remember input[type="checkbox"]:checked + label::before { background: #0f9d63; border-color: #0f9d63; }
+        .remember input[type="checkbox"]:checked + label::after { transform: rotate(45deg) scale(1); }
 
-        /* Error panel */
-        .error-box {
-            background: rgba(239,68,68,.1);
-            border: 1px solid rgba(239,68,68,.3);
-            border-radius: 10px;
-            padding: 12px 16px;
-            display: flex; align-items: flex-start; gap: 10px;
-            margin-bottom: 20px;
-            animation: shake .35s cubic-bezier(.36,.07,.19,.97) both;
-        }
-        .error-box i { color: var(--danger); font-size: 15px; margin-top: 1px; flex-shrink: 0; }
-        .error-box span { font-size: 13px; color: #fca5a5; line-height: 1.4; }
-        @keyframes shake {
-            10%, 90% { transform: translateX(-2px); }
-            20%, 80% { transform: translateX(4px); }
-            30%, 50%, 70% { transform: translateX(-6px); }
-            40%, 60% { transform: translateX(6px); }
-        }
+        .btn { margin-top: 8px; width: 100%; background: #0f9d63; color: #fff; border: none; border-radius: 12px;
+            padding: 15px; font-size: 15px; font-weight: 700; font-family: 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: 0.01em; cursor: pointer; transition: transform .12s, box-shadow .2s, background .2s;
+            box-shadow: 0 8px 26px rgba(15,157,99,0.32); display: flex; align-items: center; justify-content: center; gap: 9px; }
+        .btn:hover { background: #0d8c58; }
+        .btn:active { transform: scale(0.985); background: #0c8453; }
 
-        /* Form groups */
-        .fgroup {
-            margin-bottom: 18px;
-            position: relative;
-        }
-        .fgroup label {
-            display: block; font-size: 11.5px; font-weight: 600;
-            color: var(--text-2); margin-bottom: 7px;
-            text-transform: uppercase; letter-spacing: 1px;
-        }
-        .input-wrap { position: relative; }
-        .input-icon {
-            position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
-            color: var(--text-2); font-size: 14px;
-            transition: color .2s; pointer-events: none; z-index: 2;
-        }
-        .fgroup input {
-            width: 100%;
-            padding: 12px 14px 12px 42px;
-            border: 1px solid var(--border-2);
-            border-radius: 10px;
-            background: rgba(15,23,42,.7);
-            color: var(--text);
-            font-family: var(--font); font-size: 14px;
-            transition: border-color .2s, box-shadow .2s, background .2s;
-            outline: none;
-        }
-        .fgroup input::placeholder { color: var(--text-2); opacity: .6; }
-        .fgroup input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(0,212,170,.12);
-            background: rgba(15,23,42,.9);
-        }
-        .fgroup input:focus + .focus-bar { transform: scaleX(1); }
-        .fgroup input:focus ~ .input-icon { color: var(--accent); }
+        .divider { display: flex; align-items: center; gap: 14px; margin: 26px 0; }
+        .divider .l { flex: 1; height: 1px; background: #e7ede9; }
+        .divider span { font-size: 11px; color: #9bafa3; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.12em; }
 
-        .focus-bar {
-            position: absolute; bottom: -1px; left: 10%; right: 10%;
-            height: 2px;
-            background: linear-gradient(90deg, var(--accent), var(--accent-2));
-            border-radius: 2px;
-            transform: scaleX(0);
-            transition: transform .25s cubic-bezier(.4,0,.2,1);
-        }
+        .sso { width: 100%; background: #fff; color: #1d3328; border: 1.5px solid #e2e9e4; border-radius: 12px;
+            padding: 13px; font-size: 13.5px; font-weight: 600; font-family: 'Plus Jakarta Sans', sans-serif;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: border-color .2s, background .2s; }
+        .sso:hover { border-color: #0f9d63; background: #f5fbf8; }
+        .sso .g { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #0f9d63; }
 
-        /* Eye toggle */
-        .eye-toggle {
-            position: absolute; right: 13px; top: 50%;
-            transform: translateY(-50%);
-            cursor: pointer; color: var(--text-2);
-            font-size: 15px; transition: color .2s;
-            z-index: 2; background: none; border: none; padding: 2px;
-        }
-        .eye-toggle:hover { color: var(--accent); }
+        .foot { text-align: center; font-size: 13px; color: #5e7568; margin-top: 28px; }
+        .foot a { color: #0f9d63; font-weight: 700; }
 
-        /* Remember me */
-        .remember-row {
-            display: flex; align-items: center; gap: 9px;
-            margin-bottom: 28px;
-        }
-        .remember-row input[type=checkbox] {
-            width: 16px; height: 16px;
-            accent-color: var(--accent);
-            cursor: pointer;
-        }
-        .remember-row label {
-            font-size: 13px; color: var(--text-2);
-            cursor: pointer; user-select: none;
-        }
-
-        /* Submit button */
-        .btn-login {
-            width: 100%;
-            padding: 13px 20px;
-            border-radius: 10px; border: none;
-            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
-            color: #0f172a;
-            font-family: var(--font); font-size: 14px; font-weight: 700;
-            cursor: pointer;
-            display: flex; align-items: center; justify-content: center; gap: 8px;
-            position: relative; overflow: hidden;
-            transition: transform .15s, box-shadow .2s, opacity .2s;
-            box-shadow: 0 4px 20px rgba(0,212,170,.3);
-        }
-        .btn-login::before {
-            content: '';
-            position: absolute; inset: 0;
-            background: linear-gradient(135deg, rgba(255,255,255,.15) 0%, transparent 60%);
-            opacity: 0; transition: opacity .2s;
-        }
-        .btn-login:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(0,212,170,.4); }
-        .btn-login:hover::before { opacity: 1; }
-        .btn-login:active { transform: translateY(0); box-shadow: 0 2px 10px rgba(0,212,170,.2); }
-        .btn-login:disabled { opacity: .6; cursor: not-allowed; transform: none; }
-
-        /* Loading spinner inside button */
-        .spin {
-            display: none; width: 16px; height: 16px;
-            border: 2px solid rgba(15,23,42,.3);
-            border-top-color: #0f172a;
-            border-radius: 50%;
-            animation: spin .6s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        /* Footer */
-        .form-footer {
-            margin-top: 28px; text-align: center;
-            font-size: 11.5px; color: var(--text-2);
-            font-family: var(--font-mono); letter-spacing: .5px;
-        }
-        .form-footer .dot { margin: 0 6px; color: var(--accent); }
-
-        /* ══ KEYFRAMES ══ */
-        @keyframes slideRight {
-            from { opacity: 0; transform: translateX(-28px); }
-            to   { opacity: 1; transform: translateX(0); }
-        }
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(24px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-
-        /* ══ RESPONSIVE ══ */
-        @media (max-width: 860px) {
-            .brand-panel { display: none; }
-            .form-panel {
-                width: 100%; border-left: none;
-                padding: 40px 28px;
-            }
+        @media (max-width: 900px) {
+            .panel { display: none; }
+            .form { width: 100%; }
         }
     </style>
 </head>
-
 <body>
-    <!-- ANIMATED BACKGROUND CANVAS -->
-    <canvas id="bgCanvas"></canvas>
-    <div class="grid-overlay"></div>
-
     <form id="form1" runat="server">
-        <div class="login-layout">
+        <div class="wrap">
 
-            <!-- ══ LEFT: BRAND PANEL ══ -->
-            <div class="brand-panel">
-                <div class="brand-logo-wrap">
+            <!-- LEFT: dark green engineering animation -->
+            <div class="panel">
+                <canvas id="net"></canvas>
+                <div class="glow"></div>
+
+                <div class="brand">
+   
                     <div class="brand-logo-box">
-                        <img src="../../Assets/images/sch-white-crop.png" style="height: 60px;"/>
+                        <img src="../../Assets/images/sch-logo-green.png" style="height: 40px; top:3px"/>
                     </div>
+            
                     <div>
-                        <div class="brand-name">Test and Maintenance<span>.</span></div>
-                        <div class="brand-tagline">Industrial MES Platform</div>
+                        <div class="name">Maintenance Platform</div>
+                        <div class="sub mono">Industrial MES</div>
                     </div>
                 </div>
 
-                <div class="brand-headline">
-                    <h1>Smart Factory<br/>Control <span class="hl">Center</span></h1>
-                    <p>Real-time visibility into your manufacturing operations. Monitor OEE, manage assets, trace products end-to-end — all in one platform.</p>
+                <div class="center">
+                    <div class="status mono"><span class="dot"></span> Manufacturing Execution System &middot; Online</div>
+                    <h2>Real-time visibility<br />into your production<br />operations.</h2>
+                    <p>OEE, asset status, and full traceability &mdash; a unified workspace for the Test &amp; Maintenance department.</p>
+
+                    <div class="feats">
+                        <div class="feat" style="animation-delay:.05s;">
+                            <div class="ic mono">&#8892;</div>
+                            <div><div class="t">Live OEE dashboards</div><div class="d">Availability, performance &amp; quality per line.</div></div>
+                        </div>
+                        <div class="feat" style="animation-delay:.15s;">
+                            <div class="ic mono">&#8997;</div>
+                            <div><div class="t">Equipment &amp; asset status</div><div class="d">Track breakdowns and preventive maintenance.</div></div>
+                        </div>
+                        <div class="feat" style="animation-delay:.25s;">
+                            <div class="ic mono">&#9671;</div>
+                            <div><div class="t">Full traceability</div><div class="d">Label database, audit logs &amp; access control.</div></div>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="brand-stats">
-                    <div class="stat-chip">
-                        <div class="stat-dot"></div>
-                        <span class="stat-text"><strong>Live</strong> OEE Monitoring</span>
-                    </div>
-                    <div class="stat-chip">
-                        <div class="stat-dot" style="animation-delay:.4s;background:var(--accent-2);box-shadow:0 0 6px var(--accent-2)"></div>
-                        <span class="stat-text"><strong>E2E</strong> Traceability</span>
-                    </div>
-                    <div class="stat-chip">
-                        <div class="stat-dot" style="animation-delay:.8s;background:#a855f7;box-shadow:0 0 6px #a855f7"></div>
-                        <span class="stat-text"><strong>Smart</strong> Jig Management</span>
+                <div class="stats">
+                    <div style="display:none;">
+                        <div><div class="v">8</div><div class="k mono">Total equipment</div></div>
+                        <div class="sep"></div>
+                        <div><div class="v">5</div><div class="k mono">Lines covered</div></div>
+                        <div class="sep"></div>
+                        <div><div class="v">40.3<span>%</span></div><div class="k mono">Avg OEE</div></div>
                     </div>
                 </div>
+
+                <div class="badge"><span class="mono"><b>&#9679;</b> BUILD 3.1.1 &middot; STABLE</span></div>
             </div>
 
-            <!-- ══ RIGHT: FORM PANEL ══ -->
-            <div class="form-panel">
+            <!-- RIGHT: white login form -->
+            <div class="form">
                 <div class="form-inner">
 
-                    <div class="form-header">
-                        <div class="form-greeting">Welcome back</div>
-                        <div class="form-title">Sign in</div>
-                        <div class="form-sub">Enter your credentials to access the platform</div>
-                    </div>
+                    <div class="dept mono">Dept &middot; Test &amp; Maintenance</div>
+                    <h1>Sign in to the<br />MES platform</h1>
+                    <p class="lead">Enter your credentials to access the maintenance workspace.</p>
 
-                    <!-- Error panel (server-controlled) -->
-                    <asp:Panel ID="pnlError" runat="server" Visible="false" CssClass="error-box">
-                        <i class="bi bi-exclamation-circle-fill"></i>
-                        <span><asp:Literal ID="litError" runat="server" /></span>
+                    <asp:Panel ID="pnlError" runat="server" Visible="false" CssClass="err">
+                        <span class="x">!</span>
+                        <span><asp:Literal ID="litError" runat="server"></asp:Literal></span>
                     </asp:Panel>
 
-                    <!-- Username -->
-                    <div class="fgroup">
-                        <label for="txtUsername">User ID</label>
-                        <div class="input-wrap">
-                            <i class="bi bi-person input-icon"></i>
-                            <asp:TextBox ID="txtUsername" runat="server"
-                                CssClass=""
-                                placeholder="Enter your user ID"
-                                autocomplete="username"
-                                style="width:100%;padding:12px 14px 12px 42px;border:1px solid rgba(255,255,255,.07);border-radius:10px;background:rgba(15,23,42,.7);color:#e2e8f0;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s;" />
-                            <div class="focus-bar"></div>
+                    <div class="fields">
+                        <div class="field">
+                            <label class="lab" for="txtUsername">User ID</label>
+                            <div class="inbox">
+                                <asp:TextBox ID="txtUsername" runat="server" CssClass="inp" ClientIDMode="Static"
+                                    placeholder="e.g. jdoe" autocomplete="username"></asp:TextBox>
+                            </div>
                         </div>
-                    </div>
 
-                    <!-- Password -->
-                    <div class="fgroup">
-                        <label for="txtPassword">Password</label>
-                        <div class="input-wrap">
-                            <i class="bi bi-lock input-icon"></i>
-                            <asp:TextBox ID="txtPassword" runat="server"
-                                TextMode="Password"
-                                placeholder="Enter your password"
-                                autocomplete="current-password"
-                                style="width:100%;padding:12px 42px 12px 42px;border:1px solid rgba(255,255,255,.07);border-radius:10px;background:rgba(15,23,42,.7);color:#e2e8f0;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s;" />
-                            <button type="button" class="eye-toggle" id="eyeToggle" onclick="toggleEye()" tabindex="-1">
-                                <i class="bi bi-eye" id="eyeIcon"></i>
-                            </button>
-                            <div class="focus-bar"></div>
+                        <div class="field">
+                            <div class="row">
+                                <label class="lab" for="txtPassword">Password</label>
+                            </div>
+                            <div class="inbox">
+                                <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="inp pw"
+                                    ClientIDMode="Static" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" autocomplete="current-password"></asp:TextBox>
+                                <button type="button" class="toggle" onclick="togglePw(this)">SHOW</button>
+                            </div>
                         </div>
+
+                        <div class="remember">
+                            <asp:CheckBox ID="chkRememberMe" runat="server" Text="Keep me signed in" />
+                        </div>
+
+                        <asp:Button ID="btnLogin" runat="server" Text="Sign in &#8594;" CssClass="btn" OnClick="btnLogin_Click" />
                     </div>
 
-                    <!-- Remember me -->
-                    <div class="remember-row">
-                        <asp:CheckBox ID="chkRememberMe" runat="server" />
-                        <label for="chkRememberMe">Keep me signed in</label>
-                    </div>
+                    <div class="divider"><div class="l"></div><span>OR</span><div class="l"></div></div>
 
-                    <!-- Login button -->
-                    <asp:Button ID="btnLogin" runat="server"
-                        Text="Sign In"
-                        CssClass="btn-login"
-                        OnClick="btnLogin_Click"
-                        
-                        UseSubmitBehavior="true" />
+                    <button type="button" class="sso"><span class="g">{ }</span> Continue with SSO</button>
 
-                    <div class="form-footer">
-                        Schneider Electric MES
-                        <span class="dot">·</span>
-                        v1.0
-                        <span class="dot">·</span>
-                        <span id="footerYear"></span>
-                    </div>
 
                 </div>
             </div>
@@ -462,277 +245,90 @@
     </form>
 
     <script>
-        /* ══ FOOTER YEAR ══ */
-        document.getElementById('footerYear').textContent = new Date().getFullYear();
-
-        /* ══ EYE TOGGLE ══ */
-        function toggleEye() {
-            var pwd = document.querySelector('#<%=txtPassword.ClientID %>') ||
-                      document.querySelector('input[type=password]') ||
-                      document.querySelector('input[name$="txtPassword"]');
-            var icon = document.getElementById('eyeIcon');
-            if (!pwd) return;
-            if (pwd.type === 'password') {
-                pwd.type = 'text';
-                icon.className = 'bi bi-eye-slash';
-            } else {
-                pwd.type = 'password';
-                icon.className = 'bi bi-eye';
-            }
+        // ---------- password show / hide ----------
+        function togglePw(btn) {
+            var inp = document.getElementById('txtPassword');
+            if (!inp) return;
+            if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'HIDE'; }
+            else { inp.type = 'password'; btn.textContent = 'SHOW'; }
         }
 
-        /* ══ BUTTON LOADING STATE ══ */
-        function startLogin() {
-            var btn = document.getElementById('<%=btnLogin.ClientID%>');
-            if (btn) {
-                btn.innerHTML = '<div class="spin" style="display:inline-block;"></div> Signing in…';
-                btn.disabled = true;
-            }
-        }
-
-        /* ══ INPUT FOCUS EFFECTS ══ */
-        document.addEventListener('DOMContentLoaded', function () {
-            document.querySelectorAll('.fgroup input').forEach(function (inp) {
-                inp.addEventListener('focus', function () {
-                    this.style.borderColor = '#00d4aa';
-                    this.style.boxShadow = '0 0 0 3px rgba(0,212,170,.12)';
-                    var icon = this.parentNode.querySelector('.input-icon');
-                    if (icon) icon.style.color = '#00d4aa';
-                });
-                inp.addEventListener('blur', function () {
-                    this.style.borderColor = 'rgba(255,255,255,.07)';
-                    this.style.boxShadow = 'none';
-                    var icon = this.parentNode.querySelector('.input-icon');
-                    if (icon) icon.style.color = '#64748b';
-                });
-            });
-
-            /* ASP.NET renders the TextBox without a class — apply styles via JS too */
-            document.querySelectorAll('input[type=text], input[type=password]').forEach(function (inp) {
-                inp.style.cssText = 'width:100%;border:1px solid rgba(255,255,255,.07);border-radius:10px;background:rgba(15,23,42,.7);color:#e2e8f0;font-family:\'DM Sans\',sans-serif;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s;';
-                if (inp.type === 'password') {
-                    inp.style.padding = '12px 42px 12px 42px';
-                } else {
-                    inp.style.padding = '12px 14px 12px 42px';
-                }
-            });
-        });
-
-        /* ══ ANIMATED BACKGROUND — Particle + Circuit Lines ══ */
+        // ---------- engineering network animation ----------
         (function () {
-            var canvas = document.getElementById('bgCanvas');
+            var canvas = document.getElementById('net');
+            if (!canvas) return;
             var ctx = canvas.getContext('2d');
-            var W, H, particles, lines, nodes;
-            var RAF;
-            var mouse = { x: -9999, y: -9999 };
+            var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+            var nodes = [], COUNT = 26, accent = '52,211,153', t0 = performance.now();
 
-            function resize() {
-                W = canvas.width = window.innerWidth;
-                H = canvas.height = window.innerHeight;
-            }
-
-            /* ── Particle class ── */
-            function Particle() { this.reset(); }
-            Particle.prototype.reset = function () {
-                this.x = Math.random() * W;
-                this.y = Math.random() * H;
-                this.r = Math.random() * 1.5 + 0.3;
-                this.vx = (Math.random() - .5) * .25;
-                this.vy = (Math.random() - .5) * .25;
-                this.a = Math.random() * .5 + .15;
-                this.color = Math.random() > .7 ? '#0097ff' : '#00d4aa';
-            };
-            Particle.prototype.update = function () {
-                this.x += this.vx;
-                this.y += this.vy;
-                /* Mouse repulsion */
-                var dx = this.x - mouse.x, dy = this.y - mouse.y;
-                var dist = Math.sqrt(dx * dx + dy * dy);
-                if (dist < 80) {
-                    this.x += (dx / dist) * 1.2;
-                    this.y += (dy / dist) * 1.2;
+            function build() {
+                nodes = [];
+                for (var i = 0; i < COUNT; i++) {
+                    nodes.push({
+                        x: Math.random() * W, y: Math.random() * H,
+                        vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.22,
+                        r: Math.random() * 1.6 + 1.2, hub: Math.random() < 0.22
+                    });
                 }
-                if (this.x < -10) this.x = W + 10;
-                if (this.x > W + 10) this.x = -10;
-                if (this.y < -10) this.y = H + 10;
-                if (this.y > H + 10) this.y = -10;
-            };
-            Particle.prototype.draw = function () {
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
-                ctx.fillStyle = this.color;
-                ctx.globalAlpha = this.a;
-                ctx.fill();
-            };
-
-            /* ── Circuit node ── */
-            function Node() {
-                this.x = Math.random() * W;
-                this.y = Math.random() * H;
-                this.size = Math.random() * 3 + 2;
-                this.pulse = Math.random() * Math.PI * 2;
-                this.speed = Math.random() * .02 + .01;
-                this.color = Math.random() > .5 ? '#00d4aa' : '#0097ff';
             }
-            Node.prototype.update = function () {
-                this.pulse += this.speed;
-            };
-            Node.prototype.draw = function () {
-                var s = this.size + Math.sin(this.pulse) * 1.5;
-                /* Outer glow */
-                var grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, s * 4);
-                grad.addColorStop(0, this.color.replace(')', ',.18)').replace('rgb', 'rgba'));
-                grad.addColorStop(1, 'transparent');
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, s * 4, 0, Math.PI * 2);
-                ctx.fillStyle = grad;
-                ctx.globalAlpha = 1;
-                ctx.fill();
-                /* Core dot */
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, s * .5, 0, Math.PI * 2);
-                ctx.fillStyle = this.color;
-                ctx.globalAlpha = .9;
-                ctx.fill();
-            };
+            function resize() {
+                var r = canvas.getBoundingClientRect();
+                W = r.width; H = r.height;
+                canvas.width = W * dpr; canvas.height = H * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                build();
+            }
+            window.addEventListener('resize', resize);
 
-            /* ── Flowing line ── */
-            function Line() { this.reset(); }
-            Line.prototype.reset = function () {
-                this.x1 = Math.random() * W;
-                this.y1 = Math.random() * H;
-                var angle = Math.random() * Math.PI * 2;
-                var len = Math.random() * 120 + 40;
-                this.x2 = this.x1 + Math.cos(angle) * len;
-                this.y2 = this.y1 + Math.sin(angle) * len;
-                this.progress = 0;
-                this.speed = Math.random() * .003 + .001;
-                this.color = Math.random() > .6 ? '#00d4aa' : '#0097ff';
-                this.alpha = Math.random() * .18 + .05;
-                this.life = 0;
-                this.maxLife = Math.random() * 200 + 100;
-            };
-            Line.prototype.update = function () {
-                this.life++;
-                this.progress = Math.min(1, this.life / (this.maxLife * .4));
-                if (this.life > this.maxLife) this.reset();
-            };
-            Line.prototype.draw = function () {
-                var fade = this.life > this.maxLife * .7
-                    ? 1 - (this.life - this.maxLife * .7) / (this.maxLife * .3)
-                    : 1;
-                var px = this.x1 + (this.x2 - this.x1) * this.progress;
-                var py = this.y1 + (this.y2 - this.y1) * this.progress;
+            function draw(now) {
+                var t = (now - t0) / 1000;
+                ctx.clearRect(0, 0, W, H);
+
+                var grid = 46;
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = 'rgba(52,211,153,0.05)';
                 ctx.beginPath();
-                ctx.moveTo(this.x1, this.y1);
-                ctx.lineTo(px, py);
-                ctx.strokeStyle = this.color;
-                ctx.lineWidth = .8;
-                ctx.globalAlpha = this.alpha * fade;
+                for (var x = 0; x < W; x += grid) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+                for (var y = 0; y < H; y += grid) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
                 ctx.stroke();
 
-                /* Traveling dot at tip */
-                ctx.beginPath();
-                ctx.arc(px, py, 1.5, 0, Math.PI * 2);
-                ctx.fillStyle = this.color;
-                ctx.globalAlpha = .7 * fade;
-                ctx.fill();
-            };
-
-            /* ── Connection lines between nearby particles ── */
-            function drawConnections() {
-                var maxDist = 120;
-                for (var i = 0; i < particles.length; i++) {
-                    for (var j = i + 1; j < particles.length; j++) {
-                        var dx = particles[i].x - particles[j].x;
-                        var dy = particles[i].y - particles[j].y;
-                        var d = Math.sqrt(dx * dx + dy * dy);
-                        if (d < maxDist) {
-                            ctx.beginPath();
-                            ctx.moveTo(particles[i].x, particles[i].y);
-                            ctx.lineTo(particles[j].x, particles[j].y);
-                            ctx.strokeStyle = 'rgba(0,212,170,' + (.08 * (1 - d / maxDist)) + ')';
-                            ctx.lineWidth = .5;
-                            ctx.globalAlpha = 1;
-                            ctx.stroke();
+                for (var n = 0; n < nodes.length; n++) {
+                    var a = nodes[n];
+                    a.x += a.vx; a.y += a.vy;
+                    if (a.x < 0 || a.x > W) a.vx *= -1;
+                    if (a.y < 0 || a.y > H) a.vy *= -1;
+                }
+                for (var i = 0; i < nodes.length; i++) {
+                    for (var j = i + 1; j < nodes.length; j++) {
+                        var p1 = nodes[i], p2 = nodes[j];
+                        var dx = p1.x - p2.x, dy = p1.y - p2.y, d = Math.sqrt(dx * dx + dy * dy);
+                        if (d < 165) {
+                            var alpha = (1 - d / 165) * 0.5;
+                            ctx.strokeStyle = 'rgba(' + accent + ',' + (alpha * 0.6) + ')';
+                            ctx.lineWidth = 1;
+                            ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+                            var pr = (t * 0.35 + (i + j) * 0.13) % 1;
+                            var px = p1.x + (p2.x - p1.x) * pr, py = p1.y + (p2.y - p1.y) * pr;
+                            ctx.fillStyle = 'rgba(' + accent + ',' + alpha + ')';
+                            ctx.beginPath(); ctx.arc(px, py, 1.3, 0, Math.PI * 2); ctx.fill();
                         }
                     }
                 }
-            }
-
-            /* ── ORBIT RINGS ── */
-            var orbits = [
-                { cx: 0.12, cy: 0.88, r: 180, speed: .0003, phase: 0, col: 'rgba(0,212,170,.06)' },
-                { cx: 0.9, cy: 0.1, r: 220, speed: -.0002, phase: 1, col: 'rgba(0,151,255,.05)' },
-                { cx: 0.5, cy: 0.5, r: 340, speed: .00015, phase: 2, col: 'rgba(0,212,170,.03)' },
-            ];
-            function drawOrbits(time) {
-                orbits.forEach(function (o) {
-                    o.phase += o.speed;
-                    ctx.beginPath();
-                    ctx.ellipse(o.cx * W, o.cy * H, o.r, o.r * .45, o.phase, 0, Math.PI * 2);
-                    ctx.strokeStyle = o.col;
-                    ctx.lineWidth = 1;
-                    ctx.globalAlpha = 1;
-                    ctx.stroke();
-                    /* Dot on orbit */
-                    var dotX = o.cx * W + Math.cos(o.phase * 15) * o.r;
-                    var dotY = o.cy * H + Math.sin(o.phase * 15) * o.r * .45;
-                    ctx.beginPath();
-                    ctx.arc(dotX, dotY, 2.5, 0, Math.PI * 2);
-                    ctx.fillStyle = o.col.replace('.', ',1)').replace('rgba(', 'rgb(').split(',1)')[0] + ')';
-                    ctx.globalAlpha = .6;
-                    ctx.fill();
-                });
-            }
-
-            function init() {
-                resize();
-                particles = [];
-                for (var i = 0; i < 70; i++) particles.push(new Particle());
-                lines = [];
-                for (var j = 0; j < 25; j++) {
-                    var l = new Line();
-                    l.life = Math.random() * l.maxLife;
-                    lines.push(l);
+                for (var k = 0; k < nodes.length; k++) {
+                    var nd = nodes[k];
+                    if (nd.hub) {
+                        var pulse = (Math.sin(t * 2 + nd.x) + 1) / 2;
+                        ctx.strokeStyle = 'rgba(' + accent + ',' + (0.18 + pulse * 0.22) + ')';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath(); ctx.arc(nd.x, nd.y, 7 + pulse * 5, 0, Math.PI * 2); ctx.stroke();
+                    }
+                    ctx.fillStyle = nd.hub ? 'rgba(120,240,190,0.95)' : 'rgba(' + accent + ',0.8)';
+                    ctx.beginPath(); ctx.arc(nd.x, nd.y, nd.r, 0, Math.PI * 2); ctx.fill();
                 }
-                nodes = [];
-                for (var k = 0; k < 10; k++) nodes.push(new Node());
+                requestAnimationFrame(draw);
             }
-
-            function animate() {
-                ctx.clearRect(0, 0, W, H);
-
-                /* Deep bg gradient */
-                var bg = ctx.createRadialGradient(W * .5, H * .5, 0, W * .5, H * .5, W * .7);
-                bg.addColorStop(0, 'rgba(10,18,40,.98)');
-                bg.addColorStop(1, 'rgba(6,12,24,1)');
-                ctx.fillStyle = bg;
-                ctx.globalAlpha = 1;
-                ctx.fillRect(0, 0, W, H);
-
-                drawOrbits();
-                drawConnections();
-
-                lines.forEach(function (l) { l.update(); l.draw(); });
-                particles.forEach(function (p) { p.update(); p.draw(); });
-                nodes.forEach(function (n) { n.update(); n.draw(); });
-
-                ctx.globalAlpha = 1;
-                RAF = requestAnimationFrame(animate);
-            }
-
-            window.addEventListener('resize', function () {
-                resize();
-                init();
-            });
-            window.addEventListener('mousemove', function (e) {
-                mouse.x = e.clientX;
-                mouse.y = e.clientY;
-            });
-
-            init();
-            animate();
+            resize();
+            requestAnimationFrame(draw);
         })();
     </script>
 </body>

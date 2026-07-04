@@ -1,18 +1,13 @@
 ﻿Imports System.Data
 Imports System.Data.SqlClient
 Imports OfficeOpenXml
+Imports OfficeOpenXml.Style
 
-' ============================================================
-' MTM.aspx.vb  (Daily Dashboard edition)
-' MasterMTM CRUD + Excel upload (UPSERT).
-' Missing DMH panel now checks Daily_UT  (and WeeklyUT).
-' After upload: syncs MasterStation + updates Daily_UT DMH.
-' ============================================================
 Public Class MTMDaily
     Inherits System.Web.UI.Page
 
     Private ReadOnly ConnStr As String =
-        "Server=10.155.128.50;Database=DB_Drive1;" &
+        "Server=10.155.128.50;Database=DBRecord;" &
         "User=automation;Password=Pass1234;TrustServerCertificate=True;Connect Timeout=30;"
 
     ' ══════════════════════════════════════════════════════════
@@ -31,6 +26,98 @@ Public Class MTMDaily
     End Sub
 
     ' ══════════════════════════════════════════════════════════
+    ' DOWNLOAD TEMPLATE EXCEL
+    ' ══════════════════════════════════════════════════════════
+    Protected Sub btnDownloadTemplate_Click(sender As Object, e As EventArgs)
+        Using pkg As New ExcelPackage()
+            Dim ws = pkg.Workbook.Worksheets.Add("MTM Template")
+
+            ' ── Header row ──────────────────────────────────
+            Dim headers() As String = {"Line", "MC", "Station Desc", "Ref", "UT (DMH)", "UT (scd)"}
+            For i = 0 To headers.Length - 1
+                Dim cell = ws.Cells(1, i + 1)
+                cell.Value = headers(i)
+                cell.Style.Font.Bold = True
+                cell.Style.Font.Color.SetColor(System.Drawing.Color.White)
+                cell.Style.Fill.PatternType = ExcelFillStyle.Solid
+                cell.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(0, 80, 60))
+                cell.Style.Border.Bottom.Style = ExcelBorderStyle.Medium
+                cell.Style.Border.Bottom.Color.SetColor(System.Drawing.Color.FromArgb(0, 200, 150))
+            Next
+
+            ' ── Sample rows ─────────────────────────────────
+            Dim samples(,) As Object = {
+                {"ATV320C 1ST LINE", "HIPOT", "ATV32C_1 Hipot Test", "ATV320U11M2C", 329.93, 118.67},
+                {"ATV320C 1ST LINE", "UHT", "ATV32C_1 UHT", "ATV320U11M2C", 129.89, 46.72},
+                {"SLIO-101 - Housing & Lever Assy", "SLICE IO", "Slice_IO - Assy 1", "GEX50454", 51.09, 18.37}
+            }
+            For r = 0 To samples.GetUpperBound(0)
+                For c = 0 To 5
+                    ws.Cells(r + 2, c + 1).Value = samples(r, c)
+                Next
+                ' Style sample rows alternating
+                If r Mod 2 = 1 Then
+                    For c = 1 To 6
+                        ws.Cells(r + 2, c).Style.Fill.PatternType = ExcelFillStyle.Solid
+                        ws.Cells(r + 2, c).Style.Fill.BackgroundColor.SetColor(
+                            System.Drawing.Color.FromArgb(240, 248, 245))
+                    Next
+                End If
+            Next
+
+            ' ── DMH column format (6 decimal) ───────────────
+            ws.Column(6).Style.Numberformat.Format = "0.000000"
+
+            ' ── Column widths ───────────────────────────────
+            ws.Column(1).Width = 32   ' Line
+            ws.Column(2).Width = 14   ' MC
+            ws.Column(3).Width = 28   ' Station Desc
+            ws.Column(4).Width = 20   ' Ref
+            ws.Column(5).Width = 14   ' UT (DMH)
+            ws.Column(6).Width = 14   ' UT (s)
+
+            ' ── Notes sheet ─────────────────────────────────
+            Dim wsN = pkg.Workbook.Worksheets.Add("Notes")
+            Dim notes() As String = {
+                "COLUMN GUIDE — MTM Template",
+                "",
+                "Line       : Line Name as in MasterStation (e.g. ATV320C 1ST LINE)",
+                "MC         : Machine Category (e.g. HIPOT, UHT, SLICE IO) — optional",
+                "Station Desc: Station description exactly as in Daily_UT.StationDesc",
+                "Ref        : Product Reference exactly as in Daily_UT.ProductID",
+                "UT (DMH)   : Direct Man Hours in DMH (e.g. 329.931494)",
+                "UT (s)     : Direct Man Hours in SECONDS (e.g. DMH/2,78)",
+                "",
+                "NOTES:",
+                "- Upload performs UPSERT (insert new, update existing) by Station Desc + Ref",
+                "- Rows with DMH = 0 are skipped",
+                "- After upload, Daily_UT and WeeklyUT DMH will be refreshed automatically",
+                "- Station Desc and Ref must match exactly (case-insensitive LTRIM/RTRIM)"
+            }
+            For i = 0 To notes.Length - 1
+                Dim cell = wsN.Cells(i + 1, 1)
+                cell.Value = notes(i)
+                If i = 0 Then
+                    cell.Style.Font.Bold = True
+                    cell.Style.Font.Size = 12
+                    cell.Style.Font.Color.SetColor(System.Drawing.Color.FromArgb(0, 150, 100))
+                ElseIf notes(i).StartsWith("-") Then
+                    cell.Style.Font.Color.SetColor(System.Drawing.Color.FromArgb(80, 80, 80))
+                End If
+            Next
+            wsN.Column(1).Width = 80
+
+            ' ── Output ──────────────────────────────────────
+            Dim fileName = $"MTM_Template.xlsx"
+            Response.Clear()
+            Response.ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            Response.AddHeader("Content-Disposition", $"attachment;filename={fileName}")
+            Response.BinaryWrite(pkg.GetAsByteArray())
+            Response.End()
+        End Using
+    End Sub
+
+    ' ══════════════════════════════════════════════════════════
     ' FILTER DROPDOWNS
     ' ══════════════════════════════════════════════════════════
     Private Sub LoadFilterDDLs()
@@ -38,7 +125,6 @@ Public Class MTMDaily
             Try
                 conn.Open()
 
-                ' ── Line ──
                 Dim prevLine = ddlFilterLine.SelectedValue
                 ddlFilterLine.Items.Clear()
                 ddlFilterLine.Items.Add(New Web.UI.WebControls.ListItem("— All Lines —", ""))
@@ -52,7 +138,6 @@ Public Class MTMDaily
                 End Using
                 Try : ddlFilterLine.SelectedValue = prevLine : Catch : End Try
 
-                ' ── Station ──
                 Dim prevSt = ddlFilterStation.SelectedValue
                 ddlFilterStation.Items.Clear()
                 ddlFilterStation.Items.Add(New Web.UI.WebControls.ListItem("— All Stations —", ""))
@@ -65,12 +150,13 @@ Public Class MTMDaily
                         cmd.Parameters.AddWithValue("@ln", ddlFilterLine.SelectedValue)
                     End If
                     Using dr = cmd.ExecuteReader()
-                        While dr.Read() : ddlFilterStation.Items.Add(dr("StationDesc").ToString()) : End While
+                        While dr.Read()
+                            ddlFilterStation.Items.Add(dr("StationDesc").ToString())
+                        End While
                     End Using
                 End Using
                 Try : ddlFilterStation.SelectedValue = prevSt : Catch : End Try
 
-                ' ── MC ──
                 Dim prevMC = ddlFilterMC.SelectedValue
                 ddlFilterMC.Items.Clear()
                 ddlFilterMC.Items.Add(New Web.UI.WebControls.ListItem("— All MC —", ""))
@@ -78,7 +164,9 @@ Public Class MTMDaily
                     "SELECT DISTINCT ISNULL(MC,'') AS MC FROM MasterMTM " &
                     "WHERE MC IS NOT NULL AND MC <> '' ORDER BY MC", conn)
                     Using dr = cmd.ExecuteReader()
-                        While dr.Read() : ddlFilterMC.Items.Add(dr("MC").ToString()) : End While
+                        While dr.Read()
+                            ddlFilterMC.Items.Add(dr("MC").ToString())
+                        End While
                     End Using
                 End Using
                 Try : ddlFilterMC.SelectedValue = prevMC : Catch : End Try
@@ -145,7 +233,7 @@ Public Class MTMDaily
     End Sub
 
     ' ══════════════════════════════════════════════════════════
-    ' GRIDVIEW ROW COMMAND (Delete)
+    ' GRIDVIEW DELETE
     ' ══════════════════════════════════════════════════════════
     Protected Sub gvMTM_RowCommand(sender As Object,
                                    e As Web.UI.WebControls.GridViewCommandEventArgs)
@@ -169,7 +257,7 @@ Public Class MTMDaily
     End Sub
 
     ' ══════════════════════════════════════════════════════════
-    ' MODAL SAVE  (Add / Edit)
+    ' MODAL SAVE
     ' ══════════════════════════════════════════════════════════
     Protected Sub btnSaveModal_Click(sender As Object, e As EventArgs)
         Dim action = hfAction.Value
@@ -231,12 +319,7 @@ Public Class MTMDaily
     End Sub
 
     ' ══════════════════════════════════════════════════════════
-    ' UPLOAD MTM FILE — UPSERT
-    '   After upload:
-    '     1. SyncMasterStation  – add new stations
-    '     2. UpdateDailyUTDMH   – fill Daily_UT DMH = 0
-    '     3. UpdateWeeklyUTDMH  – fill WeeklyUT DMH = 0 (backward compat)
-    '     4. LoadMissingDMH     – refresh panel (via Page_Load)
+    ' UPLOAD MTM FILE
     ' ══════════════════════════════════════════════════════════
     Protected Sub btnUploadMTM_Click(sender As Object, e As EventArgs)
         If Not fuMTM.HasFile Then ShowErr("Select an MTM file first.") : Return
@@ -314,18 +397,15 @@ Public Class MTMDaily
                             rows += 1
                         End Using
                     Next
-
                 End Using
 
                 Dim newSt = SyncMasterStation(conn)
                 Dim stMsg = If(newSt > 0, $" · {newSt} new station(s) in MasterStation.", "")
-
-                ' Update both Daily_UT and WeeklyUT DMH
                 Dim unDaily = UpdateDailyUTDMH(conn)
                 Dim unWeekly = UpdateWeeklyUTDMH(conn)
                 Dim utMsg = If(unDaily + unWeekly > 0,
-                               $" · {unDaily} Daily_UT + {unWeekly} WeeklyUT rows unmatched.",
-                               " · All DMH values updated.")
+                                  $" · {unDaily} Daily_UT + {unWeekly} WeeklyUT rows unmatched.",
+                                  " · All DMH values updated.")
 
                 ShowOK($"MTM uploaded: {rows:N0} rows upserted.{stMsg}{utMsg}")
                 LoadFilterDDLs() : BindGrid()
@@ -338,10 +418,8 @@ Public Class MTMDaily
 
     ' ══════════════════════════════════════════════════════════
     ' MISSING DMH PANEL
-    '   Checks both Daily_UT and WeeklyUT for DMH = 0 / NULL
     ' ══════════════════════════════════════════════════════════
     Private Sub LoadMissingDMH()
-        ' UNION of unresolved DMH from both daily and weekly tables
         Dim sql =
             "SELECT StationDesc, ProductID, SUM(TotalRows) AS TotalRows, " &
             "       MIN(YearNum) AS YearNum, MIN(WeekNum) AS WeekNum " &
@@ -376,10 +454,8 @@ Public Class MTMDaily
     End Sub
 
     ' ══════════════════════════════════════════════════════════
-    ' PRIVATE HELPERS
+    ' HELPERS
     ' ══════════════════════════════════════════════════════════
-
-    ' Sync MasterStation from MasterMTM (calls existing SP)
     Private Function SyncMasterStation(conn As SqlConnection) As Integer
         Using cmd As New SqlCommand("sp_SyncMasterStationFromMTM", conn)
             cmd.CommandType = CommandType.StoredProcedure
@@ -388,7 +464,6 @@ Public Class MTMDaily
         End Using
     End Function
 
-    ' Fill Daily_UT DMH = 0 using sp_Daily_UpdateUTDMH
     Private Function UpdateDailyUTDMH(conn As SqlConnection) As Integer
         Try
             Using cmd As New SqlCommand("sp_Daily_UpdateUTDMH", conn)
@@ -406,7 +481,6 @@ Public Class MTMDaily
         Return 0
     End Function
 
-    ' Fill WeeklyUT DMH = 0 (backward compatible with existing weekly dashboard)
     Private Function UpdateWeeklyUTDMH(conn As SqlConnection) As Integer
         Dim updateSQL =
             ";WITH MTM_Clean AS (" &

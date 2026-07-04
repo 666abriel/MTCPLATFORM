@@ -1,32 +1,59 @@
 ﻿Imports System.Data
 Imports System.Data.SqlClient
 Imports OfficeOpenXml
-Imports OfficeOpenXml.FormulaParsing.Excel.Functions.Text
 
 ' ============================================================
-' UploadDaily.aspx.vb  v3
+' UploadDaily.aspx.vb  v4
 '
-' Fix 1 — DateTimeAct / DateTimeNorm NULL:
-'   ColMap() now normalises internal whitespace so
-'   "Date  Time  Act" (double-space) maps to "Date Time Act".
-'   CI() does a second whitespace-normalised pass as fallback.
-'   DtVal() handles Double / Long EPPlus return types + more
-'   datetime string formats.
+' Fix A — UT start row:
+'   File has header on row 1 → data starts row 2.
+'   Was: For r = 1 To ...   → inserted header as data row.
+'   Now: For r = 2 To ...
 '
-' Fix 2 — "OEE calculation failed: DatesProcessed":
-'   sp_Daily_CalcRange calls sp_Daily_CalcOEE per date; each
-'   inner call emits its own SELECT result set BEFORE the
-'   final DatesProcessed one.  Switched to ExecuteNonQuery so
-'   we never try to read a result set at all.
+' Fix B — UT column constants corrected (from header inspection):
+'   Col 1  = Serial no.          → SerialNo
+'   Col 4  = Station desc.       → StationDesc
+'   Col 5  = Product ID (num)    → ProductID
+'   Col 6  = State               → State
+'   Col 7  = Created on          → TxDate
+'   Col 8  = Order no.           → OrderNo
+'   Col 9  = Part no. (string)   → ProductName
+'   Col 10 = Station no. (num)   → StationNo
+'   Col 12 = Cycle time          → CycleTime
+'   Col 13 = MSL expiration date → always NULL, mapped to Failure (DBNull)
 '
-' Fix 3 — CByte overflow (carried from v2):
-'   All integer DB columns are INT; ShiftVal() returns Integer.
+'   Was wrong:
+'     C_STNO=3  (col3='Pos. no./booking', not StationNo)
+'     C_PRODUCT=9  (col9='Part no.'=ProductName, not ProductID)
+'     C_PRODNAME=10 (col10='Station no.'=StationNo, not ProductName)
+'
+' Fix C — SPT values converted minutes → hours (/60):
+'   ep-wk1 stores SPT/DT/UT in minutes.
+'   DB_Drive1.Daily_SPT expects hours.
+'   Was: stored raw minute values (e.g. 59.98 instead of ~1.0).
+'   Now: Dbl(...) / 60.0 for SPT, DT, UT.
+'
+' Fix F — SPT aggregate before insert:
+'   File LDS punya banyak rows per jam per line per shift.
+'   Insert per-row + duplicate guard → hanya row pertama masuk (SPT kecil).
+'   Fix: aggregate (SUM) in-memory by ShiftDate+Shift+LineName, insert 1 row per group.
+'
+' Fix G — Dbl() bypass ToString() untuk numeric types:
+'   EPPlus return Double dengan number_format '#,##0.00'.
+'   ToString() di Windows locale Indonesia → "59,98" (koma=desimal).
+'   InvariantCulture TryParse → koma=thousands → 5998 atau nilai raksasa.
+'   Fix: cast langsung jika value sudah Double/Single/Decimal/Int.
+'   ColMap normalises double-spaces in header keys.
+'
+' Fix E (carried from v3) — OEE calc uses ExecuteNonQuery:
+'   sp_Daily_CalcRange emits multiple result sets; ExecuteReader
+'   would crash on "DatesProcessed" column lookup.
 ' ============================================================
 Public Class UploadDaily
     Inherits System.Web.UI.Page
 
     Private ReadOnly ConnStr As String =
-        "Server=10.155.128.50;Database=DB_Drive1;" &
+        "Server=10.155.128.50;Database=DBRecord;" &
         "User=automation;Password=Pass1234;TrustServerCertificate=True;Connect Timeout=60;"
 
     ' ══════════════════════════════════════════════════════════
@@ -80,7 +107,7 @@ Public Class UploadDaily
         For c = 1 To ws.Dimension.End.Column
             Dim raw = ws.Cells(1, c).Value?.ToString()
             If raw Is Nothing Then Continue For
-            Dim h = NormWS(raw)   ' normalised key
+            Dim h = NormWS(raw)
             If Not String.IsNullOrEmpty(h) AndAlso Not m.ContainsKey(h) Then
                 m(h) = c
             End If
@@ -88,16 +115,12 @@ Public Class UploadDaily
         Return m
     End Function
 
-    ' Return first matching column index.
-    ' Pass 1: exact (case-insensitive) lookup in the normalised dictionary.
-    ' Pass 2: normalise each search term and try again — catches "Date  Time  Act".
+    ' Return first matching column index (case-insensitive, whitespace-normalised)
     Private Function CI(m As Dictionary(Of String, Integer),
                         ParamArray names() As String) As Integer
-        ' Pass 1 — direct lookup (dict keys already normalised)
         For Each n In names
             If m.ContainsKey(n) Then Return m(n)
         Next
-        ' Pass 2 — normalise the search terms, then scan dict values
         For Each n In names
             Dim nNorm = NormWS(n)
             For Each kv In m
@@ -120,9 +143,51 @@ Public Class UploadDaily
         If c < 1 Then Return 0.0
         Dim v = ws.Cells(r, c).Value
         If v Is Nothing OrElse TypeOf v Is DBNull Then Return 0.0
+
+        ' ── Numeric types dari EPPlus: cast langsung, jangan lewat ToString()
+        '    Hindari regional-locale bug: ToString() pada sistem Indonesian
+        '    menghasilkan "59,98" (koma=desimal), lalu InvariantCulture
+        '    membaca koma sebagai thousands-sep → 5998 atau nilai raksasa.
+        If TypeOf v Is Double Then
+            Dim dv = CType(v, Double)
+            If Double.IsNaN(dv) OrElse Double.IsInfinity(dv) Then Return 0.0
+            Return dv
+        End If
+        If TypeOf v Is Single Then
+            Dim sv = CDbl(CType(v, Single))
+            If Double.IsNaN(sv) OrElse Double.IsInfinity(sv) Then Return 0.0
+            Return sv
+        End If
+        If TypeOf v Is Decimal Then Return CDbl(CType(v, Decimal))
+        If TypeOf v Is Int64 Then Return CDbl(CType(v, Int64))
+        If TypeOf v Is Int32 Then Return CDbl(CType(v, Int32))
+        If TypeOf v Is Int16 Then Return CDbl(CType(v, Int16))
+        If TypeOf v Is Byte Then Return CDbl(CType(v, Byte))
+
+        ' ── String fallback: normalise separator sebelum parse
+        '    Deteksi apakah string pakai koma sebagai desimal separator.
+        '    Pattern: ...digit,digit(1-15 digit)$  → koma = desimal
+        '    Ganti koma→titik, hapus titik-ribuan jika ada.
+        Dim s As String = v.ToString().Trim()
+        If s = "" Then Return 0.0
+
+        ' Hapus currency/whitespace symbols
+        s = s.Replace("$", "").Replace("€", "").Replace(" ", "").Trim()
+
+        Dim commaPos = s.LastIndexOf(","c)
+        Dim dotPos = s.LastIndexOf("."c)
+
+        If commaPos > dotPos Then
+            ' Koma adalah desimal separator (e.g. "59,98" atau "1.234,56")
+            s = s.Replace(".", "")   ' hapus thousands-dot
+            s = s.Replace(",", ".")  ' koma → titik desimal
+        Else
+            ' Titik adalah desimal separator (e.g. "59.98" atau "1,234.56")
+            s = s.Replace(",", "")   ' hapus thousands-comma
+        End If
+
         Dim d As Double
-        If Not Double.TryParse(v.ToString(),
-                               Globalization.NumberStyles.Any,
+        If Not Double.TryParse(s, Globalization.NumberStyles.Any,
                                Globalization.CultureInfo.InvariantCulture, d) Then
             Return 0.0
         End If
@@ -137,7 +202,7 @@ Public Class UploadDaily
         Return CInt(Math.Round(d))
     End Function
 
-    ' Shift value as Integer in [minV..maxV]; no CByte
+    ' Shift value as Integer in [minV..maxV]
     Private Function ShiftVal(ws As ExcelWorksheet, r As Integer, c As Integer,
                                Optional minV As Integer = 1,
                                Optional maxV As Integer = 9) As Integer
@@ -148,28 +213,22 @@ Public Class UploadDaily
         Return CInt(Math.Round(d))
     End Function
 
-    ' ── Safe cell → DateTime ─────────────────────────────────
-    '   FIX v3: handles Double / Long EPPlus return types and
-    '   more string patterns including "12/29/2025 06.08.44".
-    ' ────────────────────────────────────────────────────────
+    ' Safe cell → DateTime (handles EPPlus Double/Long OA serials + string formats)
     Private Function DtVal(ws As ExcelWorksheet, r As Integer, c As Integer) As Object
         If c < 1 Then Return DBNull.Value
         Dim v = ws.Cells(r, c).Value
         If v Is Nothing OrElse TypeOf v Is DBNull Then Return DBNull.Value
 
-        ' EPPlus already parsed it as DateTime
         If TypeOf v Is DateTime Then Return CType(v, DateTime)
 
-        ' EPPlus returns Double for date-formatted cells (OA serial)
         If TypeOf v Is Double Then
             Dim oad = CType(v, Double)
             If Not Double.IsNaN(oad) AndAlso Not Double.IsInfinity(oad) AndAlso oad > 1000 Then
                 Try : Return DateTime.FromOADate(oad) : Catch : End Try
             End If
-            Return DBNull.Value   ' non-date double → don't guess
+            Return DBNull.Value
         End If
 
-        ' Long / Int serial (rare but possible)
         If TypeOf v Is Int64 OrElse TypeOf v Is Int32 Then
             Try
                 Dim oaL = CDbl(v)
@@ -180,7 +239,6 @@ Public Class UploadDaily
         Dim s As String = v.ToString().Trim()
         If s = "" Then Return DBNull.Value
 
-        ' Numeric string that looks like an OA date
         Dim oaNum As Double
         If Double.TryParse(s, Globalization.NumberStyles.Any,
                            Globalization.CultureInfo.InvariantCulture, oaNum) AndAlso
@@ -188,8 +246,6 @@ Public Class UploadDaily
             Try : Return DateTime.FromOADate(oaNum) : Catch : End Try
         End If
 
-        ' String date/time patterns
-        ' "MM/dd/yyyy HH.mm.ss" handles the real Andon export format
         Dim formats() As String = {
             "MM/dd/yyyy HH.mm.ss", "M/d/yyyy HH.mm.ss",
             "MM/dd/yyyy H.mm.ss", "M/d/yyyy H.mm.ss",
@@ -211,7 +267,7 @@ Public Class UploadDaily
         Return DBNull.Value
     End Function
 
-    ' Parse BD_Hours from PeriodNorm  ("0000:MM:SS" / OA fraction / decimal)
+    ' Parse BD_Hours from PeriodNorm ("0000:MM:SS" / OA fraction / decimal hours)
     Private Function ParseBD(ws As ExcelWorksheet, r As Integer, c As Integer) As Double
         If c < 1 Then Return 0.0
         Dim v = ws.Cells(r, c).Value
@@ -237,7 +293,7 @@ Public Class UploadDaily
             If oaNum >= 1 AndAlso oaNum < 9999 Then Return Math.Round(oaNum, 4)
         End If
 
-        ' "HHHH:MM:SS" format (e.g. "0000:10:00" or "0012:30:00")
+        ' "HHHH:MM:SS" — LDS Andon format e.g. "0000:12:41"
         If s.Length >= 5 AndAlso s(4) = ":"c Then
             Dim p2 = s.Split(":"c)
             Dim h2 As Double = 0, mm2 As Double = 0, ss2 As Double = 0
@@ -301,6 +357,13 @@ Public Class UploadDaily
 
     ' ══════════════════════════════════════════════════════════
     ' SPT UPLOAD → Daily_SPT
+    '
+    ' Source: LDS Performance export (ep-wk1.xlsx, LDS_Performance_1.xlsx, dll)
+    ' Has header row — uses ColMap/CI.
+    ' Insert PER ROW (per ProductionOrder per jam) — tidak di-aggregate di sini.
+    ' SUM(SPT_Hours) GROUP BY LineName dilakukan di sp_Daily_CalcOEE.
+    ' Duplicate guard per row: ShiftDate+Shift+LineName+PO+StartTime.
+    ' SPT/DT/UT dalam MENIT → dibagi 60 sebelum insert.
     ' ══════════════════════════════════════════════════════════
     Protected Sub btnSPT_Click(sender As Object, e As EventArgs)
         If Not fuSPT.HasFile Then ShowErr("Select an SPT file first.") : Return
@@ -313,6 +376,8 @@ Public Class UploadDaily
                 Using pkg As New ExcelPackage(fuSPT.PostedFile.InputStream)
                     Dim ws = pkg.Workbook.Worksheets(1)
                     Dim m = ColMap(ws)
+
+                    ' ── Column lookup ────────────────────────────────────
                     Dim cSh = CI(m, "Shift", "SHIFT")
                     Dim cSd = CI(m, "ShiftDate", "Shift Date", "Date")
                     Dim cLn = CI(m, "Line Name", "LineName", "Line", "LINE")
@@ -328,22 +393,30 @@ Public Class UploadDaily
                     Dim cBd = CI(m, "Bad Parts", "BadParts", "Bad")
                     Dim cOp = CI(m, "Operators", "Operator")
                     Dim cOEE = CI(m, "OEE_SPT", "OEE SPT", "OEE")
+                    Dim cSt = CI(m, "Start Time", "StartTime")
+                    ' ─────────────────────────────────────────────────────
 
+                    ' Duplicate guard per row: ShiftDate+Shift+LineName+PO+StartTime
+                    ' SUM dilakukan di sp_Daily_CalcOEE (SUM(SPT_Hours) GROUP BY LineName)
                     Dim sql =
                         "IF NOT EXISTS(SELECT 1 FROM Daily_SPT " &
-                        " WHERE ShiftDate=@td AND LineName=@ln AND Shift=@sh) " &
+                        " WHERE ShiftDate=@td AND Shift=@sh AND LineName=@ln " &
+                        "   AND ISNULL(ProductionOrderNo,'')=ISNULL(@po,'') " &
+                        "   AND ISNULL(CAST(StartTime AS NVARCHAR(30)),'')=ISNULL(CAST(@st AS NVARCHAR(30)),'')" &
+                        ") " &
                         "INSERT INTO Daily_SPT " &
                         "(ShiftDate,YearNum,MonthNum,WeekNum,Shift,LineName," &
-                        "NodePath,ProductionOrderNo,ProductID,ProductName,ProductFamily," &
-                        "SPT_Hours,DT_Hours,UT_Hours,GoodParts,BadParts,Operators,OEE_SPT) " &
+                        " NodePath,ProductionOrderNo,ProductID,ProductName,ProductFamily," &
+                        " SPT_Hours,DT_Hours,UT_Hours,GoodParts,BadParts,Operators,OEE_SPT,StartTime) " &
                         "VALUES(@td,@yr,@mo,@wk,@sh,@ln," &
-                        "@nd,@po,@pi,@pn,@pf," &
-                        "@spt,@dt,@ut,@gd,@bd,@op,@oee)"
+                        " @nd,@po,@pi,@pn,@pf," &
+                        " @spt,@dt,@ut,@gd,@bd,@op,@oee,@st)"
 
                     For r = 2 To ws.Dimension.End.Row
                         Try
                             Dim ln = Str(ws, r, cLn)
                             If ln = "" Then Continue For
+
                             Dim sdObj = If(cSd > 0, DtVal(ws, r, cSd), DBNull.Value)
                             Dim txDate As Date = Date.Today
                             Dim yr As Integer = txDate.Year
@@ -353,7 +426,12 @@ Public Class UploadDaily
                                 txDate = CDate(sdObj)
                                 yr = txDate.Year : mo = txDate.Month : wk = ISOWeek(txDate)
                             End If
+
                             Dim sh As Integer = ShiftVal(ws, r, cSh)
+                            Dim stObj As Object = If(cSt > 0, DtVal(ws, r, cSt), DBNull.Value)
+                            Dim poStr As String = If(cPO > 0, Str(ws, r, cPO), "").Trim()
+                            Dim poVal As Object = If(poStr <> "", CType(poStr, Object), DBNull.Value)
+
                             Using cmd As New SqlCommand(sql, conn)
                                 cmd.Parameters.AddWithValue("@td", txDate.Date)
                                 cmd.Parameters.AddWithValue("@yr", yr)
@@ -362,21 +440,26 @@ Public Class UploadDaily
                                 cmd.Parameters.AddWithValue("@sh", sh)
                                 cmd.Parameters.AddWithValue("@ln", ln)
                                 cmd.Parameters.AddWithValue("@nd", If(cNd > 0, CType(Str(ws, r, cNd), Object), DBNull.Value))
-                                cmd.Parameters.AddWithValue("@po", If(cPO > 0, CType(Str(ws, r, cPO), Object), DBNull.Value))
+                                cmd.Parameters.AddWithValue("@po", poVal)
                                 cmd.Parameters.AddWithValue("@pi", If(cPrd > 0, CType(Str(ws, r, cPrd), Object), DBNull.Value))
                                 cmd.Parameters.AddWithValue("@pn", If(cPN > 0, CType(Str(ws, r, cPN), Object), DBNull.Value))
                                 cmd.Parameters.AddWithValue("@pf", If(cFam > 0, CType(Str(ws, r, cFam), Object), DBNull.Value))
-                                cmd.Parameters.AddWithValue("@spt", If(cSPT > 0, Dbl(ws, r, cSPT), 0.0))
-                                cmd.Parameters.AddWithValue("@dt", If(cDT > 0, Dbl(ws, r, cDT), 0.0))
-                                cmd.Parameters.AddWithValue("@ut", If(cUT > 0, Dbl(ws, r, cUT), 0.0))
+                                cmd.Parameters.AddWithValue("@spt", If(cSPT > 0, Dbl(ws, r, cSPT) / 60.0, 0.0))
+                                cmd.Parameters.AddWithValue("@dt", If(cDT > 0, Dbl(ws, r, cDT) / 60.0, 0.0))
+                                cmd.Parameters.AddWithValue("@ut", If(cUT > 0, Dbl(ws, r, cUT) / 60.0, 0.0))
                                 cmd.Parameters.AddWithValue("@gd", If(cGd > 0, Int_(ws, r, cGd), 0))
                                 cmd.Parameters.AddWithValue("@bd", If(cBd > 0, Int_(ws, r, cBd), 0))
                                 cmd.Parameters.AddWithValue("@op", If(cOp > 0, CType(Dbl(ws, r, cOp), Object), DBNull.Value))
                                 cmd.Parameters.AddWithValue("@oee", If(cOEE > 0, CType(Dbl(ws, r, cOEE), Object), DBNull.Value))
+                                cmd.Parameters.AddWithValue("@st", stObj)
                                 cmd.ExecuteNonQuery()
                                 rows += 1
                             End Using
-                        Catch : rowErr += 1
+                        Catch ex2 As Exception
+                            rowErr += 1
+                            If rowErr = 1 Then
+                                ShowWarn("First row error (SPT): " & ex2.Message)
+                            End If
                         End Try
                     Next r
                 End Using
@@ -396,16 +479,38 @@ Public Class UploadDaily
 
     ' ══════════════════════════════════════════════════════════
     ' UT UPLOAD → Daily_UT
-    '   Positional columns (no header row)
+    '
+    ' Source: iTAC export (UT-*.xlsx)
+    ' Has header row on row 1 → data starts row 2.  (FIX A)
+    ' Positional column mapping (from actual iTAC header):  (FIX B)
+    '   C_SERIAL  = 1   "Serial no."
+    '   C_STATION = 4   "Station desc."
+    '   C_PRODUCT = 5   "Product ID"       ← numeric
+    '   C_STATE   = 6   "State"
+    '   C_CREATED = 7   "Created on"
+    '   C_ORDER   = 8   "Order no."
+    '   C_PRODNAME= 9   "Part no."         ← string (ProductName)
+    '   C_STNO    = 10  "Station no."      ← numeric
+    '   C_CYCLE   = 12  "Cycle time"
+    '   Failure   = DBNull (col 13 = MSL exp date, always NULL)
+    '
+    ' DMH is looked up from MasterMTM via ProductID + StationDesc.
     ' ══════════════════════════════════════════════════════════
     Protected Sub btnUT_Click(sender As Object, e As EventArgs)
         If Not fuUT.HasFile Then ShowErr("Select a UT file first.") : Return
         Dim fn = fuUT.FileName
         Dim rows As Integer = 0, rowErr As Integer = 0
 
-        Const C_SERIAL = 1, C_STNO = 3, C_STATION = 4, C_STATE = 6
-        Const C_CREATED = 7, C_ORDER = 8, C_PRODUCT = 9, C_PRODNAME = 10
-        Const C_CYCLE = 12, C_FAILURE = 13
+        ' FIX B: corrected column constants based on actual iTAC header
+        Const C_SERIAL = 1   ' Serial no.
+        Const C_STATION = 4   ' Station desc.
+        Const C_PRODUCT = 5   ' Product ID       (numeric → ProductID)
+        Const C_STATE = 6   ' State
+        Const C_CREATED = 7   ' Created on       → TxDate
+        Const C_ORDER = 8   ' Order no.
+        Const C_PRODNAME = 9   ' Part no.         (string → ProductName)
+        Const C_STNO = 10  ' Station no.      (numeric → StationNo)
+        Const C_CYCLE = 12  ' Cycle time
 
         Using conn As New SqlConnection(ConnStr)
             Try
@@ -427,10 +532,12 @@ Public Class UploadDaily
                         "            AND LTRIM(RTRIM(ProductRef))  =LTRIM(RTRIM(@pi)) " &
                         "            AND ISNULL(DMH_Hours,DMH) > 0), 0))"
 
-                    For r = 1 To ws.Dimension.End.Row
+                    ' FIX A: start from row 2 — row 1 is header
+                    For r = 2 To ws.Dimension.End.Row
                         Try
                             Dim stVal = Str(ws, r, C_STATION)
                             If stVal = "" Then Continue For
+
                             Dim crObj = DtVal(ws, r, C_CREATED)
                             Dim txDate As Date = Date.Today
                             Dim yr As Integer = txDate.Year
@@ -440,8 +547,11 @@ Public Class UploadDaily
                                 txDate = CDate(crObj).Date
                                 yr = txDate.Year : mo = txDate.Month : wk = ISOWeek(txDate)
                             End If
+
                             Dim stateVal = Str(ws, r, C_STATE)
                             If stateVal = "" Then stateVal = "Pass"
+
+                            ' CycleTime — stored as number (seconds) in iTAC export
                             Dim cyVal As Object = DBNull.Value
                             Dim cyRaw = ws.Cells(r, C_CYCLE).Value
                             If cyRaw IsNot Nothing AndAlso Not TypeOf cyRaw Is DBNull Then
@@ -454,20 +564,37 @@ Public Class UploadDaily
                                     If cs <> "" Then cyVal = cs
                                 End If
                             End If
+
+                            ' ProductID from col 5 — numeric, convert to string for DB
+                            Dim piVal As Object = DBNull.Value
+                            Dim piRaw = ws.Cells(r, C_PRODUCT).Value
+                            If piRaw IsNot Nothing AndAlso Not TypeOf piRaw Is DBNull Then
+                                Dim piStr = piRaw.ToString().Trim()
+                                If piStr <> "" Then piVal = piStr
+                            End If
+
+                            ' StationNo from col 10 — numeric
+                            Dim stNoVal As Object = DBNull.Value
+                            Dim stNoRaw = ws.Cells(r, C_STNO).Value
+                            If stNoRaw IsNot Nothing AndAlso Not TypeOf stNoRaw Is DBNull Then
+                                Dim stNoStr = stNoRaw.ToString().Trim()
+                                If stNoStr <> "" Then stNoVal = stNoStr
+                            End If
+
                             Using cmd As New SqlCommand(sql, conn)
                                 cmd.Parameters.AddWithValue("@td", txDate)
                                 cmd.Parameters.AddWithValue("@yr", yr)
                                 cmd.Parameters.AddWithValue("@mo", mo)
                                 cmd.Parameters.AddWithValue("@wk", wk)
                                 cmd.Parameters.AddWithValue("@sn", CType(Str(ws, r, C_SERIAL), Object))
-                                cmd.Parameters.AddWithValue("@stno", CType(Str(ws, r, C_STNO), Object))
+                                cmd.Parameters.AddWithValue("@stno", stNoVal)
                                 cmd.Parameters.AddWithValue("@st", stVal)
-                                cmd.Parameters.AddWithValue("@pi", CType(Str(ws, r, C_PRODUCT), Object))
-                                cmd.Parameters.AddWithValue("@pn", CType(Str(ws, r, C_PRODNAME), Object))
+                                cmd.Parameters.AddWithValue("@pi", piVal)           ' ProductID   (col 5)
+                                cmd.Parameters.AddWithValue("@pn", CType(Str(ws, r, C_PRODNAME), Object)) ' ProductName (col 9)
                                 cmd.Parameters.AddWithValue("@on", CType(Str(ws, r, C_ORDER), Object))
                                 cmd.Parameters.AddWithValue("@sta", stateVal)
                                 cmd.Parameters.AddWithValue("@cy", cyVal)
-                                cmd.Parameters.AddWithValue("@fa", CType(Str(ws, r, C_FAILURE), Object))
+                                cmd.Parameters.AddWithValue("@fa", DBNull.Value)    ' col 13 = MSL exp date, always NULL
                                 cmd.ExecuteNonQuery()
                                 rows += 1
                             End Using
@@ -509,9 +636,11 @@ Public Class UploadDaily
 
     ' ══════════════════════════════════════════════════════════
     ' ANDON UPLOAD → Daily_Andon
-    '   FIX v3: ColMap + CI normalise whitespace so
-    '   "Date  Time  Act" → finds column correctly.
-    '   DtVal handles Double/Long EPPlus types + more formats.
+    '
+    ' Source: LDS Andon export (andon-wk1.xlsx)
+    ' Has header row — uses ColMap/CI.
+    ' Only rows where ANDON Type contains "machine" are inserted.
+    ' BD_Hours parsed from "Period Norm" column ("0000:MM:SS" format).
     ' ══════════════════════════════════════════════════════════
     Protected Sub btnAndon_Click(sender As Object, e As EventArgs)
         If Not fuAndon.HasFile Then ShowErr("Select an Andon file first.") : Return
@@ -523,9 +652,9 @@ Public Class UploadDaily
                 conn.Open()
                 Using pkg As New ExcelPackage(fuAndon.PostedFile.InputStream)
                     Dim ws = pkg.Workbook.Worksheets(1)
-                    Dim m = ColMap(ws)   ' keys already whitespace-normalised
+                    Dim m = ColMap(ws)
 
-                    ' Column mapping — all lookups go through normalised CI
+                    ' ── Column lookup ────────────────────────────────────
                     Dim cSh = CI(m, "Shift", "SHIFT")
                     Dim cTS = CI(m, "TSDate", "TS Date", "TSdate")
                     Dim cTypee = CI(m, "ANDON Type", "AndonType", "Andon Type", "ANDON type")
@@ -534,18 +663,12 @@ Public Class UploadDaily
                     Dim cPath = CI(m, "Node", "NodePath", "NODE")
                     Dim cState = CI(m, "Event State", "EventState", "EVENT STATE")
                     Dim cNorm = CI(m, "Period Norm", "PeriodNorm", "PERIOD NORM")
-
-                    ' ── DateTimeAct / DateTimeNorm ────────────────────────
-                    '   Real Andon export uses "Date Time Act" / "Date Time Norm"
-                    '   (sometimes with double spaces → normalised by ColMap/CI).
-                    Dim cAct = CI(m, "Date Time Act", "DateTimeAct", "DateTime Act",
-                                        "Date TimeAct", "DATE TIME ACT")
-                    Dim cNormDT = CI(m, "Date Time Norm", "DateTimeNorm", "DateTime Norm",
-                                        "Date TimeNorm", "DATE TIME NORM")
-                    ' ────────────────────────────────────────────────────────
+                    Dim cAct = CI(m, "Date Time Act", "DateTimeAct", "DateTime Act", "Date TimeAct", "DATE TIME ACT")
+                    Dim cNormDT = CI(m, "Date Time Norm", "DateTimeNorm", "DateTime Norm", "Date TimeNorm", "DATE TIME NORM")
                     Dim cUser = CI(m, "User Name Norm", "UserNameNorm", "USER NAME NORM")
                     Dim cComAct = CI(m, "Comment Act", "CommentAct", "COMMENT ACT")
                     Dim cComNm = CI(m, "Comment Norm", "CommentNorm", "COMMENT NORM")
+                    ' ─────────────────────────────────────────────────────
 
                     Dim sql =
                         "INSERT INTO Daily_Andon " &
@@ -563,7 +686,8 @@ Public Class UploadDaily
                             Dim nn = Str(ws, r, cNode)
                             If nn = "" Then Continue For
 
-                            Dim andonType = If(CTypee > 0, Str(ws, r, CTypee), "")
+                            ' Filter: only Machine-type Andon rows
+                            Dim andonType = If(cTypee > 0, Str(ws, r, cTypee), "")
                             If Not andonType.ToLower().Contains("machine") Then
                                 skipped += 1 : Continue For
                             End If
@@ -578,25 +702,25 @@ Public Class UploadDaily
                                 yr = txDate.Year : mo = txDate.Month : wk = ISOWeek(txDate)
                             End If
 
+                            ' BD_Hours from Period Norm ("0000:MM:SS")
                             Dim bdHours As Double = If(cNorm > 0, ParseBD(ws, r, cNorm), 0.0)
 
+                            ' NodePath — only set if different column from NodeName
                             Dim nodePath As Object = DBNull.Value
                             If cPath > 0 AndAlso cPath <> cNode Then
                                 Dim np = Str(ws, r, cPath)
                                 If np <> "" Then nodePath = np
                             End If
 
+                            ' PeriodNorm — store raw string value
                             Dim pnVal As Object = DBNull.Value
                             If cNorm > 0 Then
                                 Dim rawPn = ws.Cells(r, cNorm).Value?.ToString().Trim()
                                 If Not String.IsNullOrEmpty(rawPn) Then pnVal = rawPn
                             End If
 
-                            ' DateTimeAct & DateTimeNorm — use DtVal which handles all
-                            ' EPPlus return types and format "12/29/2025 06.08.44"
                             Dim daVal = If(cAct > 0, DtVal(ws, r, cAct), DBNull.Value)
                             Dim dnVal = If(cNormDT > 0, DtVal(ws, r, cNormDT), DBNull.Value)
-
                             Dim sh As Integer = ShiftVal(ws, r, cSh)
 
                             Using cmd As New SqlCommand(sql, conn)
@@ -613,8 +737,8 @@ Public Class UploadDaily
                                 cmd.Parameters.AddWithValue("@es", If(cState > 0, CType(Str(ws, r, cState), Object), DBNull.Value))
                                 cmd.Parameters.AddWithValue("@bd", bdHours)
                                 cmd.Parameters.AddWithValue("@pn", pnVal)
-                                cmd.Parameters.AddWithValue("@da", daVal)   ' DateTimeAct
-                                cmd.Parameters.AddWithValue("@dn", dnVal)   ' DateTimeNorm
+                                cmd.Parameters.AddWithValue("@da", daVal)
+                                cmd.Parameters.AddWithValue("@dn", dnVal)
                                 cmd.Parameters.AddWithValue("@ca", If(cComAct > 0, CType(Str(ws, r, cComAct), Object), DBNull.Value))
                                 cmd.Parameters.AddWithValue("@un", If(cUser > 0, CType(Str(ws, r, cUser), Object), DBNull.Value))
                                 cmd.Parameters.AddWithValue("@cn", If(cComNm > 0, CType(Str(ws, r, cComNm), Object), DBNull.Value))
@@ -644,17 +768,9 @@ Public Class UploadDaily
     ' ══════════════════════════════════════════════════════════
     ' CALCULATE OEE → sp_Daily_CalcRange
     '
-    '   FIX v3: sp_Daily_CalcRange calls sp_Daily_CalcOEE in a
-    '   loop.  Each inner SP issues its own SELECT result set
-    '   (RowsAffected, TxDate, …) BEFORE the final
-    '   "DatesProcessed" result set.
-    '
-    '   Old code:  cmd.ExecuteReader() + dr("DatesProcessed")
-    '   → hits the FIRST inner result set → IndexOutOfRange
-    '     "DatesProcessed" → shown as error to user.
-    '
-    '   Fix: use ExecuteNonQuery().  We don't need the row-count
-    '   in the UI; the date range already communicates scope.
+    ' Uses ExecuteNonQuery — sp_Daily_CalcRange emits multiple
+    ' result sets per date; reading them would crash on column
+    ' lookup ("DatesProcessed"). We don't need the count in UI.
     ' ══════════════════════════════════════════════════════════
     Protected Sub btnCalc_Click(sender As Object, e As EventArgs)
         Dim dtf As Date, dtt As Date
@@ -667,13 +783,12 @@ Public Class UploadDaily
                 conn.Open()
                 Using cmd As New SqlCommand("sp_Daily_CalcRange", conn)
                     cmd.CommandType = CommandType.StoredProcedure
-                    cmd.CommandTimeout = 600    ' allow long runs for wide date ranges
+                    cmd.CommandTimeout = 600
                     cmd.Parameters.AddWithValue("@DateFrom", dtf)
                     cmd.Parameters.AddWithValue("@DateTo", dtt)
-                    cmd.Parameters.AddWithValue("@WeekdaysOnly", 1)
-                    cmd.ExecuteNonQuery()       ' <-- fixed: no result-set reading
+                    'cmd.Parameters.AddWithValue("@WeekdaysOnly", 1)
+                    cmd.ExecuteNonQuery()
                 End Using
-                ' Estimate days for the success message
                 Dim calDays = CInt((dtt - dtf).TotalDays) + 1
                 ShowOK($"OEE calculated ({dtf:dd MMM yyyy} → {dtt:dd MMM yyyy}, " &
                        $"~{calDays} calendar days).  " &

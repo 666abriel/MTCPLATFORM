@@ -200,8 +200,8 @@ Public Class tab
         dt.Rows.Add("oee", "OEE Dashboard")
         dt.Rows.Add("changepassword", "Change Password")
         dt.Rows.Add("users", "Users")
-        dt.Rows.Add("tab", "Tab (Settings)")        ' dikunci: admin only
-
+        dt.Rows.Add("tab", "Tab Settings")        ' dikunci: admin only
+        dt.Rows.Add("mapsetting", "Map Settings")
         Return dt
     End Function
 

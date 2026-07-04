@@ -64,7 +64,7 @@ Public Class sidebar1
         liChangePassword.Visible = CanAccess("changepassword", levelId)
         liUsers.Visible = CanAccess("users", levelId)
         liTabSetting.Visible = CanAccess("tab", levelId)
-
+        liMapSetting.Visible = CanAccess("mapsetting", levelId)
     End Sub
 
     Private Function CanAccess(pageKey As String, levelId As Integer) As Boolean

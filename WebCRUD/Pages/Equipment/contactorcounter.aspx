@@ -28,7 +28,7 @@ html,body{font-family:'Poppins',sans-serif!important;transition:background .25s,
 .cc-strip::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 100% at 90% 50%,rgba(0,212,170,.06),transparent 70%)}
 .cc-sl{display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
 .cc-tag{font-size:9px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent);font-family:var(--font-mono)}
-.cc-title{font-size:clamp(16px,2.5vw,22px);font-weight:800;color:#fff;letter-spacing:-.5px;line-height:1}
+.cc-title{font-size:clamp(36px,2.5vw,22px);font-weight:800;color:#fff;letter-spacing:-.5px;line-height:1;margin-top:10px;}
 .cc-title span{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .cc-clock{font-size:10px;color:rgba(255,255,255,.6);font-family:var(--font-mono);margin-top:2px}
 .cc-live{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:4px;animation:ccBlink 2s ease-in-out infinite}
@@ -293,27 +293,38 @@ html,body{font-family:'Poppins',sans-serif!important;transition:background .25s,
 .toast-box{position:fixed;bottom:20px;right:20px;z-index:9999;padding:10px 18px;border-radius:8px;font-size:12px;font-weight:600;font-family:'Poppins',sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.3);transition:opacity .3s;max-width:320px;display:none}
 .toast-box.ok{background:#10b981;color:#fff}.toast-box.err{background:#ef4444;color:#fff}.toast-box.warn{background:#f59e0b;color:#0f172a}
 .cc-err-box{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.28);border-radius:var(--r-md);padding:12px 16px;color:var(--danger);font-size:13px;font-weight:600;display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.hero-live{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:10px;
+    background:rgba(0,212,170,.1);
+    border:1px solid rgba(0,212,170,.2);
+    border-radius:100px;
+    padding:3px 10px;
+    font-size:11px;
+    font-weight:600;
+    color:var(--accent);
+}
 </style></head>
 <body>
 <form id="form1" runat="server">
 <asp:ScriptManager ID="SM1" runat="server" EnablePageMethods="true"/>
-<iframe src="../../Controls/header.aspx" class="header-frame" id="headerFrame"></iframe>
+<iframe src="../../Controls/header.aspx" class="header-frame" id="headerFrame" style="display:none;"></iframe>
 <asp:HiddenField ID="hfData" runat="server"/>
 <span id="srvTotal"    style="display:none"><asp:Literal ID="litTotal"    runat="server">0</asp:Literal></span>
 <span id="srvGood"     style="display:none"><asp:Literal ID="litGood"     runat="server">0</asp:Literal></span>
 <span id="srvWarning"  style="display:none"><asp:Literal ID="litWarning"  runat="server">0</asp:Literal></span>
 <span id="srvCritical" style="display:none"><asp:Literal ID="litCritical" runat="server">0</asp:Literal></span>
 <span id="srvLines"    style="display:none"><asp:Literal ID="litLines"    runat="server">0</asp:Literal></span>
-<asp:Panel ID="pnlError" runat="server" Visible="false">
-  <div class="hw" style="padding-bottom:0"><div class="cc-err-box"><i class="bi bi-exclamation-triangle-fill"></i><div><strong>Database Error</strong><br/><asp:Literal ID="litErrMsg" runat="server"/></div></div></div>
-</asp:Panel>
+
 <div class="hw">
   <!-- STRIP -->
   <div class="cc-strip">
     <div class="cc-sl">
       <div class="cc-tag">IIOT — Manufacturing</div>
       <div class="cc-title">Contactor <span>Counter</span></div>
-      <div class="cc-clock"><span class="cc-live"></span><span id="ccClock">--:--:--</span> · <span id="ccDate">--</span>&nbsp;&nbsp;<span class="cc-chip" id="ccChip"><i class="bi bi-arrow-clockwise"></i>&nbsp;<span id="uiTime">--</span> · <span id="uiPS">init</span></span></div>
+      <div id="dbgHeroTime">Ready</div>
     </div>
     <div class="cc-pills">
       <div class="cc-pill"><div class="cc-pv c0" id="uiLines">0</div><div class="cc-pl">Lines</div></div>
@@ -323,6 +334,9 @@ html,body{font-family:'Poppins',sans-serif!important;transition:background .25s,
       <div class="cc-pill clk" onclick="fStat(event,'critical')"><div class="cc-pv cC" id="uiCritical">0</div><div class="cc-pl">Need PM</div></div>
     </div>
   </div>
+<asp:Panel ID="pnlError" runat="server" Visible="false">
+  <div class="hw" style="padding-bottom:0"><div class="cc-err-box"><i class="bi bi-exclamation-triangle-fill"></i><div><strong>Database Error</strong><br/><asp:Literal ID="litErrMsg" runat="server"/></div></div></div>
+</asp:Panel>
   <!-- TOOLBAR -->
   <div class="cc-tb" id="ccTb">
     <div class="cc-tb-l">
@@ -472,8 +486,47 @@ html,body{font-family:'Poppins',sans-serif!important;transition:background .25s,
     window.addEventListener('storage', function (e) { if (e.key === TK && e.newValue) _th(e.newValue); });
     window.addEventListener('message', function (e) { if (e.data && e.data.type === 'themeChange' && e.data.theme) _th(e.data.theme); });
     window.addEventListener('load', function () { var f = document.getElementById('headerFrame'); if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'setHeaderInfo', title: 'Contactor Counter', icon: 'fas fa-bolt' }, '*'); });
-    /* ── CLOCK ─────────────────────────── */
-    (function tick() { var n = new Date(), P = function (x) { return String(x).padStart(2, '0') }; var D = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; var cl = $('ccClock'), dt = $('ccDate'); if (cl) cl.textContent = P(n.getHours()) + ':' + P(n.getMinutes()) + ':' + P(n.getSeconds()); if (dt) dt.textContent = D[n.getDay()] + ', ' + n.getDate() + ' ' + M[n.getMonth()] + ' ' + n.getFullYear(); setTimeout(tick, 1000); })();
+    window.addEventListener('message', function (e) {
+
+        if (e.data && e.data.type === 'setUserInfo') {
+
+            var el = document.getElementById('dbgHeroTime');
+
+            if (el) {
+                el.setAttribute('data-user', e.data.user);
+                el.setAttribute('data-role', e.data.role);
+            }
+        }
+
+    });
+
+
+    /* ── Hero clock ── */
+    function tickHero() {
+
+        var el = document.getElementById('dbgHeroTime');
+        if (!el) return;
+
+        var n = new Date();
+        var p = function (x) { return String(x).padStart(2, '0'); };
+
+        var time =
+            p(n.getHours()) + ':' +
+            p(n.getMinutes()) + ':' +
+            p(n.getSeconds());
+
+        var user = el.getAttribute('data-user') || '';
+        var role = el.getAttribute('data-role') || '';
+
+        el.innerHTML =
+            '<span class="hero-live">' + time + '</span>' +
+            (user ? ' · <span style="color:#fff;font-size:11px;">' + user + '</span>' : '') +
+            (role ? ' <span style="color:#10b981;font-size:11px;">(' + role + ')</span>' : '');
+    }
+
+    /* start */
+    tickHero();
+    setInterval(tickHero, 1000);
     /* ── GLOBAL STATE ──────────────────── */
     var CC = { items: [], layout: { line: [], station: [], panel: [] }, canEdit: false, selLine: null, selStn: null, selPSN: null };
     var DASH = { edit: false, conn: true, zoom: 1, drag: { on: false } };

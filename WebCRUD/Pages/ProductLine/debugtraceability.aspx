@@ -58,6 +58,24 @@
             font-weight:600;
             color:var(--accent);
         }
+        .badge-fail{
+            background:rgba(239,68,68,.12);
+            color:#ef4444;
+            border:1px solid rgba(239,68,68,.3);
+            padding:3px 8px;
+            border-radius:6px;
+            font-weight:700;
+            font-size:11px;
+        }
+        .badge-pass {
+            background: rgba(16,185,129,.15);
+            color: #10b981;
+            border: 1px solid rgba(16,185,129,.4);
+            padding:3px 8px;
+            border-radius:6px;
+            font-weight:700;
+            font-size:11px;
+        }
 
     </style>
 
@@ -261,7 +279,7 @@
 
                                                 <asp:TemplateField HeaderText="Stat">
                                                     <ItemTemplate>
-                                                        <span class='badge <%# If(Eval("stat").ToString()="PASS","b-teal","b-red") %>'>
+                                                        <span class='badge <%# If(Eval("stat").ToString() = "PASS", "badge-pass", "badge-fail") %>'>
                                                             <%# Eval("stat") %>
                                                         </span>
                                                     </ItemTemplate>

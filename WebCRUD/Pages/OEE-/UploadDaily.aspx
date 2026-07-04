@@ -202,10 +202,23 @@ tbody td{padding:7px 12px;color:var(--t2);}
 
   <!-- REQUIRED COLUMNS REFERENCE -->
   <div class="rules-box">
-    <h3>Required Column Headers (case-insensitive)</h3>
-    <div class="rule"><span class="rule-icon">📗</span><div><strong>SPT (LDS):</strong> ShiftDate · Line Name · Shift · SPT · DT · UT · Good Parts · Bad Parts · Product ID · Product Name · Product Family</div></div>
-    <div class="rule"><span class="rule-icon">📘</span><div><strong>UT (iTAC) — No header row, positional:</strong> Col 1=SerialNo · Col 3=StationNo · Col 4=StationDesc · Col 6=State · Col 7=CreatedOn · Col 8=OrderNo · Col 9=ProductID · Col 10=ProductName · Col 12=CycleTime · Col 13=Failure</div></div>
-    <div class="rule"><span class="rule-icon">📕</span><div><strong>Andon (LDS) — Machine type only:</strong> TSDate · ANDON Type · Node Name · Issue · Shift · Period Norm (BD hours) · Event State · Comment Act · Comment Norm · User Name Norm</div></div>
+    <h3>File Format Reference (iTAC export — has header row)</h3>
+    <div class="rule"><span class="rule-icon">📗</span><div>
+      <strong>SPT (LDS) — header row:</strong>
+      ShiftDate · Line Name · Shift · SPT (min) · DT (min) · UT (min) · Good Parts · Bad Parts · Product ID · Product Name · Product Family Name · Node · Production Order · Operators
+    </div></div>
+    <div class="rule"><span class="rule-icon">📘</span><div>
+      <strong>UT (iTAC) — header row, positional mapping:</strong>
+      Col 1=Serial no. · Col 4=Station desc. · Col 5=Product ID · Col 6=State ·
+      Col 7=Created on · Col 8=Order no. · Col 9=Part no. (ProductName) ·
+      Col 10=Station no. · Col 12=Cycle time
+      <span style="color:var(--warn)"> — SPT/DT/UT auto-converted from minutes to hours</span>
+    </div></div>
+    <div class="rule"><span class="rule-icon">📕</span><div>
+      <strong>Andon (LDS) — header row, Machine type only:</strong>
+      TSDate · ANDON Type · Node Name · Issue · Shift · Period Norm (→ BD_Hours) ·
+      Event State · Date Time Act · Date Time Norm · Comment Act · Comment Norm · User Name Norm
+    </div></div>
   </div>
 
   <!-- UPLOAD CARDS -->
@@ -216,7 +229,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
       <div class="uc-top">
         <div class="uc-head">
           <div class="uc-badge spt-b">SPT</div>
-          <div><div class="uc-name">Scheduled Production Time</div><div class="uc-src">Source: LDS · ShiftDate → TxDate</div></div>
+          <div><div class="uc-name">Scheduled Production Time</div><div class="uc-src">Source: LDS · ShiftDate → TxDate · min → hours</div></div>
         </div>
       </div>
       <div class="uc-body">
@@ -240,14 +253,14 @@ tbody td{padding:7px 12px;color:var(--t2);}
       <div class="uc-top">
         <div class="uc-head">
           <div class="uc-badge ut-b">UT</div>
-          <div><div class="uc-name">Unit Test — iTAC</div><div class="uc-src">Source: iTAC MES · CreatedOn → TxDate</div></div>
+          <div><div class="uc-name">Unit Test — iTAC</div><div class="uc-src">Source: iTAC MES · Created on → TxDate</div></div>
         </div>
       </div>
       <div class="uc-body">
         <div class="drop-zone" id="dzUT" onclick="document.getElementById('<%= fuUT.ClientID %>').click()">
           <div class="dz-icon">📂</div>
           <div class="dz-txt">Click or drag &amp; drop</div>
-          <div class="dz-hint">Excel .xlsx · max 50 MB · no header</div>
+          <div class="dz-hint">Excel .xlsx · max 50 MB · has header row</div>
           <asp:FileUpload ID="fuUT" runat="server"
             Style="display:none;position:absolute;width:0;height:0"
             accept=".xlsx" onchange="picked(this,'fnUT')"/>

@@ -12,7 +12,7 @@
             var t = localStorage.getItem('mfg-theme') || 'light';
             var h = document.documentElement;
             h.setAttribute('data-theme', t);
-            h.style.background = t === 'dark' ? '#060c18' : '#0f172a';
+            h.style.background = t === 'dark' ? '#06120c' : '#0a1f15';
         })();
     </script>
 
@@ -20,33 +20,33 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="true" />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" />
 
     <style>
         /* ══ VARIABLES ══ */
         :root {
-            --font:       'DM Sans', sans-serif;
+            --font:       'Plus Jakarta Sans', sans-serif;
             --font-mono:  'JetBrains Mono', monospace;
-            --accent:     #00d4aa;
-            --accent-d:   #00b391;
-            --accent-2:   #0097ff;
+            --accent:     #34d399;
+            --accent-d:   #0f9d63;
+            --accent-2:   #10b981;
 
-            --sb-bg:         #0f172a;
-            --sb-bg2:        #1a2235;
-            --sb-border:     rgba(0,212,170,.15);
-            --sb-text:       #64748b;
-            --sb-text-hover: #e2e8f0;
-            --sb-hover:      rgba(0,212,170,.08);
-            --sb-active:     rgba(0,212,170,.13);
-            --sb-divider:    rgba(0,212,170,.12);
-            --sb-label:      #334155;
+            --sb-bg:         #0a1f15;
+            --sb-bg2:        #0e2a1c;
+            --sb-border:     rgba(52,211,153,.15);
+            --sb-text:       #6e8779;
+            --sb-text-hover: #eafaf2;
+            --sb-hover:      rgba(52,211,153,.08);
+            --sb-active:     rgba(52,211,153,.13);
+            --sb-divider:    rgba(52,211,153,.12);
+            --sb-label:      #3a5044;
             --sb-sub-bg:     rgba(0,0,0,.25);
             --sb-footer-bg:  rgba(0,0,0,.3);
 
-            --tog-bg:    #1e2d45;
-            --tog-knob:  #475569;
-            --tog-knob-on: #00d4aa;
+            --tog-bg:    #15301f;
+            --tog-knob:  #4a6356;
+            --tog-knob-on: #34d399;
 
             --sb-w:  80px;
             --sb-wx: 280px;
@@ -54,9 +54,9 @@
             --r-md:  12px;
         }
         [data-theme="dark"] {
-            --sb-bg:        #060c18;
-            --sb-bg2:       #0a1120;
-            --sb-border:    rgba(0,212,170,.10);
+            --sb-bg:        #06120c;
+            --sb-bg2:       #0a1c12;
+            --sb-border:    rgba(52,211,153,.10);
             --sb-footer-bg: rgba(0,0,0,.4);
         }
 
@@ -89,8 +89,8 @@
             top: 0; right: 0; bottom: 0; width: 1px;
             background: linear-gradient(180deg,
                 transparent 0%,
-                rgba(0,212,170,.35) 30%,
-                rgba(0,151,255,.2) 70%,
+                rgba(52,211,153,.35) 30%,
+                rgba(16,185,129,.2) 70%,
                 transparent 100%);
             pointer-events: none;
         }
@@ -110,18 +110,18 @@
         .sb-header::before {
             content: '';
             position: absolute; top: 0; left: 0; right: 0; height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(0,212,170,.5), transparent);
+            background: linear-gradient(90deg, transparent, rgba(52,211,153,.5), transparent);
         }
         .logo-wrap {
             display: flex; align-items: center; gap: 12px; white-space: nowrap;
         }
         .logo-icon-box {
             width: 40px; height: 40px;
-            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-d) 100%);
             border-radius: var(--r);
             display: flex; align-items: center; justify-content: center;
-            font-size: 19px; color: #0f172a;
-            box-shadow: 0 2px 12px rgba(0,212,170,.35);
+            font-size: 19px; color: #06120c;
+            box-shadow: 0 2px 12px rgba(52,211,153,.35);
             flex-shrink: 0;
             transition: transform .25s;
         }
@@ -149,10 +149,10 @@
             flex: 1; overflow-y: auto; overflow-x: hidden;
             padding: 8px 0;
             scrollbar-width: thin;
-            scrollbar-color: rgba(0,212,170,.2) transparent;
+            scrollbar-color: rgba(52,211,153,.2) transparent;
         }
         .sb-body::-webkit-scrollbar { width: 2px; }
-        .sb-body::-webkit-scrollbar-thumb { background: rgba(0,212,170,.2); border-radius: 4px; }
+        .sb-body::-webkit-scrollbar-thumb { background: rgba(52,211,153,.2); border-radius: 4px; }
 
         /* ══ NAV ITEMS ══ */
         .nav-link {
@@ -234,7 +234,7 @@
         .submenu {
             display: none;
             background: var(--sb-sub-bg);
-            border-left: 2px solid rgba(0,212,170,.2);
+            border-left: 2px solid rgba(52,211,153,.2);
             margin: 0 8px 2px 18px;
             border-radius: 0 0 var(--r) var(--r);
             overflow: hidden;
@@ -301,7 +301,7 @@ font-size: 13px; font-weight: 400;
             pointer-events: none;
         }
         .sidebar:hover .tog-track { opacity: 1; pointer-events: auto; }
-        [data-theme="dark"] .tog-track { background: rgba(0,212,170,.15); }
+        [data-theme="dark"] .tog-track { background: rgba(52,211,153,.15); }
 
         .tog-knob {
             width: 15px; height: 15px;
@@ -319,9 +319,43 @@ font-size: 13px; font-weight: 400;
         /* Tooltip on collapsed */
         .theme-row[title]:not(:hover)::after { content: none; }
 
+        /* ══ LOG OUT BUTTON ══ */
+        .logout-btn {
+            display: flex; align-items: center; gap: 11px;
+            width: 100%;
+            padding: 9px 8px;
+            margin-bottom: 6px;
+            border-radius: var(--r);
+            color: #e8897f;
+            font-family: var(--font);
+            font-size: 13px; font-weight: 500;
+            cursor: pointer; user-select: none;
+            transition: background .18s, color .18s;
+            position: relative;
+        }
+        .logout-btn:hover {
+            background: rgba(229,72,58,.12);
+            color: #ff6b5c;
+        }
+        .logout-btn .nav-icon { color: inherit; }
+        .logout-btn:hover .nav-icon { transform: scale(1.1); }
+        /* keep label hidden until expanded, like the nav items */
+        .logout-btn .nav-text {
+            opacity: 0; transform: translateX(-8px);
+            transition: opacity .22s, transform .22s;
+        }
+        .sidebar:hover .logout-btn .nav-text { opacity: 1; transform: translateX(0); }
+
+        /* thin separator between log out and theme toggle */
+        .footer-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--sb-divider) 50%, transparent);
+            margin: 2px 4px 8px;
+        }
+
         /* ══ SCROLLBAR for entire page ══ */
         ::-webkit-scrollbar { width: 3px; }
-        ::-webkit-scrollbar-thumb { background: rgba(0,212,170,.2); }
+        ::-webkit-scrollbar-thumb { background: rgba(52,211,153,.2); }
     </style>
 
 </head>
@@ -336,7 +370,7 @@ font-size: 13px; font-weight: 400;
                     <div class="logo-wrap" style="margin-left:5px">
                         <div class="logo-icon-box">
                             <img class="logo-icon" src="../Assets/images/sch-logo-white.png" alt="Logo"
-                                 onerror="this.style.display='none';this.parentNode.innerHTML='<i class=\'bi bi-cpu\' style=\'font-size:19px;color:#0f172a;\'></i>'" />
+                                 onerror="this.style.display='none';this.parentNode.innerHTML='<i class=\'bi bi-cpu\' style=\'font-size:19px;color:#06120c;\'></i>'" />
                         </div>
                         <div class="logo-text">
                             <span class="logo-name">Maintenance Platform</span>
@@ -379,18 +413,28 @@ font-size: 13px; font-weight: 400;
                         </a>
                     </li>
 
-                    <li id="liE2ESetting" runat="server">
-                        <a class="nav-link" href="../Pages/ProductLine/e2esetting.aspx" target="mainFrame" data-page="e2esetting">
-                            <span class="nav-icon"><i class="bi bi-list-task"></i></span>
-                            <span class="nav-text">E2E Setting</span>
+                    <!-- Traceability Status -->
+                    <li id="liTraceability" runat="server">
+                        <a class="nav-link" href="javascript:void(0);" id="traceabilityToggle" onclick="toggleSubmenu('traceabilitySubmenu',this)">
+                            <span class="nav-icon"><i class="bi bi-signpost"></i></span>
+                            <span class="nav-text">Traceability</span>
+                            <i class="fas fa-chevron-down nav-chevron"></i>
                         </a>
-                    </li>
+                        <ul class="submenu" id="traceabilitySubmenu">
+                            <li id="liE2ESetting" runat="server">
+                                <a class="nav-link" href="../Pages/ProductLine/e2esetting.aspx" target="mainFrame" data-page="e2esetting">
+                                    <span class="nav-icon"><i class="bi bi-list-task"></i></span>
+                                    <span class="nav-text">E2E Setting</span>
+                                </a>
+                            </li>
 
-                    <li id="liDebugTraceability" runat="server">
-                        <a class="nav-link" href="../Pages/ProductLine/debugtraceability.aspx" target="mainFrame" data-page="debugtraceability">
-                            <span class="nav-icon"><i class="bi bi-bug"></i></span>
-                            <span class="nav-text">Debug Traceability</span>
-                        </a>
+                            <li id="liDebugTraceability" runat="server">
+                                <a class="nav-link" href="../Pages/ProductLine/debugtraceability.aspx" target="mainFrame" data-page="debugtraceability">
+                                    <span class="nav-icon"><i class="bi bi-bug"></i></span>
+                                    <span class="nav-text">Debug Traceability</span>
+                                </a>
+                            </li>
+                        </ul>
                     </li>
 
                     <!-- Equipment Status -->
@@ -403,32 +447,38 @@ font-size: 13px; font-weight: 400;
                         <ul class="submenu" id="equipmentSubmenu">
                             <li id="liEquipment" runat="server">
                                 <a class="nav-link" href="../Pages/Equipment/equipmentlist.aspx" target="mainFrame" data-page="equipment">
-                                    <span class="nav-icon"><i class="bi bi-wrench"></i></span>
+                                    <span class="nav-icon"><i class="bi bi-tablet-landscape"></i></span>
                                     <span class="nav-text">Equipment List</span>
-                                </a>
-                            </li>
-                            <li id="liISDList" runat="server">
-                                <a class="nav-link" href="../Pages/ISDList/isdlist.aspx" target="mainFrame" data-page="isdlist">
-                                    <span class="nav-icon"><i class="fas fa-screwdriver"></i></span>
-                                    <span class="nav-text">ISD List</span>
                                 </a>
                             </li>
                             <li id="liDoorLock" runat="server">
                                 <a class="nav-link" href="../Pages/Equipment/doorlockvisual.aspx" target="mainFrame" data-page="doorlock">
-                                    <span class="nav-icon"><i class="bi bi-wrench-adjustable"></i></span>
-                                    <span class="nav-text">Panel Lock Status</span>
+                                    <span class="nav-icon"><i class="bi bi-door-open"></i></span>
+                                    <span class="nav-text">Panel Door Lock</span>
                                 </a>
                             </li>
                             <li id="liContactorCounter" runat="server">
                                 <a class="nav-link" href="../Pages/Equipment/contactorcounter.aspx" target="mainFrame" data-page="contactorcounter">
-                                    <span class="nav-icon"><i class="bi bi-wrench-adjustable"></i></span>
+                                    <span class="nav-icon"><i class="bi bi-hdd-stack"></i></span>
                                     <span class="nav-text">Contactor Counter</span>
+                                </a>
+                            </li>
+                            <li id="liPreventiveMaintenance" runat="server">
+                                <a class="nav-link" href="../Pages/PM/preventivemaintenance.aspx" target="mainFrame" data-page="preventivemaintenance">
+                                    <span class="nav-icon"><i class="bi bi-journal-check"></i></span>
+                                    <span class="nav-text">Preventive Maintenance</span>
                                 </a>
                             </li>
                             <li id="liPCPerformance" runat="server">
                                 <a class="nav-link" href="../Pages/PCPerformance/pcperformance.aspx" target="mainFrame" data-page="pcperformance">
                                     <span class="nav-icon"><i class="bi bi-cpu"></i></span>
                                     <span class="nav-text">PC Performance</span>
+                                </a>
+                            </li>
+                            <li id="liISDList" runat="server">
+                                <a class="nav-link" href="../Pages/ISDList/isdlist.aspx" target="mainFrame" data-page="isdlist">
+                                    <span class="nav-icon"><i class="fas fa-screwdriver"></i></span>
+                                    <span class="nav-text">ISD List</span>
                                 </a>
                             </li>
                         </ul>
@@ -444,30 +494,23 @@ font-size: 13px; font-weight: 400;
                         <ul class="submenu" id="jigSubmenu">
                             <li id="liJigListddl" runat="server">
                                 <a class="nav-link" href="../Pages/Jig/jiglist.aspx" target="mainFrame" data-page="jiglist">
-                                    <span class="nav-icon"><i class="bi bi-wrench"></i></span>
+                                    <span class="nav-icon"><i class="bi bi-tools"></i></span>
                                     <span class="nav-text">Jig List</span>
                                 </a>
                             </li>
                             <li id="liJigListMTCddl" runat="server">
                                 <a class="nav-link" href="../Pages/Jig/jiglistmtc.aspx" target="mainFrame" data-page="jiglistmtc">
-                                    <span class="nav-icon"><i class="bi bi-wrench-adjustable"></i></span>
+                                    <span class="nav-icon"><i class="bi bi-tools"></i></span>
                                     <span class="nav-text">Jig MTC</span>
                                 </a>
                             </li>
                             <li id="liJigListOPddl" runat="server">
                                 <a class="nav-link" href="../Pages/Jig/jiglistop.aspx" target="mainFrame" data-page="jiglistop">
-                                    <span class="nav-icon"><i class="bi bi-clipboard2-check"></i></span>
+                                    <span class="nav-icon"><i class="bi bi-tools"></i></span>
                                     <span class="nav-text">Jig PRD</span>
                                 </a>
                             </li>
                         </ul>
-                    </li>
-
-                    <li id="liPreventiveMaintenance" runat="server">
-                        <a class="nav-link" href="../Pages/PM/preventivemaintenance.aspx" target="mainFrame" data-page="preventivemaintenance">
-                            <span class="nav-icon"><i class="bi bi-journal-check"></i></span>
-                            <span class="nav-text">Preventive Maintenance</span>
-                        </a>
                     </li>
 
                     <li id="liDBEditor" runat="server">
@@ -501,17 +544,26 @@ font-size: 13px; font-weight: 400;
                         </a>
                     </li>
 
+                    <li id="liMapSetting" runat="server">
+                        <a class="nav-link" href="../Pages/MapSetting/MapSetting.aspx" target="mainFrame" data-page="mapsetting">
+                            <span class="nav-icon"><i class="bi bi-geo-alt"></i></span>
+                            <span class="nav-text">Map Settings</span>
+                        </a>
+                    </li>
+
                     <div class="menu-divider"></div>
 
                 </div><!-- /sb-body -->
 
                 <!-- ══ FOOTER: THEME TOGGLE — single source of truth ══ -->
                 <div class="sb-footer">
-                    <asp:LinkButton ID="btnLogout" runat="server" CssClass="theme-row"
+                    <asp:LinkButton ID="btnLogout" runat="server" CssClass="logout-btn"
                         OnClick="btnLogout_Click" OnClientClick="return confirm('Are you sure you want to logout?');">
                         <span class="nav-icon"><i class="fas fa-sign-out-alt"></i></span>
                         <span class="nav-text">Log Out</span>
                     </asp:LinkButton>
+
+                    <div class="footer-divider"></div>
 
                     <div class="theme-row" onclick="toggleTheme()" id="themeRow" title="Toggle Light / Dark">
                         <div class="theme-icon-wrap" id="themeIconWrap">
@@ -543,7 +595,7 @@ font-size: 13px; font-weight: 400;
         function applyTheme(t) {
             var h = document.documentElement;
             h.setAttribute('data-theme', t);
-            h.style.background = (t === 'dark') ? '#060c18' : '#0f172a';
+            h.style.background = (t === 'dark') ? '#06120c' : '#0a1f15';
             h.style.colorScheme = (t === 'dark') ? 'dark' : 'light';
             localStorage.setItem(THEME_KEY, t);
 

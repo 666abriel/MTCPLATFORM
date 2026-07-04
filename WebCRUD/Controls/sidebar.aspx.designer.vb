@@ -68,6 +68,15 @@ Partial Public Class sidebar1
     Protected WithEvents liLabelSetting As Global.System.Web.UI.HtmlControls.HtmlGenericControl
 
     '''<summary>
+    '''liTraceability control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents liTraceability As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+
+    '''<summary>
     '''liE2ESetting control.
     '''</summary>
     '''<remarks>
@@ -104,15 +113,6 @@ Partial Public Class sidebar1
     Protected WithEvents liEquipment As Global.System.Web.UI.HtmlControls.HtmlGenericControl
 
     '''<summary>
-    '''liISDList control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents liISDList As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
-    '''<summary>
     '''liDoorLock control.
     '''</summary>
     '''<remarks>
@@ -131,6 +131,15 @@ Partial Public Class sidebar1
     Protected WithEvents liContactorCounter As Global.System.Web.UI.HtmlControls.HtmlGenericControl
 
     '''<summary>
+    '''liPreventiveMaintenance control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents liPreventiveMaintenance As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+
+    '''<summary>
     '''liPCPerformance control.
     '''</summary>
     '''<remarks>
@@ -138,6 +147,15 @@ Partial Public Class sidebar1
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents liPCPerformance As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+
+    '''<summary>
+    '''liISDList control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents liISDList As Global.System.Web.UI.HtmlControls.HtmlGenericControl
 
     '''<summary>
     '''liJigDropdown control.
@@ -176,15 +194,6 @@ Partial Public Class sidebar1
     Protected WithEvents liJigListOPddl As Global.System.Web.UI.HtmlControls.HtmlGenericControl
 
     '''<summary>
-    '''liPreventiveMaintenance control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents liPreventiveMaintenance As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
-    '''<summary>
     '''liDBEditor control.
     '''</summary>
     '''<remarks>
@@ -219,6 +228,15 @@ Partial Public Class sidebar1
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents liTabSetting As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+
+    '''<summary>
+    '''liMapSetting control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents liMapSetting As Global.System.Web.UI.HtmlControls.HtmlGenericControl
 
     '''<summary>
     '''btnLogout control.
