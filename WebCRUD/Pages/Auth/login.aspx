@@ -190,7 +190,7 @@
                     </div>
                 </div>
 
-                <div class="badge"><span class="mono"><b>&#9679;</b> BUILD 3.1.1 &middot; STABLE</span></div>
+                <div class="badge"><span class="mono"><b>&#9679;</b> BUILD 3.3.1 &middot; STABLE</span></div>
             </div>
 
             <!-- RIGHT: white login form -->

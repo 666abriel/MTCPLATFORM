@@ -7,8 +7,9 @@
 <title>MTM Master — OEE Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
 <style>
-:root{--ff:'Poppins',sans-serif;--r:10px;--r-sm:6px;--r-lg:14px;--bg0:#07101f;--bg1:#0b1929;--bg2:#0f2033;--bg3:#152840;--b1:rgba(0,200,150,.1);--b2:rgba(0,200,150,.22);--b3:rgba(0,200,150,.4);--t1:#ddeef8;--t2:#7aa8c8;--t3:#3d647e;--t4:#1e3a50;--accent:#00c896;--blue:#0ea5e9;--green:#22c55e;--warn:#f59e0b;--danger:#ef4444;--card-bg:rgba(11,25,41,.96);--card-border:rgba(0,200,150,.13);--hover:rgba(0,200,150,.07);--shadow:0 6px 28px rgba(0,0,0,.45);}
+:root{--ff:'Poppins',sans-serif;--r:10px;--r-sm:6px;--r-lg:14px;--bg0:#07101f;--bg1:#0b1929;--bg2:#0f2033;--bg3:#152840;--b1:rgba(0,200,150,.1);--b2:rgba(0,200,150,.22);--b3:rgba(0,200,150,.4);--t1:#ddeef8;--t2:#7aa8c8;--t3:#3d647e;--t4:#1e3a50;--accent:#00c896;--blue:#0ea5e9;--green:#22c55e;--warn:#f59e0b;--danger:#ef4444;--card-bg:rgba(11,25,41,.96);--card-border:rgba(0,200,150,.13);--hover:rgba(0,200,150,.07);--shadow:0 6px 28px rgba(0,0,0,.45);--bg-dark-hdr: linear-gradient(135deg,#0b2c1c 0%,#114231 52%,#0a2418 100%);}
 [data-theme="light"]{--bg0:#edf1f7;--bg1:#f7fafd;--bg2:#fff;--bg3:#dde8f2;--b1:rgba(0,150,110,.08);--b2:rgba(0,150,110,.2);--b3:rgba(0,150,110,.38);--t1:#0a1e30;--t2:#2a5070;--t3:#6090b0;--t4:#c0d8ea;--accent:#009875;--blue:#0077bb;--green:#16a34a;--warn:#d97706;--danger:#dc2626;--card-bg:#fff;--card-border:rgba(0,150,110,.16);--hover:rgba(0,150,110,.05);--shadow:0 2px 18px rgba(0,60,40,.09);}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 html,body{font-family:var(--ff);font-size:13px;background:var(--bg0);color:var(--t1);min-height:100vh;transition:background .3s,color .3s;}
@@ -106,32 +107,59 @@ tbody td.dim{color:var(--t3);font-size:11px;}
 .modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--card-border);}
 #overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:none;}
 .spinner{border:6px solid rgba(255,255,255,.1);border-top:6px solid var(--accent);border-radius:50%;width:52px;height:52px;animation:spin 1s linear infinite;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);}
+/* ── LS-HERO ── */
+.ls-hero{background:var(--bg-dark-hdr);border-radius:var(--r-lg);padding:14px 22px;
+  border:1px solid rgba(129,140,248,.2);display:flex;align-items:center;
+  justify-content:space-between;gap:16px;flex-wrap:wrap;position:relative;
+  overflow:hidden;margin-bottom:10px}
+.ls-hero::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 55% 110% at 90% 50%,rgba(129,140,248,.08),transparent 70%)}
+.ls-hero-left{display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
+.ls-hero-tag{font-size:9px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
+  color:#a5b4fc;font-family:'JetBrains Mono',monospace}
+.ls-hero-title{font-size:clamp(36px,2.5vw,22px);font-weight:800;color:#fff;
+  letter-spacing:-.5px;line-height:1;margin-top:10px;}
+.ls-hero-title span{background:linear-gradient(90deg,#818cf8,#a78bfa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ls-hero-sub{font-size:11px;color:#64748b;margin-top:3px;font-family:'JetBrains Mono',monospace}
+.ls-hero .breadcrumb-actions{position:relative;z-index:1;display:flex;
+  align-items:center;gap:8px;flex-wrap:wrap}
+.hero-live{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:10px;
+    background:rgba(0,212,170,.1);
+    border:1px solid rgba(0,212,170,.2);
+    border-radius:100px;
+    padding:3px 10px;
+    font-size:11px;
+    font-weight:600;
+    color:var(--accent);
+}
 @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 </style>
 </head>
 <body>
-<iframe src="../../Controls/header.aspx" class="hdr" id="hdrF"></iframe>
-<div class="topbar">
-  <span class="tb-hd">MTM Master Data</span>
-  <nav style="display:flex;gap:4px">
-    <a class="nav-link" href="OEEDailyDash.aspx">Dashboard</a>
-    <a class="nav-link" href="UploadDaily.aspx">Upload</a>
-    <a class="nav-link on" href="MTMDaily.aspx">MTM</a>
-  </nav>
-</div>
+<iframe src="../../Controls/header.aspx" class="hdr" id="hdrF" style="display:none;"></iframe>
+
 <div class="wrap">
+    <!-- LS-HERO -->
+<div class="ls-hero">
+    <div class="ls-hero-left">
+        <div class="ls-hero-tag">Manufacturing · OEE</div>
+        <div class="ls-hero-title">MTM <span>Data</span></div>
+        <div id="dbgHeroTime">Ready</div>
+    </div>
+    <div class="breadcrumb-actions">
+        <a class="nav-link" href="OEEDailyDash.aspx">Dashboard</a>
+        <a class="nav-link" href="UploadDaily.aspx">Upload</a>
+        <a class="nav-link on" href="MTMDaily.aspx">MTM</a>
+    </div>
+</div>
 <form id="fMTM" runat="server" enctype="multipart/form-data">
 
   <asp:Label ID="lblMsg" runat="server" Visible="false"/>
-
-  <div class="page-hd">
-    <div>
-      <h1>MTM Master Data</h1>
-      <p>Direct Man Hours per station per product reference.<br>
-         Used to resolve DMH in Daily_UT and WeeklyUT uploads.</p>
-    </div>
-    <button type="button" class="btn btn-outline" onclick="showAddModal()">+ Add Row</button>
-  </div>
 
   <!-- MISSING DMH PANEL -->
   <asp:Panel ID="pnlMissing" runat="server" Visible="false">
@@ -179,12 +207,12 @@ tbody td.dim{color:var(--t3);font-size:11px;}
 
   <!-- UPLOAD SECTION -->
   <div class="upload-section">
-    <h3>Upload MTM File (Excel)</h3>
-    <div class="hint">
-      <strong>Required columns:</strong> Line &middot; MC &middot; Station Desc &middot; Ref (Product Reference) &middot; UT (DMH)<br>
-      Upload performs an <strong>UPSERT</strong> — new rows are inserted, existing ones updated.
-      DMH in both <strong>Daily_UT</strong> and <strong>WeeklyUT</strong> will be refreshed automatically.
-    </div>
+      <div class="upload-row" style="padding-bottom:5px; align-items: center;">
+        <h3 style="padding-top:8px">Upload MTM File (Excel)</h3>
+        <button type="button" class="btn btn-outline" onclick="showAddModal()">+ Add Row</button>
+      </div>
+    
+    
     <div class="upload-row">
       <div style="flex:1;min-width:220px">
         <div class="drop-zone" id="dzMTM" onclick="document.getElementById('<%= fuMTM.ClientID %>').click()">
@@ -325,6 +353,45 @@ tbody td.dim{color:var(--t3);font-size:11px;}
             catch (e) { }
         });
     });
+    window.addEventListener('message', function (e) {
+
+        if (e.data && e.data.type === 'setUserInfo') {
+
+            var el = document.getElementById('dbgHeroTime');
+
+            if (el) {
+                el.setAttribute('data-user', e.data.user);
+                el.setAttribute('data-role', e.data.role);
+            }
+        }
+
+    });
+    /* ── Hero clock ── */
+    function tickHero() {
+
+        var el = document.getElementById('dbgHeroTime');
+        if (!el) return;
+
+        var n = new Date();
+        var p = function (x) { return String(x).padStart(2, '0'); };
+
+        var time =
+            p(n.getHours()) + ':' +
+            p(n.getMinutes()) + ':' +
+            p(n.getSeconds());
+
+        var user = el.getAttribute('data-user') || '';
+        var role = el.getAttribute('data-role') || '';
+
+        el.innerHTML =
+            '<span class="hero-live">' + time + '</span>' +
+            (user ? ' · <span style="color:#fff;font-size:11px;">' + user + '</span>' : '') +
+            (role ? ' <span style="color:#10b981;font-size:11px;">(' + role + ')</span>' : '');
+    }
+
+    /* start */
+    tickHero();
+    setInterval(tickHero, 1000);
     function picked(inp, id) {
         var el = document.getElementById(id);
         if (el && inp.files[0]) el.textContent = '📎 ' + inp.files[0].name;

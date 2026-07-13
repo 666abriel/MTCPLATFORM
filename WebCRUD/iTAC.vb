@@ -185,42 +185,48 @@ Public Class iTAC
             Dim failCount As Integer = 0
 
             For Each chunk In chunks
-                Dim msFrom As String = GetMillisecond(chunk.Item1)
-                Dim msTo As String = GetMillisecond(chunk.Item2)
+                Try
+                    Dim msFrom As String = GetMillisecondPlain(chunk.Item1)
+                    Dim msTo As String = GetMillisecondPlain(chunk.Item2)
 
-                Dim StatVal1(1) As String
-                StatVal1(0) = "FIRST_PASS_YIELD"
-                StatVal1(1) = "YIELD"
-                Dim Res1(10) As String
-                Dim StatVal2(0) As String : Dim Res2(1000) As String
-                Dim StatVal3(0) As String : Dim Res3(1000) As String
-                Dim StatVal4(0) As String : Dim Res4(1000) As String
-                Dim StatVal5(0) As String : Dim Res5(1000) As String
-                Dim StatVal6(0) As String : Dim Res6(1000) As String
+                    Dim StatVal1(1) As String
+                    StatVal1(0) = "FIRST_PASS_YIELD"
+                    StatVal1(1) = "YIELD"
+                    Dim Res1(10) As String
+                    Dim StatVal2(0) As String : Dim Res2(1000) As String
+                    Dim StatVal3(0) As String : Dim Res3(1000) As String
+                    Dim StatVal4(0) As String : Dim Res4(1000) As String
+                    Dim StatVal5(0) As String : Dim Res5(1000) As String
+                    Dim StatVal6(0) As String : Dim Res6(1000) As String
 
-                Dim res As Integer = imsapi.mdcGetKeyPerformanceIndicators(
-                    sessionContext, stationNumber, msFrom, msTo,
-                    StatVal1, Res1, StatVal2, Res2, StatVal3, Res3,
-                    StatVal4, Res4, StatVal5, Res5, StatVal6, Res6)
+                    Dim res As Integer = imsapi.mdcGetKeyPerformanceIndicators(
+                        sessionContext, stationNumber, msFrom, msTo,
+                        StatVal1, Res1, StatVal2, Res2, StatVal3, Res3,
+                        StatVal4, Res4, StatVal5, Res5, StatVal6, Res6)
 
-                If res = 0 OrElse res = -116 Then
-                    Dim fpy As Double = 0
-                    Dim yld As Double = 0
-                    Double.TryParse(Res1(0), System.Globalization.NumberStyles.Any,
-                                    System.Globalization.CultureInfo.InvariantCulture, fpy)
-                    Double.TryParse(Res1(1), System.Globalization.NumberStyles.Any,
-                                    System.Globalization.CultureInfo.InvariantCulture, yld)
-                    fpySum += fpy
-                    yieldSum += yld
-                    successCount += 1
-                Else
+                    If res = 0 OrElse res = -116 Then
+                        Dim fpy As Double = 0
+                        Dim yld As Double = 0
+                        Double.TryParse(Res1(0), System.Globalization.NumberStyles.Any,
+                                        System.Globalization.CultureInfo.InvariantCulture, fpy)
+                        Double.TryParse(Res1(1), System.Globalization.NumberStyles.Any,
+                                        System.Globalization.CultureInfo.InvariantCulture, yld)
+                        fpySum += fpy
+                        yieldSum += yld
+                        successCount += 1
+                    Else
+                        failCount += 1
+                        LastErrorMessage = "mdcGetKeyPerformanceIndicators=" & res
+                    End If
+                Catch ex As Exception
                     failCount += 1
-                End If
+                    LastErrorMessage = ex.Message
+                End Try
             Next
 
             If successCount = 0 Then
                 LastErrorCode = "-1"
-                LastErrorMessage = "Semua chunk gagal (" & failCount & " chunks)"
+                LastErrorMessage = "Semua chunk gagal (" & failCount & " chunks) — last: " & LastErrorMessage
                 Return False
             End If
 
@@ -285,30 +291,35 @@ Public Class iTAC
                 totalDays += 1
                 Dim dayStart As DateTime = cursor
                 Dim dayEnd As DateTime = If(cursor.Date = endDate, dateTo, cursor.AddDays(1).AddSeconds(-1))
-
-                Dim StatVal1(1) As String
-                StatVal1(0) = "FIRST_PASS_YIELD"
-                StatVal1(1) = "YIELD"
-                Dim Res1(10) As String
-                Dim StatVal2(0) As String : Dim Res2(1000) As String
-                Dim StatVal3(0) As String : Dim Res3(1000) As String
-                Dim StatVal4(0) As String : Dim Res4(1000) As String
-                Dim StatVal5(0) As String : Dim Res5(1000) As String
-                Dim StatVal6(0) As String : Dim Res6(1000) As String
-
-                Dim res As Integer = imsapi.mdcGetKeyPerformanceIndicators(
-                    sessionContext, stationNumber, GetMillisecond(dayStart), GetMillisecond(dayEnd),
-                    StatVal1, Res1, StatVal2, Res2, StatVal3, Res3,
-                    StatVal4, Res4, StatVal5, Res5, StatVal6, Res6)
-
                 Dim item As New DailyFPYData()
                 item.TanggalStr = cursor.ToString("yyyy-MM-dd")
-                If res = 0 OrElse res = -116 Then
-                    Double.TryParse(Res1(0), Globalization.NumberStyles.Any, Globalization.CultureInfo.InvariantCulture, item.FPY)
-                    Double.TryParse(Res1(1), Globalization.NumberStyles.Any, Globalization.CultureInfo.InvariantCulture, item.Yield)
-                    item.HasData = True
-                    successDays += 1
-                End If
+
+                Try
+                    Dim StatVal1(1) As String
+                    StatVal1(0) = "FIRST_PASS_YIELD"
+                    StatVal1(1) = "YIELD"
+                    Dim Res1(10) As String
+                    Dim StatVal2(0) As String : Dim Res2(1000) As String
+                    Dim StatVal3(0) As String : Dim Res3(1000) As String
+                    Dim StatVal4(0) As String : Dim Res4(1000) As String
+                    Dim StatVal5(0) As String : Dim Res5(1000) As String
+                    Dim StatVal6(0) As String : Dim Res6(1000) As String
+
+                    Dim res As Integer = imsapi.mdcGetKeyPerformanceIndicators(
+                        sessionContext, stationNumber, GetMillisecondPlain(dayStart), GetMillisecondPlain(dayEnd),
+                        StatVal1, Res1, StatVal2, Res2, StatVal3, Res3,
+                        StatVal4, Res4, StatVal5, Res5, StatVal6, Res6)
+
+                    If res = 0 OrElse res = -116 Then
+                        Double.TryParse(Res1(0), Globalization.NumberStyles.Any, Globalization.CultureInfo.InvariantCulture, item.FPY)
+                        Double.TryParse(Res1(1), Globalization.NumberStyles.Any, Globalization.CultureInfo.InvariantCulture, item.Yield)
+                        item.HasData = True
+                        successDays += 1
+                    End If
+                Catch
+                    ' skip hari ini, lanjut
+                End Try
+
                 dailyList.Add(item)
                 cursor = cursor.AddDays(1)
             End While
@@ -413,28 +424,44 @@ Public Class iTAC
     Public Function GetWOsForStation(stn As String, dtFrom As DateTime, dtTo As DateTime,
                                       ByRef wos As List(Of String)) As Boolean
         wos = New List(Of String)()
-        Try
-            Dim msFrom As String = CLng(CDate(dtFrom.ToString("yyyy-MM-dd HH:mm:ss")).Subtract(CDate("01-01-1970")).TotalMilliseconds).ToString()
-            Dim filterArr(1) As KeyValue
-            filterArr(0) = New KeyValue("WORKORDER_START_DATE", msFrom)
-            filterArr(1) = New KeyValue("MAX_ROWS", "500")
-            Dim rKeys(1) As String : rKeys(0) = "WORKORDER_NUMBER" : rKeys(1) = "WORKORDER_START_DATE"
-            Dim rVals(5000) As String
-            Dim res As Integer = imsapi.trGetWorkOrderForStation(sessionContext, stn, filterArr, rKeys, rVals)
-            If res = 0 OrElse res = -116 Then
-                Dim i As Integer = 0
-                While i < rVals.Length - 1
-                    If rVals(i) Is Nothing Then Exit While
-                    If Not wos.Contains(rVals(i)) Then wos.Add(rVals(i))
-                    i += 2
-                End While
-            Else
-                LastErrorMessage = "trGetWorkOrderForStation=" & res : Return False
-            End If
-            Return True
-        Catch ex As Exception
-            LastErrorMessage = ex.Message : Return False
-        End Try
+        Dim successCount As Integer = 0, failCount As Integer = 0
+        Const MAX_DAYS As Integer = 7
+        Dim cursor As DateTime = dtFrom
+        While cursor < dtTo
+            Dim chunkEnd As DateTime = cursor.AddDays(MAX_DAYS)
+            If chunkEnd > dtTo Then chunkEnd = dtTo
+            Try
+                Dim msFrom As String = CLng(CDate(cursor.ToString("yyyy-MM-dd HH:mm:ss")).Subtract(CDate("01-01-1970")).TotalMilliseconds).ToString()
+                Dim filterArr(1) As KeyValue
+                filterArr(0) = New KeyValue("WORKORDER_START_DATE", msFrom)
+                filterArr(1) = New KeyValue("MAX_ROWS", "500")
+                Dim rKeys(1) As String : rKeys(0) = "WORKORDER_NUMBER" : rKeys(1) = "WORKORDER_START_DATE"
+                Dim res As Integer
+                Dim loopGuard As Integer = 0
+                Do
+                    Dim rVals(5000) As String
+                    res = imsapi.trGetWorkOrderForStation(sessionContext, stn, filterArr, rKeys, rVals)
+                    If res = 0 OrElse res = 3 OrElse res = -116 Then
+                        Dim i As Integer = 0
+                        While i < rVals.Length - 1
+                            If rVals(i) Is Nothing Then Exit While
+                            If Not wos.Contains(rVals(i)) Then wos.Add(rVals(i))
+                            i += 2
+                        End While
+                    Else
+                        Throw New Exception("trGetWorkOrderForStation=" & res)
+                    End If
+                    loopGuard += 1
+                Loop While res = 3 AndAlso loopGuard < 50
+                successCount += 1
+            Catch ex As Exception
+                failCount += 1
+                LastErrorMessage = ex.Message
+            End Try
+            cursor = chunkEnd
+        End While
+        If successCount = 0 Then Return False
+        Return True
     End Function
 
     Public Function GetSNListForWOs(wos As List(Of String), stn As String, state As Integer,
@@ -494,6 +521,9 @@ Public Class iTAC
                     End If
                     i += 5
                 End While
+            Else
+                LastErrorMessage = "trGetSerialNumberHistoryData=" & r
+                Return False
             End If
             Return True
         Catch ex As Exception

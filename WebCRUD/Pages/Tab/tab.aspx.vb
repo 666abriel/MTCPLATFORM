@@ -198,6 +198,7 @@ Public Class tab
         dt.Rows.Add("preventivemaintenance", "Preventive Maintenance")
         dt.Rows.Add("dbeditor", "Database Editor")
         dt.Rows.Add("oee", "OEE Dashboard")
+        dt.Rows.Add("itaclist", "iTAC List")
         dt.Rows.Add("changepassword", "Change Password")
         dt.Rows.Add("users", "Users")
         dt.Rows.Add("tab", "Tab Settings")        ' dikunci: admin only

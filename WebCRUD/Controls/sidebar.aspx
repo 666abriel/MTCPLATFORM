@@ -399,6 +399,13 @@ font-size: 13px; font-weight: 400;
                         </a>
                     </li>
 
+                    <li id="liiTACList" runat="server">
+                        <a class="nav-link" href="../Pages/iTAC/iTACList.aspx" target="mainFrame" data-page="itaclist">
+                            <span class="nav-icon"><i class="bi bi-view-list"></i></span>
+                            <span class="nav-text">iTAC List</span>
+                        </a>
+                    </li>
+
                     <li id="liProductLine" runat="server">
                         <a class="nav-link" href="../Pages/ProductLine/productline.aspx" target="mainFrame" data-page="productline">
                             <span class="nav-icon"><i class="bi bi-box2"></i></span>

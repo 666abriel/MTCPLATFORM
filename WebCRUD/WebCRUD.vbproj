@@ -324,11 +324,12 @@
     <Content Include="Pages\LabelSetting\labelsetting.aspx" />
     <Content Include="Pages\MaintenanceSchedule\maintenanceschedule.aspx" />
     <Content Include="Pages\MapSetting\MapSetting.aspx" />
-    <Content Include="Pages\OEE-\Dashboard.aspx" />
-    <Content Include="Pages\OEE-\MTM.aspx" />
+    <Content Include="Pages\OEE-\SyncManual.aspx" />
+    <Content Include="Pages\OEE\v1\Dashboard.aspx" />
+    <Content Include="Pages\OEE\v1\MTM.aspx" />
     <Content Include="Pages\OEE-\MTMDaily.aspx" />
     <Content Include="Pages\OEE-\OEEDailyDash.aspx" />
-    <Content Include="Pages\OEE-\Upload.aspx" />
+    <Content Include="Pages\OEE\v1\Upload.aspx" />
     <Content Include="Pages\OEE-\UploadDaily.aspx" />
     <Content Include="Pages\OEE\DashboardOEE.aspx" />
     <Content Include="Pages\OEE\oee.aspx" />
@@ -544,17 +545,25 @@
       <DependentUpon>MapSetting.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
-    <Compile Include="Pages\OEE-\Dashboard.aspx.designer.vb">
+    <Compile Include="Pages\OEE-\SyncManual.aspx.designer.vb">
+      <DependentUpon>SyncManual.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\OEE-\SyncManual.aspx.vb">
+      <DependentUpon>SyncManual.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="App_Code\SyncService.vb" />
+    <Compile Include="Pages\OEE\v1\Dashboard.aspx.designer.vb">
       <DependentUpon>Dashboard.aspx</DependentUpon>
     </Compile>
-    <Compile Include="Pages\OEE-\Dashboard.aspx.vb">
+    <Compile Include="Pages\OEE\v1\Dashboard.aspx.vb">
       <DependentUpon>Dashboard.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
-    <Compile Include="Pages\OEE-\MTM.aspx.designer.vb">
+    <Compile Include="Pages\OEE\v1\MTM.aspx.designer.vb">
       <DependentUpon>MTM.aspx</DependentUpon>
     </Compile>
-    <Compile Include="Pages\OEE-\MTM.aspx.vb">
+    <Compile Include="Pages\OEE\v1\MTM.aspx.vb">
       <DependentUpon>MTM.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
@@ -572,10 +581,10 @@
       <DependentUpon>OEEDailyDash.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
-    <Compile Include="Pages\OEE-\Upload.aspx.designer.vb">
+    <Compile Include="Pages\OEE\v1\Upload.aspx.designer.vb">
       <DependentUpon>Upload.aspx</DependentUpon>
     </Compile>
-    <Compile Include="Pages\OEE-\Upload.aspx.vb">
+    <Compile Include="Pages\OEE\v1\Upload.aspx.vb">
       <DependentUpon>Upload.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
@@ -750,6 +759,7 @@
   <ItemGroup>
     <Folder Include="Assets\fonts\" />
     <Folder Include="Assets\temp\" />
+    <Folder Include="Pages\OEEsync\" />
     <Folder Include="Temp\" />
     <Folder Include="Uploads\JigMaterial\Drawings\" />
     <Folder Include="Uploads\JigMaterial\Pictures\" />

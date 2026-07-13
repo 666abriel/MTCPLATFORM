@@ -266,17 +266,34 @@ Public Class OEEDailyDash
                 {extraCols}
                 o.LineName                     AS line,
                 o.StationDesc                  AS station,
-                ROUND(AVG(ISNULL(o.SPT,0)),3)              AS spt,
-                ROUND(AVG(ISNULL(o.POT,0)),3)              AS pot,
+                ROUND(SUM(ISNULL(o.SPT,0)),3)              AS spt,
+                ROUND(SUM(ISNULL(o.POT,0)),3)              AS pot,
                 ROUND(SUM(ISNULL(o.Downtime,0)),3)         AS dt,
-                ROUND(AVG(ISNULL(o.UPT,0)),3)              AS upt,
-                ROUND(AVG(ISNULL(o.RT,0)),3)               AS rt,
-                ROUND(AVG(ISNULL(o.UT_Good,0)),3)          AS utGood,
-                ROUND(AVG(ISNULL(o.UT_Bad,0)),3)           AS utBad,
-                ROUND(AVG(ISNULL(o.Availability,0))*100,2) AS avail,
-                ROUND(AVG(ISNULL(o.Performance,0))*100,2)  AS perf,
-                ROUND(AVG(ISNULL(o.Quality,0))*100,2)      AS qual,
-                ROUND(AVG(ISNULL(o.OEE,0))*100,2)          AS oee
+                ROUND(SUM(ISNULL(o.UPT,0)),3)              AS upt,
+                ROUND(SUM(ISNULL(o.RT,0)),3)               AS rt,
+                ROUND(SUM(ISNULL(o.UT_Good,0)),3)          AS utGood,
+                ROUND(SUM(ISNULL(o.UT_Bad,0)),3)           AS utBad,
+                
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.SPT,0)) > 0
+                         THEN (SUM(ISNULL(o.UPT,0)) / SUM(ISNULL(o.SPT,0))) * 100
+                    END,2) AS avail,
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.UPT,0)) > 0
+                         THEN (SUM(ISNULL(o.RT,0)) / SUM(ISNULL(o.UPT,0))) * 100
+                    END,2) AS perf,
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.RT,0)) > 0
+                         THEN (SUM(ISNULL(o.UT_Good,0)) / SUM(ISNULL(o.RT,0))) * 100
+                    END,2) AS qual,
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.SPT,0)) > 0
+                         THEN (SUM(ISNULL(o.UT_Good,0)) / SUM(ISNULL(o.SPT,0))) * 100
+                    END,2) AS oee
+
             FROM Daily_OEE o
             WHERE {where} AND o.SPT > 0
             GROUP BY {grp}
@@ -307,14 +324,41 @@ Public Class OEEDailyDash
         Dim grp = PeriodGrp("o", f.Period) & ",o.LineName"
         Dim lbl = PeriodLbl("o", f.Period)
         Dim sql = $"
-            SELECT {lbl} AS lbl, o.LineName AS line,
-                   ROUND(AVG(ISNULL(o.Availability,0))*100,2) AS avail,
-                   ROUND(AVG(ISNULL(o.Performance,0))*100,2)  AS perf,
-                   ROUND(AVG(ISNULL(o.Quality,0))*100,2)      AS qual,
-                   ROUND(AVG(ISNULL(o.OEE,0))*100,2)          AS oee,
-                   MIN(o.TxDate) AS sortDate
-            FROM Daily_OEE o WHERE {where} AND o.SPT>0
-            GROUP BY {grp} ORDER BY sortDate, o.LineName"
+            SELECT
+                {lbl} AS lbl,
+                o.LineName AS line,
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.SPT,0)) > 0
+                         THEN (SUM(ISNULL(o.UPT,0)) / SUM(ISNULL(o.SPT,0))) * 100
+                    END, 2
+                ) AS avail,
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.UPT,0)) > 0
+                         THEN (SUM(ISNULL(o.RT,0)) / SUM(ISNULL(o.UPT,0))) * 100
+                    END, 2
+                ) AS perf,
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.RT,0)) > 0
+                         THEN (SUM(ISNULL(o.UT_Good,0)) / SUM(ISNULL(o.RT,0))) * 100
+                    END, 2
+                ) AS qual,
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.SPT,0)) > 0
+                         THEN (SUM(ISNULL(o.UT_Good,0)) / SUM(ISNULL(o.SPT,0))) * 100
+                    END, 2
+                ) AS oee,
+
+                MIN(o.TxDate) AS sortDate
+
+            FROM Daily_OEE o
+            WHERE {where}
+              AND o.SPT > 0
+            GROUP BY {grp}, o.LineName
+            ORDER BY sortDate, o.LineName;"
 
         Return QueryJSON(conn, sql,
             Sub(cmd)
@@ -333,18 +377,51 @@ Public Class OEEDailyDash
     Private Function LoadLineSummary(conn As SqlConnection, f As FilterSet) As String
         Dim where = DateWhere("o") & LineW("o", f.Line)
         Dim sql = $"
-            SELECT o.LineName AS line,
-                   COUNT(DISTINCT o.StationDesc) AS stations,
-                   MAX(o.TxDate) AS latestDate,
-                   ROUND(AVG(ISNULL(o.Availability,0))*100,2) AS avail,
-                   ROUND(AVG(ISNULL(o.Performance,0))*100,2)  AS perf,
-                   ROUND(AVG(ISNULL(o.Quality,0))*100,2)      AS qual,
-                   ROUND(AVG(ISNULL(o.OEE,0))*100,2)          AS oee,
-                   ROUND(SUM(ISNULL(o.Downtime,0)),3)          AS dt,
-                   ROUND(SUM(ISNULL(o.SPT,0)),3)               AS spt
-            FROM Daily_OEE o WHERE {where} AND o.SPT>0
+            SELECT
+                o.LineName AS line,
+                COUNT(DISTINCT o.StationDesc) AS stations,
+                MAX(o.TxDate) AS latestDate,
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.SPT,0)) > 0
+                         THEN SUM(ISNULL(o.UPT,0)) * 100.0
+                              / SUM(ISNULL(o.SPT,0))
+                    END, 2
+                ) AS avail,
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.UPT,0)) > 0
+                         THEN SUM(ISNULL(o.RT,0)) * 100.0
+                              / SUM(ISNULL(o.UPT,0))
+                    END, 2
+                ) AS perf,
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.RT,0)) > 0
+                         THEN SUM(ISNULL(o.UT_Good,0)) * 100.0
+                              / SUM(ISNULL(o.RT,0))
+                    END, 2
+                ) AS qual,
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.SPT,0)) > 0
+                         THEN SUM(ISNULL(o.UT_Good,0)) * 100.0
+                              / SUM(ISNULL(o.SPT,0))
+                    END, 2
+                ) AS oee,
+
+                ROUND(SUM(ISNULL(o.Downtime,0)), 3) AS dt,
+                ROUND(SUM(ISNULL(o.SPT,0)), 3) AS spt
+
+            FROM Daily_OEE o
+            WHERE {where}
+              AND o.SPT > 0
             GROUP BY o.LineName
-            ORDER BY AVG(ISNULL(o.OEE,0)) DESC"
+            ORDER BY
+                CASE WHEN SUM(ISNULL(o.SPT,0)) > 0
+                     THEN SUM(ISNULL(o.UT_Good,0))
+                          / SUM(ISNULL(o.SPT,0))
+                END DESC;"
 
         Return QueryJSON(conn, sql,
             Sub(cmd)
@@ -559,12 +636,39 @@ Public Class OEEDailyDash
                 COUNT(DISTINCT o.LineName)    AS lineCount,
                 COUNT(DISTINCT o.StationDesc) AS stationCount,
                 COUNT(DISTINCT o.TxDate)      AS dateCnt,
-                ROUND(AVG(ISNULL(o.Availability,0))*100,2) AS avgAvail,
-                ROUND(AVG(ISNULL(o.Performance,0))*100,2)  AS avgPerf,
-                ROUND(AVG(ISNULL(o.Quality,0))*100,2)      AS avgQual,
-                ROUND(AVG(ISNULL(o.OEE,0))*100,2)          AS avgOEE
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.SPT,0)) > 0
+                         THEN SUM(ISNULL(o.UPT,0)) * 100.0
+                              / SUM(ISNULL(o.SPT,0))
+                    END, 2
+                ) AS avgAvail,
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.UPT,0)) > 0
+                         THEN SUM(ISNULL(o.RT,0)) * 100.0
+                              / SUM(ISNULL(o.UPT,0))
+                    END, 2
+                ) AS avgPerf,
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.RT,0)) > 0
+                         THEN SUM(ISNULL(o.UT_Good,0)) * 100.0
+                              / SUM(ISNULL(o.RT,0))
+                    END, 2
+                ) AS avgQual,
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.SPT,0)) > 0
+                         THEN SUM(ISNULL(o.UT_Good,0)) * 100.0
+                              / SUM(ISNULL(o.SPT,0))
+                    END, 2
+                ) AS avgOEE
+
             FROM Daily_OEE o
-            WHERE {DateWhere("o")}{oLnW} AND o.SPT>0"
+            WHERE {DateWhere("o")}
+              {oLnW}
+              AND o.SPT > 0;"
 
         Using cmd As New SqlCommand(sqlOEE, conn)
             AddDateP(cmd, f.DtFrom, f.DtTo) : AddLineP(cmd, f.Line)
@@ -678,20 +782,53 @@ Public Class OEEDailyDash
                 FORMAT(o.TxDate,'dd MMM')      AS shortLabel,
                 o.LineName                     AS line,
                 o.StationDesc                  AS station,
-                ROUND(SUM(ISNULL(o.SPT,0)),    4) AS spt,
-                ROUND(SUM(ISNULL(o.UPT,0)),    4) AS upt,
-                ROUND(SUM(ISNULL(o.Downtime,0)),4) AS dt,
-                ROUND(SUM(ISNULL(o.RT,0)),     4) AS rt,
-                ROUND(SUM(ISNULL(o.UT_Good,0)),4) AS utGood,
-                ROUND(SUM(ISNULL(o.UT_Bad,0)), 4) AS utBad,
-                ROUND(AVG(ISNULL(o.Availability,0))*100, 2) AS avail,
-                ROUND(AVG(ISNULL(o.Performance,0))*100,  2) AS perf,
-                ROUND(AVG(ISNULL(o.Quality,0))*100,      2) AS qual,
-                ROUND(AVG(ISNULL(o.OEE,0))*100,          2) AS oee
+
+                ROUND(SUM(ISNULL(o.SPT,0)),      4) AS spt,
+                ROUND(SUM(ISNULL(o.UPT,0)),      4) AS upt,
+                ROUND(SUM(ISNULL(o.Downtime,0)), 4) AS dt,
+                ROUND(SUM(ISNULL(o.RT,0)),       4) AS rt,
+                ROUND(SUM(ISNULL(o.UT_Good,0)),  4) AS utGood,
+                ROUND(SUM(ISNULL(o.UT_Bad,0)),   4) AS utBad,
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.SPT,0)) > 0
+                         THEN SUM(ISNULL(o.UPT,0)) * 100.0
+                              / SUM(ISNULL(o.SPT,0))
+                    END, 2
+                ) AS avail,
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.UPT,0)) > 0
+                         THEN SUM(ISNULL(o.RT,0)) * 100.0
+                              / SUM(ISNULL(o.UPT,0))
+                    END, 2
+                ) AS perf,
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.RT,0)) > 0
+                         THEN SUM(ISNULL(o.UT_Good,0)) * 100.0
+                              / SUM(ISNULL(o.RT,0))
+                    END, 2
+                ) AS qual,
+
+                ROUND(
+                    CASE WHEN SUM(ISNULL(o.SPT,0)) > 0
+                         THEN SUM(ISNULL(o.UT_Good,0)) * 100.0
+                              / SUM(ISNULL(o.SPT,0))
+                    END, 2
+                ) AS oee
+
             FROM Daily_OEE o
-            WHERE {where} AND o.SPT > 0
-            GROUP BY o.TxDate, o.LineName, o.StationDesc
-            ORDER BY o.TxDate, o.LineName, o.StationDesc"
+            WHERE {where}
+              AND o.SPT > 0
+            GROUP BY
+                o.TxDate,
+                o.LineName,
+                o.StationDesc
+            ORDER BY
+                o.TxDate,
+                o.LineName,
+                o.StationDesc"
 
         Return QueryJSON(conn, sql,
             Sub(cmd)

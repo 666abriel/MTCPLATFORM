@@ -7,6 +7,7 @@
 <title>Upload Daily — OEE Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
 <style>
 /* ─── TOKENS ─── */
 :root{
@@ -17,7 +18,7 @@
   --t1:#ddeef8;--t2:#7aa8c8;--t3:#3d647e;--t4:#1e3a50;
   --accent:#00c896;--blue:#0ea5e9;--green:#22c55e;--warn:#f59e0b;--danger:#ef4444;
   --card-bg:rgba(11,25,41,.96);--card-border:rgba(0,200,150,.13);
-  --hover:rgba(0,200,150,.07);--shadow:0 6px 28px rgba(0,0,0,.45);
+  --hover:rgba(0,200,150,.07);--shadow:0 6px 28px rgba(0,0,0,.45);--bg-dark-hdr: linear-gradient(135deg,#0b2c1c 0%,#114231 52%,#0a2418 100%);
 }
 [data-theme="light"]{
   --bg0:#edf1f7;--bg1:#f7fafd;--bg2:#fff;--bg3:#dde8f2;
@@ -26,6 +27,37 @@
   --accent:#009875;--blue:#0077bb;--green:#16a34a;--warn:#d97706;--danger:#dc2626;
   --card-bg:#fff;--card-border:rgba(0,150,110,.16);
   --hover:rgba(0,150,110,.05);--shadow:0 2px 18px rgba(0,60,40,.09);
+}
+
+/* ── LS-HERO ── */
+.ls-hero{background:var(--bg-dark-hdr);border-radius:var(--r-lg);padding:14px 22px;
+  border:1px solid rgba(129,140,248,.2);display:flex;align-items:center;
+  justify-content:space-between;gap:16px;flex-wrap:wrap;position:relative;
+  overflow:hidden;margin-bottom:10px}
+.ls-hero::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 55% 110% at 90% 50%,rgba(129,140,248,.08),transparent 70%)}
+.ls-hero-left{display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
+.ls-hero-tag{font-size:9px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
+  color:#a5b4fc;font-family:'JetBrains Mono',monospace}
+.ls-hero-title{font-size:clamp(36px,2.5vw,22px);font-weight:800;color:#fff;
+  letter-spacing:-.5px;line-height:1;margin-top:10px;}
+.ls-hero-title span{background:linear-gradient(90deg,#818cf8,#a78bfa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ls-hero-sub{font-size:11px;color:#64748b;margin-top:3px;font-family:'JetBrains Mono',monospace}
+.ls-hero .breadcrumb-actions{position:relative;z-index:1;display:flex;
+  align-items:center;gap:8px;flex-wrap:wrap}
+.hero-live{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:10px;
+    background:rgba(0,212,170,.1);
+    border:1px solid rgba(0,212,170,.2);
+    border-radius:100px;
+    padding:3px 10px;
+    font-size:11px;
+    font-weight:600;
+    color:var(--accent);
 }
 
 /* ─── RESET ─── */
@@ -173,15 +205,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
 </style>
 </head>
 <body>
-<iframe src="../../Controls/header.aspx" class="hdr" id="hdrF"></iframe>
-
-<div class="topbar">
-  <nav style="display:flex;gap:4px;">
-    <a class="nav-link on" href="OEEDailyDash.aspx">Dashboard</a>
-    <a class="nav-link on" href="UploadDaily.aspx">Upload</a>
-    <a class="nav-link" href="MTMDaily.aspx">MTM</a>
-  </nav>
-</div>
+<iframe src="../../Controls/header.aspx" class="hdr" id="hdrF" style="display:none;"></iframe>
 
 <div class="wrap">
 <form id="fMain" runat="server" enctype="multipart/form-data">
@@ -192,11 +216,19 @@ tbody td{padding:7px 12px;color:var(--t2);}
   <asp:HiddenField ID="hfMigFrom"  runat="server"/>
   <asp:HiddenField ID="hfMigTo"    runat="server"/>
 
-  <div class="page-hd">
-    <h1>Daily Data Upload</h1>
-    <p>Upload SPT, UT, and Andon files to populate the Daily_* tables.<br>
-       Data is tagged by the exact date from each file (ShiftDate / CreatedOn / TSDate).</p>
-  </div>
+    <!-- LS-HERO -->
+<div class="ls-hero">
+    <div class="ls-hero-left">
+        <div class="ls-hero-tag">Manufacturing · OEE</div>
+        <div class="ls-hero-title">Upload <span>Data OEE</span></div>
+        <div id="dbgHeroTime">Ready</div>
+    </div>
+    <div class="breadcrumb-actions">
+        <a class="nav-link" href="OEEDailyDash.aspx">Dashboard</a>
+        <a class="nav-link on" href="UploadDaily.aspx">Upload</a>
+        <a class="nav-link" href="MTMDaily.aspx">MTM</a>
+    </div>
+</div>
 
   <asp:Label ID="lblMsg" runat="server" Visible="false"/>
 
@@ -301,7 +333,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
   <!-- CALCULATE OEE -->
   <div class="calc-section">
     <h3>⟳ Calculate OEE for Date Range</h3>
-    <p>Runs <code style="color:var(--accent)">sp_Daily_CalcOEE</code> for every weekday in the selected range.
+    <p style="display :none">Runs <code style="color:var(--accent)">sp_Daily_CalcOEE</code> for every weekday in the selected range.
        Upload SPT, UT, and Andon files first, then calculate.</p>
     <div class="calc-row">
       <div class="calc-field">
@@ -327,7 +359,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
   </div>
 
   <!-- MIGRATE FROM WEEKLY -->
-  <div class="migrate-section">
+  <div class="migrate-section" style="display:none;">
     <h3>⚡ Migrate from Weekly Tables</h3>
     <p>Populates <strong>Daily_SPT</strong>, <strong>Daily_Andon</strong>, and <strong>Daily_UT</strong>
        from existing WeeklySPT / WeeklyAndon / tbl_UnitList records using their exact dates
@@ -398,6 +430,45 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch {}
   });
 });
+    window.addEventListener('message', function (e) {
+
+        if (e.data && e.data.type === 'setUserInfo') {
+
+            var el = document.getElementById('dbgHeroTime');
+
+            if (el) {
+                el.setAttribute('data-user', e.data.user);
+                el.setAttribute('data-role', e.data.role);
+            }
+        }
+
+    });
+    /* ── Hero clock ── */
+    function tickHero() {
+
+        var el = document.getElementById('dbgHeroTime');
+        if (!el) return;
+
+        var n = new Date();
+        var p = function (x) { return String(x).padStart(2, '0'); };
+
+        var time =
+            p(n.getHours()) + ':' +
+            p(n.getMinutes()) + ':' +
+            p(n.getSeconds());
+
+        var user = el.getAttribute('data-user') || '';
+        var role = el.getAttribute('data-role') || '';
+
+        el.innerHTML =
+            '<span class="hero-live">' + time + '</span>' +
+            (user ? ' · <span style="color:#fff;font-size:11px;">' + user + '</span>' : '') +
+            (role ? ' <span style="color:#10b981;font-size:11px;">(' + role + ')</span>' : '');
+    }
+
+    /* start */
+    tickHero();
+    setInterval(tickHero, 1000);
 
 /* ── DATE DEFAULTS ────────────────────────────────────── */
 function initDates() {

@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
 <style>
 :root{
   --ff:'Poppins',sans-serif;--r:10px;--r-sm:6px;--r-lg:14px;
@@ -17,7 +18,7 @@
   --t1:#ddeef8;--t2:#7aa8c8;--t3:#3d647e;--t4:#1e3a50;
   --accent:#00c896;--blue:#0ea5e9;--green:#22c55e;--warn:#f59e0b;--danger:#ef4444;
   --card-bg:rgba(11,25,41,.96);--card-border:rgba(0,200,150,.13);
-  --hover:rgba(0,200,150,.07);--shadow:0 6px 28px rgba(0,0,0,.45);
+  --hover:rgba(0,200,150,.07);--shadow:0 6px 28px rgba(0,0,0,.45);--bg-dark-hdr: linear-gradient(135deg,#0b2c1c 0%,#114231 52%,#0a2418 100%);
 }
 [data-theme="light"]{
   --bg0:#edf1f7;--bg1:#f7fafd;--bg2:#fff;--bg3:#dde8f2;
@@ -33,13 +34,44 @@ a{text-decoration:none;color:inherit;}
 ::-webkit-scrollbar{width:4px;height:4px;}
 ::-webkit-scrollbar-thumb{background:var(--b3);border-radius:4px;}
 .hdr-frame{width:100%;border:none;display:block;height:73px;line-height:0;vertical-align:top;}
-main{padding:0 20px 28px;min-height:calc(100vh - 73px);}
+main{padding:20px 20px 28px;min-height:calc(100vh - 73px);}
 #loadBar{position:fixed;top:0;left:0;height:2px;width:0;z-index:9999;
   background:linear-gradient(90deg,var(--accent),var(--blue));visibility:hidden;}
 
+/* ── LS-HERO ── */
+.ls-hero{background:var(--bg-dark-hdr);border-radius:var(--r-lg);padding:14px 22px;
+  border:1px solid rgba(129,140,248,.2);display:flex;align-items:center;
+  justify-content:space-between;gap:16px;flex-wrap:wrap;position:relative;
+  overflow:hidden;margin-bottom:10px}
+.ls-hero::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 55% 110% at 90% 50%,rgba(129,140,248,.08),transparent 70%)}
+.ls-hero-left{display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
+.ls-hero-tag{font-size:9px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
+  color:#a5b4fc;font-family:'JetBrains Mono',monospace}
+.ls-hero-title{font-size:clamp(36px,2.5vw,22px);font-weight:800;color:#fff;
+  letter-spacing:-.5px;line-height:1;margin-top:10px;}
+.ls-hero-title span{background:linear-gradient(90deg,#818cf8,#a78bfa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ls-hero-sub{font-size:11px;color:#64748b;margin-top:3px;font-family:'JetBrains Mono',monospace}
+.ls-hero .breadcrumb-actions{position:relative;z-index:1;display:flex;
+  align-items:center;gap:8px;flex-wrap:wrap}
+.hero-live{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:10px;
+    background:rgba(0,212,170,.1);
+    border:1px solid rgba(0,212,170,.2);
+    border-radius:100px;
+    padding:3px 10px;
+    font-size:11px;
+    font-weight:600;
+    color:var(--accent);
+}
+
 /* ── TOPBAR ── */
 .topbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;
-  padding:10px 0 6px;border-bottom:1px solid var(--card-border);margin-bottom:2px;}
+  padding:2px 0 6px;border-bottom:1px solid var(--card-border);margin-bottom:2px;}
 .tab{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r-sm);
   cursor:pointer;font-size:12px;font-weight:500;color:var(--t3);transition:all .18s;white-space:nowrap;}
 .tab:hover{background:var(--hover);color:var(--t1);}
@@ -78,13 +110,14 @@ main{padding:0 20px 28px;min-height:calc(100vh - 73px);}
 .page{display:none;animation:fadeUp .22s ease;}
 .page.on{display:block;flex:1;}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.g1{display:grid;gap:14px;margin-bottom:14px;}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px;}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px;}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
 .g21{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px;}
 .g12{display:grid;grid-template-columns:1fr 2fr;gap:14px;margin-bottom:14px;}
 .g8{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;margin-bottom:14px;}
-@media(max-width:920px){.g4,.g3,.g2,.g21,.g12{grid-template-columns:1fr;}}
+@media(max-width:920px){.g4,.g3,.g2,.g21,.g12,.g1 {grid-template-columns:1fr;}}
 
 /* ── CARD ── */
 .card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden;}
@@ -182,7 +215,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
 </style>
 </head>
 <body>
-<iframe src="../../Controls/header.aspx" class="hdr-frame" id="hdrF"></iframe>
+<iframe src="../../Controls/header.aspx" class="hdr-frame" id="hdrF" style="display:none;"></iframe>
 <div id="loadBar"></div>
 <main>
 <form id="fMain" runat="server">
@@ -208,6 +241,18 @@ tbody td{padding:7px 12px;color:var(--t2);}
 <asp:HiddenField ID="hfHoursSummary"    runat="server"/>
 <asp:HiddenField ID="hfWorkstationState" runat="server"/>
 
+<!-- LS-HERO -->
+<div class="ls-hero">
+    <div class="ls-hero-left">
+        <div class="ls-hero-tag">Manufacturing · OEE</div>
+        <div class="ls-hero-title">OEE <span>Dashboard</span></div>
+        <div id="dbgHeroTime">Ready</div>
+    </div>
+    <div class="breadcrumb-actions">
+
+    </div>
+</div>
+    
 <!-- ══════ TOPBAR ══════ -->
 <div class="topbar">
   <div class="tab on" onclick="showPage('overview',this)">📊 Overview</div>
@@ -221,6 +266,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
     <a class="nav-link on" href="OEEDailyDash.aspx">Dashboard</a>
     <a class="nav-link" href="UploadDaily.aspx">Upload</a>
     <a class="nav-link" href="MTMDaily.aspx">MTM</a>
+    <a class="nav-link" href="SyncManual.aspx">Sync</a>
   </div>
 </div>
 
@@ -299,7 +345,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
 <!-- ══════ PAGE: OVERVIEW ══════ -->
 <div class="page on" id="pg-overview">
   <div class="g8" id="kpiGrid"></div>
-  <div class="g21">
+  <div class="g1" style="padding-top:8px">
     <div class="card mb14">
       <div class="card-header">
         <div><div class="card-title">OEE Trend</div><div class="card-sub" id="trendSub">—</div></div>
@@ -307,7 +353,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
       </div>
       <div class="card-body"><div class="ch" style="height:260px"><canvas id="cTrend"></canvas></div></div>
     </div>
-    <div class="card mb14">
+    <div class="card mb14" style="display:none">
       <div class="card-header"><div><div class="card-title">OEE Components</div><div class="card-sub">Average across range</div></div></div>
       <div class="card-body">
         <div class="ch" style="height:145px"><canvas id="cRadar"></canvas></div>
@@ -382,7 +428,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
 
 <!-- ══════ PAGE: ANDON MONITOR ══════ -->
 <div class="page" id="pg-andon">
-  <div class="g8" id="andonKPI"></div>
+  <div class="g4" id="andonKPI"></div>
   <div class="g21">
     <div class="card mb14">
       <div class="card-header"><div><div class="card-title">BD Hours by Line</div><div class="card-sub" id="andonLineSub">—</div></div></div>
@@ -643,6 +689,45 @@ tbody td{padding:7px 12px;color:var(--t2);}
             } catch { }
         });
     });
+    window.addEventListener('message', function (e) {
+
+        if (e.data && e.data.type === 'setUserInfo') {
+
+            var el = document.getElementById('dbgHeroTime');
+
+            if (el) {
+                el.setAttribute('data-user', e.data.user);
+                el.setAttribute('data-role', e.data.role);
+            }
+        }
+
+    });
+    /* ── Hero clock ── */
+    function tickHero() {
+
+        var el = document.getElementById('dbgHeroTime');
+        if (!el) return;
+
+        var n = new Date();
+        var p = function (x) { return String(x).padStart(2, '0'); };
+
+        var time =
+            p(n.getHours()) + ':' +
+            p(n.getMinutes()) + ':' +
+            p(n.getSeconds());
+
+        var user = el.getAttribute('data-user') || '';
+        var role = el.getAttribute('data-role') || '';
+
+        el.innerHTML =
+            '<span class="hero-live">' + time + '</span>' +
+            (user ? ' · <span style="color:#fff;font-size:11px;">' + user + '</span>' : '') +
+            (role ? ' <span style="color:#10b981;font-size:11px;">(' + role + ')</span>' : '');
+    }
+
+    /* start */
+    tickHero();
+    setInterval(tickHero, 1000);
 
     /* ══════════════════════════════════════════════════════
        SMART PERIOD FILTER
