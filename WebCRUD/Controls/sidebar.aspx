@@ -356,6 +356,39 @@ font-size: 13px; font-weight: 400;
         /* ══ SCROLLBAR for entire page ══ */
         ::-webkit-scrollbar { width: 3px; }
         ::-webkit-scrollbar-thumb { background: rgba(52,211,153,.2); }
+
+        /* di dalam .logout-btn */
+        .logout-btn {
+            /* tambah ini */
+            align-items: center;    /* sudah ada, pastikan tidak override */
+            min-height: 38px;       /* ? fix: stabilkan tinggi */
+            flex-shrink: 0;         /* ? fix: jangan collapse */
+        }
+
+        /* Fix icon transform — center vertically */
+        .logout-btn .nav-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-origin: center center;   /* ? ini yang fix vertical shift */
+            transition: color .18s, transform .2s;
+        }
+
+        .logout-btn:hover .nav-icon {
+            transform: scale(1.1);   /* scale dari center, tidak ada vertical move */
+            color: #ff6b5c;
+        }
+
+        .sb-footer {
+            /* tambah */
+            min-width: var(--sb-w);   /* ? prevent footer collapse saat animasi width */
+        }
+
+        .logout-btn .nav-text {
+            /* sudah ada opacity/transform, tambah: */
+            flex-shrink: 0;           /* ? prevent text dari squeezing icon */
+            white-space: nowrap;
+        }
     </style>
 
 </head>
@@ -393,31 +426,58 @@ font-size: 13px; font-weight: 400;
                     <div class="menu-label">Operations</div>
 
                     <li id="liOEE" runat="server">
-                        <a class="nav-link" href="../Pages/OEE-/OEEDailyDash.aspx" target="mainFrame" data-page="oee">
+                        <a class="nav-link" href="../Pages/OEE-/OEEAutoSync.aspx" target="mainFrame" data-page="oee">
                             <span class="nav-icon"><i class="bi bi-graph-up-arrow"></i></span>
                             <span class="nav-text">OEE Dashboard</span>
                         </a>
                     </li>
 
-                    <li id="liiTACList" runat="server">
-                        <a class="nav-link" href="../Pages/iTAC/iTACList.aspx" target="mainFrame" data-page="itaclist">
-                            <span class="nav-icon"><i class="bi bi-view-list"></i></span>
-                            <span class="nav-text">iTAC List</span>
+                    <!-- Production Dashboard -->
+                    <li id="liProductionDashboard" runat="server">
+                        <a class="nav-link" href="javascript:void(0);" id="ProductionDashboardToggle" onclick="toggleSubmenu('ProductionDashboardSubmenu',this)">
+                            <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+                            <span class="nav-text">Production Dashboard</span>
+                            <i class="fas fa-chevron-down nav-chevron"></i>
                         </a>
+                        <ul class="submenu" id="ProductionDashboardSubmenu">
+                            <li id="liiTACList" runat="server">
+                                <a class="nav-link" href="../Pages/iTAC/iTACList.aspx" target="mainFrame" data-page="itaclist">
+                                    <span class="nav-icon"><i class="bi bi-view-list"></i></span>
+                                    <span class="nav-text">iTAC List</span>
+                                </a>
+                            </li>
+
+                            <li id="liProductionProgress" runat="server">
+                                <a class="nav-link" href="../Pages/iTAC/WOProgress.aspx" target="mainFrame" data-page="productionprogress">
+                                    <span class="nav-icon"><i class="bi bi-kanban"></i></span>
+                                    <span class="nav-text">Production Progress</span>
+                                </a>
+                            </li>
+                        </ul>
                     </li>
 
-                    <li id="liProductLine" runat="server">
-                        <a class="nav-link" href="../Pages/ProductLine/productline.aspx" target="mainFrame" data-page="productline">
-                            <span class="nav-icon"><i class="bi bi-box2"></i></span>
-                            <span class="nav-text">Product Line</span>
+                    <!-- Product Setting -->
+                    <li id="liProductSetting" runat="server">
+                        <a class="nav-link" href="javascript:void(0);" id="ProductSettingToggle" onclick="toggleSubmenu('ProductSettingSubmenu',this)">
+                            <span class="nav-icon"><i class="bi bi-sliders"></i></span>
+                            <span class="nav-text">Product Setting</span>
+                            <i class="fas fa-chevron-down nav-chevron"></i>
                         </a>
-                    </li>
+                        <ul class="submenu" id="ProductSettingSubmenu">
+                            <li id="liProductLine" runat="server">
+                                <a class="nav-link" href="../Pages/ProductLine/productline.aspx" target="mainFrame" data-page="productline">
+                                    <span class="nav-icon"><i class="bi bi-box2"></i></span>
+                                    <span class="nav-text">Product Line</span>
+                                </a>
+                            </li>
 
-                    <li id="liLabelSetting" runat="server">
-                        <a class="nav-link" href="../Pages/LabelSetting/labelsetting.aspx" target="mainFrame" data-page="labelsetting">
-                            <span class="nav-icon"><i class="bi bi-sticky"></i></span>
-                            <span class="nav-text">Label Database Editor</span>
-                        </a>
+                            <li id="liLabelSetting" runat="server">
+                                <a class="nav-link" href="../Pages/LabelSetting/labelsetting.aspx" target="mainFrame" data-page="labelsetting">
+                                    <span class="nav-icon"><i class="bi bi-sticky"></i></span>
+                                    <span class="nav-text">Label Database Editor</span>
+                                </a>
+                            </li>
+                        </ul>
                     </li>
 
                     <!-- Traceability Status -->

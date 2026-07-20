@@ -315,6 +315,7 @@
     <Content Include="Pages\Home\home.aspx" />
     <Content Include="Pages\ISDList\isdlist.aspx" />
     <Content Include="Pages\iTAC\iTACList.aspx" />
+    <Content Include="Pages\iTAC\WOProgress.aspx" />
     <Content Include="Pages\Jig\jiglistmtc.aspx" />
     <Content Include="Pages\Jig\jiglistop.aspx" />
     <Content Include="Pages\Jig\jiglist.aspx" />
@@ -324,6 +325,8 @@
     <Content Include="Pages\LabelSetting\labelsetting.aspx" />
     <Content Include="Pages\MaintenanceSchedule\maintenanceschedule.aspx" />
     <Content Include="Pages\MapSetting\MapSetting.aspx" />
+    <Content Include="Pages\OEE-\OEEAutoSync.aspx" />
+    <Content Include="Pages\OEE-\ProductionDash.aspx" />
     <Content Include="Pages\OEE-\SyncManual.aspx" />
     <Content Include="Pages\OEE\v1\Dashboard.aspx" />
     <Content Include="Pages\OEE\v1\MTM.aspx" />
@@ -477,6 +480,13 @@
     </Compile>
     <Compile Include="Pages\iTAC\iTACList.aspx.vb">
       <DependentUpon>iTACList.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Pages\iTAC\WOProgress.aspx.designer.vb">
+      <DependentUpon>WOProgress.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\iTAC\WOProgress.aspx.vb">
+      <DependentUpon>WOProgress.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Pages\Jig\jiglistmtc.aspx.designer.vb">
@@ -543,6 +553,20 @@
     </Compile>
     <Compile Include="Pages\MapSetting\MapSetting.aspx.vb">
       <DependentUpon>MapSetting.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Pages\OEE-\OEEAutoSync.aspx.designer.vb">
+      <DependentUpon>OEEAutoSync.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\OEE-\OEEAutoSync.aspx.vb">
+      <DependentUpon>OEEAutoSync.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Pages\OEE-\ProductionDash.aspx.designer.vb">
+      <DependentUpon>ProductionDash.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\OEE-\ProductionDash.aspx.vb">
+      <DependentUpon>ProductionDash.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Pages\OEE-\SyncManual.aspx.designer.vb">

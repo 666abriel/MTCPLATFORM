@@ -32,11 +32,20 @@ Public Class sidebar1
 
         liHome.Visible = CanAccess("home", levelId)
         liOEE.Visible = CanAccess("oee", levelId)
+
         liiTACList.Visible = CanAccess("itaclist", levelId)
+        liProductionProgress.Visible = CanAccess("productionprogress", levelId)
+        liProductionDashboard.Visible = liiTACList.Visible OrElse
+                                        liProductionProgress.Visible
+
         liProductLine.Visible = CanAccess("productline", levelId)
+        liLabelSetting.Visible = CanAccess("labelsetting", levelId)
+        liProductSetting.Visible = liProductLine.Visible OrElse
+                                    liLabelSetting.Visible
+
         liE2ESetting.Visible = CanAccess("e2esetting", levelId)
         liDebugTraceability.Visible = CanAccess("debugtraceability", levelId)
-        liLabelSetting.Visible = CanAccess("labelsetting", levelId)
+
         liISDList.Visible = CanAccess("isdlist", levelId)
         ' ── Equipment children ─────────────────────────────────────────
         liEquipment.Visible = CanAccess("equipment", levelId)

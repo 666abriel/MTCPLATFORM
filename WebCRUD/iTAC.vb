@@ -242,22 +242,29 @@ Public Class iTAC
         End Try
     End Function
 
-    Public Shared Function GetMillisecond(ByVal dt As DateTime) As String
-        Dim formatted As String = dt.ToString("yyyy-MM-dd HH:mm:ss")
+    Private Const WIB_OFFSET_HOURS As Integer = 7
+
+    ''' dt input diasumsikan WIB (waktu lokal user) — dikonversi ke UTC sebelum dihitung ke epoch ms
+    Public Shared Function GetMillisecond(ByVal dtWib As DateTime) As String
+        Dim dtUtc As DateTime = dtWib.AddHours(-WIB_OFFSET_HOURS)
+        Dim formatted As String = dtUtc.ToString("yyyy-MM-dd HH:mm:ss")
         Dim ms As Double = CDate(formatted).Subtract(CDate("01-01-1970")).TotalMilliseconds
         Dim result As String = ms.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)
         Return result.Replace(".00", "")
     End Function
 
-    Public Shared Function GetMillisecondPlain(ByVal dt As DateTime) As String
-        Dim formatted As String = dt.ToString("yyyy-MM-dd HH:mm:ss")
+    ''' Tanpa koma ribuan — untuk trGetTopFailures/trGetWorkOrderForStation yang expect plain integer
+    Public Shared Function GetMillisecondPlain(ByVal dtWib As DateTime) As String
+        Dim dtUtc As DateTime = dtWib.AddHours(-WIB_OFFSET_HOURS)
+        Dim formatted As String = dtUtc.ToString("yyyy-MM-dd HH:mm:ss")
         Return CLng(CDate(formatted).Subtract(CDate("01-01-1970")).TotalMilliseconds).ToString()
     End Function
 
+    ''' ms dari iTAC adalah epoch UTC — tambah 7 jam untuk tampil sebagai WIB
     Public Shared Function MsToDateTimeStr(ByVal ms As Long) As String
         If ms <= 0 Then Return ""
         Try
-            Return CDate("01-01-1970").AddMilliseconds(ms).ToString("yyyy-MM-dd HH:mm:ss")
+            Return CDate("01-01-1970").AddMilliseconds(ms).AddHours(WIB_OFFSET_HOURS).ToString("yyyy-MM-dd HH:mm:ss")
         Catch
             Return ""
         End Try
@@ -421,47 +428,63 @@ Public Class iTAC
         Public Property BookDateMs As Long
     End Class
 
+    ''' Fetch QUANTITY (target) & WORKORDER_STATE for one specific WO number only.
+    ''' All other WOs returned by the API and all other fields are ignored.
+    Public Function GetWorkOrderInfo(stn As String, woNumber As String, dtFrom As DateTime,
+                                      ByRef state As String, ByRef qty As Integer) As Boolean
+        state = "" : qty = 0
+        Try
+            Dim msFrom As String = GetMillisecondPlain(dtFrom)
+            Dim filterArr(1) As KeyValue
+            filterArr(0) = New KeyValue("WORKORDER_START_DATE", msFrom)
+            filterArr(1) = New KeyValue("MAX_ROWS", "500")
+            Dim rKeys(2) As String
+            rKeys(0) = "WORKORDER_NUMBER" : rKeys(1) = "QUANTITY" : rKeys(2) = "WORKORDER_STATE"
+            Dim res As Integer
+            Dim loopGuard As Integer = 0
+            Do
+                Dim rVals(3000) As String
+                res = imsapi.trGetWorkOrderForStation(sessionContext, stn, filterArr, rKeys, rVals)
+                If res = 0 OrElse res = 3 OrElse res = -116 Then
+                    Dim i As Integer = 0
+                    While i < rVals.Length - 2
+                        If rVals(i) Is Nothing Then Exit While
+                        If rVals(i) = woNumber Then
+                            state = rVals(i + 2)
+                            Integer.TryParse(rVals(i + 1), qty)
+                            Return True
+                        End If
+                        i += 3
+                    End While
+                Else
+                    Return False
+                End If
+                loopGuard += 1
+            Loop While res = 3 AndAlso loopGuard < 50
+            Return False ' WO not found in results
+        Catch ex As Exception
+            LastErrorMessage = ex.Message
+            Return False
+        End Try
+    End Function
+
     Public Function GetWOsForStation(stn As String, dtFrom As DateTime, dtTo As DateTime,
                                       ByRef wos As List(Of String)) As Boolean
         wos = New List(Of String)()
-        Dim successCount As Integer = 0, failCount As Integer = 0
-        Const MAX_DAYS As Integer = 7
-        Dim cursor As DateTime = dtFrom
-        While cursor < dtTo
-            Dim chunkEnd As DateTime = cursor.AddDays(MAX_DAYS)
-            If chunkEnd > dtTo Then chunkEnd = dtTo
-            Try
-                Dim msFrom As String = CLng(CDate(cursor.ToString("yyyy-MM-dd HH:mm:ss")).Subtract(CDate("01-01-1970")).TotalMilliseconds).ToString()
-                Dim filterArr(1) As KeyValue
-                filterArr(0) = New KeyValue("WORKORDER_START_DATE", msFrom)
-                filterArr(1) = New KeyValue("MAX_ROWS", "500")
-                Dim rKeys(1) As String : rKeys(0) = "WORKORDER_NUMBER" : rKeys(1) = "WORKORDER_START_DATE"
-                Dim res As Integer
-                Dim loopGuard As Integer = 0
-                Do
-                    Dim rVals(5000) As String
-                    res = imsapi.trGetWorkOrderForStation(sessionContext, stn, filterArr, rKeys, rVals)
-                    If res = 0 OrElse res = 3 OrElse res = -116 Then
-                        Dim i As Integer = 0
-                        While i < rVals.Length - 1
-                            If rVals(i) Is Nothing Then Exit While
-                            If Not wos.Contains(rVals(i)) Then wos.Add(rVals(i))
-                            i += 2
-                        End While
-                    Else
-                        Throw New Exception("trGetWorkOrderForStation=" & res)
-                    End If
-                    loopGuard += 1
-                Loop While res = 3 AndAlso loopGuard < 50
-                successCount += 1
-            Catch ex As Exception
-                failCount += 1
-                LastErrorMessage = ex.Message
-            End Try
-            cursor = chunkEnd
-        End While
-        If successCount = 0 Then Return False
-        Return True
+        Try
+            Dim records As New List(Of ProductQtyRecord)()
+            If Not GET_ProductQuantity(stn, dtFrom, dtTo, records) Then
+                Return False
+            End If
+            For Each r In records
+                If Not String.IsNullOrEmpty(r.WorkorderNumber) AndAlso Not wos.Contains(r.WorkorderNumber) Then
+                    wos.Add(r.WorkorderNumber)
+                End If
+            Next
+            Return True
+        Catch ex As Exception
+            LastErrorMessage = ex.Message : Return False
+        End Try
     End Function
 
     Public Function GetSNListForWOs(wos As List(Of String), stn As String, state As Integer,
@@ -589,6 +612,92 @@ Public Class iTAC
         Catch ex As Exception
             LastErrorMessage = ex.Message : Return False
         End Try
+    End Function
+
+#End Region
+
+#Region "GET PRODUCT QUANTITY"
+
+    Public Class ProductQtyRecord
+        Public Property PartNumber As String
+        Public Property StationNumber As String
+        Public Property WorkorderNumber As String
+        Public Property WorkorderState As String
+        Public Property QtyPass As Integer
+        Public Property QtyFail As Integer
+        Public Property QtyOpen As Integer
+        Public Property QtyWOFinished As Integer
+        Public Property QtyWOStarted As Integer
+        Public Property QtyWOTotal As Integer
+    End Class
+
+    Public Function GET_ProductQuantity(stationNumber As String, dateFrom As DateTime, dateTo As DateTime,
+                                         ByRef records As List(Of ProductQtyRecord)) As Boolean
+        records = New List(Of ProductQtyRecord)()
+        Try
+            Dim workorderFilters(1) As KeyValue
+            workorderFilters(0) = New KeyValue("DATE_FROM", GetMillisecondPlain(dateFrom))
+            workorderFilters(1) = New KeyValue("DATE_TO", GetMillisecondPlain(dateTo))
+
+            Dim filterDataArray(-1) As KeyValue
+
+            Dim resultKeys(9) As String
+            resultKeys(0) = "PART_NUMBER"
+            resultKeys(1) = "QUANTITY_FAIL"
+            resultKeys(2) = "QUANTITY_OPEN"
+            resultKeys(3) = "QUANTITY_PASS"
+            resultKeys(4) = "QUANTITY_WORKORDER_FINISHED"
+            resultKeys(5) = "QUANTITY_WORKORDER_STARTED"
+            resultKeys(6) = "QUANTITY_WORKORDER_TOTAL"
+            resultKeys(7) = "STATION_NUMBER"
+            resultKeys(8) = "WORKORDER_NUMBER"
+            resultKeys(9) = "WORKORDER_STATE"
+
+            Dim colCount As Integer = resultKeys.Length
+            Dim res As Integer
+            Dim loopGuard As Integer = 0
+            Do
+                Dim resultValues(5000) As String
+                res = imsapi.trGetProductQuantity(sessionContext, stationNumber, 2, 0,
+                                                   workorderFilters, filterDataArray, resultKeys, resultValues)
+
+                If res = 0 OrElse res = 3 OrElse res = -116 Then
+                    Dim idx As Integer = 0
+                    While idx < resultValues.Length - (colCount - 1)
+                        If resultValues(idx) Is Nothing Then Exit While
+                        Dim r As New ProductQtyRecord()
+                        r.PartNumber = resultValues(idx)
+                        r.QtyFail = ToIntSafe(resultValues(idx + 1))
+                        r.QtyOpen = ToIntSafe(resultValues(idx + 2))
+                        r.QtyPass = ToIntSafe(resultValues(idx + 3))
+                        r.QtyWOFinished = ToIntSafe(resultValues(idx + 4))
+                        r.QtyWOStarted = ToIntSafe(resultValues(idx + 5))
+                        r.QtyWOTotal = ToIntSafe(resultValues(idx + 6))
+                        r.StationNumber = resultValues(idx + 7)
+                        r.WorkorderNumber = resultValues(idx + 8)
+                        r.WorkorderState = resultValues(idx + 9)
+                        records.Add(r)
+                        idx += colCount
+                    End While
+                ElseIf loopGuard = 0 Then
+                    LastErrorCode = res.ToString()
+                    LastErrorMessage = "trGetProductQuantity=" & res
+                    Return False
+                End If
+                loopGuard += 1
+            Loop While res = 3 AndAlso loopGuard < 50
+
+            Return True
+        Catch ex As Exception
+            LastErrorMessage = ex.Message
+            Return False
+        End Try
+    End Function
+
+    Private Function ToIntSafe(s As String) As Integer
+        Dim v As Integer
+        Integer.TryParse(s, v)
+        Return v
     End Function
 
 #End Region

@@ -185,6 +185,7 @@ Public Class tab
         dt.Rows.Add("home", "Home")
         dt.Rows.Add("pcperformance", "PC Performance")
         dt.Rows.Add("productline", "Product Line")
+        dt.Rows.Add("productionprogress", "Production Progress")
         dt.Rows.Add("e2esetting", "E2E Setting")
         dt.Rows.Add("debugtraceability", "Debug Traceability")
         dt.Rows.Add("labelsetting", "Label Setting")

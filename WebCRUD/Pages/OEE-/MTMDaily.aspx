@@ -152,8 +152,8 @@ tbody td.dim{color:var(--t3);font-size:11px;}
         <div id="dbgHeroTime">Ready</div>
     </div>
     <div class="breadcrumb-actions">
-        <a class="nav-link" href="OEEDailyDash.aspx">Dashboard</a>
-        <a class="nav-link" href="UploadDaily.aspx">Upload</a>
+        <a class="nav-link" href="OEEAutoSync.aspx">Dashboard</a>
+        <a class="nav-link" style="display:none" href="UploadDaily.aspx">Upload</a>
         <a class="nav-link on" href="MTMDaily.aspx">MTM</a>
     </div>
 </div>

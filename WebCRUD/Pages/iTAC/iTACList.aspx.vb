@@ -1,9 +1,6 @@
 ﻿Imports System.Data.SqlClient
 Imports System.Linq
-Imports System.Net.NetworkInformation
 Imports System.Web.Script.Serialization
-Imports iTextSharp.text.pdf
-Imports Org.BouncyCastle.Asn1.Cmp
 
 Public Class iTACList
     Inherits System.Web.UI.Page
@@ -12,6 +9,7 @@ Public Class iTACList
     Private Const PAGE_SIZE As Integer = 50
 
     Public Property TfLabelsJson As String = "[]"
+    Public Property StatusToastType As String = "inf"
     Public Property TfFPYJson As String = "[]"
     Public Property TfYieldJson As String = "[]"
     Public Property TfHasDataJson As String = "[]"
@@ -98,7 +96,7 @@ Public Class iTACList
 #Region "Get Data"
     Protected Sub btnGet_Click(sender As Object, e As EventArgs)
         Server.ScriptTimeout = 300
-        If ddlStation.SelectedValue = "" Then ShowStatus("Pilih station dulu.", "er") : Return
+        If ddlStation.SelectedValue = "" Then ShowStatus("Please select a station first.", "er") : Return
         Session("UL_Stn") = ddlStation.SelectedValue
         Session("UL_StnDesc") = ddlStation.SelectedItem.Text
         Session("UL_From") = txtFrom.Value & " " & If(txtFromTime.Value = "", "00:00:00", txtFromTime.Value)
@@ -118,6 +116,7 @@ Public Class iTACList
 
     Protected Sub btnMore_Click(sender As Object, e As EventArgs)
         Server.ScriptTimeout = 300
+        pnlTopFailures.Visible = False
         Dim itac As iTAC = GetITAC(Session("UL_Stn").ToString())
         If itac Is Nothing Then Return
         LoadData(CInt(If(Session("UL_Offset"), 0)), False, itac)
@@ -137,16 +136,16 @@ Public Class iTACList
 
             Dim wos As New List(Of String)()
             If Not itac.GetWOsForStation(stn, dtFrom, dtTo, wos) Then
-                ShowStatus("GetWOs gagal: " & itac.LastErrorMessage, "er") : Return
+                ShowStatus("Failed to get work orders: " & itac.LastErrorMessage, "er") : Return
             End If
-            If wos.Count = 0 Then ShowStatus("Tidak ada WO.", "inf") : pnlResult.Visible = False : Return
+            If wos.Count = 0 Then ShowStatus("No work orders found.", "inf") : pnlResult.Visible = False : Return
 
             snList = New List(Of String)()
             snWOs = New List(Of String)()
             If Not itac.GetSNListForWOs(wos, stn, state, snList, snWOs) Then
-                ShowStatus("GetSN gagal: " & itac.LastErrorMessage, "er") : Return
+                ShowStatus("Failed to get serial numbers: " & itac.LastErrorMessage, "er") : Return
             End If
-            If snList.Count = 0 Then ShowStatus("Tidak ada SN.", "inf") : pnlResult.Visible = False : Return
+            If snList.Count = 0 Then ShowStatus("No serial numbers found.", "inf") : pnlResult.Visible = False : Return
 
             Session("UL_SNList") = snList
             Session("UL_WOList") = snWOs
@@ -189,7 +188,7 @@ Public Class iTACList
         btnMore.Visible = (offset + PAGE_SIZE) < snList.Count
         pnlDetail.Visible = False : pnlResult.Visible = True
         If failCount > 0 Then
-            ShowStatus("OK — " & snList.Count & " SN total. (" & failCount & " SN gagal di-fetch, coba Load More lagi)", "er")
+            ShowStatus("OK — " & snList.Count & " SN total. (" & failCount & " SN failed to fetch, try Load More again)", "er")
         Else
             ShowStatus("OK — " & snList.Count & " SN total.", "ok")
         End If
@@ -208,7 +207,7 @@ Public Class iTACList
             pnlKPI.Visible = True
         Else
             pnlKPI.Visible = False
-            ShowStatus(lblStatus.Text & " | KPI gagal: [" & itac.LastErrorCode & "] " & itac.LastErrorMessage, "er")
+            ShowStatus(lblStatus.Text & " | KPI failed: [" & itac.LastErrorCode & "] " & itac.LastErrorMessage, "er")
         End If
     End Sub
 #End Region
@@ -216,6 +215,7 @@ Public Class iTACList
 #Region "Top Failure"
     Protected Sub btnTopFailure_Click(sender As Object, e As EventArgs)
         Server.ScriptTimeout = 300
+        pnlDetail.Visible = False
         If pnlTopFailures.Visible Then
             pnlTopFailures.Visible = False
             Return
@@ -234,13 +234,13 @@ Public Class iTACList
         If itac.GET_FPY_Daily(dtFrom, dtTo, stn, dailyList, chunkInfo) Then
             BuildTrendData(dailyList)
         Else
-            ShowStatus("Trend FPY gagal: " & itac.LastErrorMessage, "er")
+            ShowStatus("FPY trend failed: " & itac.LastErrorMessage, "er")
         End If
 
         ' Pareto
         Dim topFailures As New List(Of iTAC.TopFailureRecord)()
         If Not itac.GET_TopFailures(stn, dtFrom, dtTo, topFailures) Then
-            ShowStatus("Top Failures gagal: " & itac.LastErrorMessage, "er") : Return
+            ShowStatus("Top Failures failed: " & itac.LastErrorMessage, "er") : Return
         End If
         BuildParetoData(topFailures)
 
@@ -277,7 +277,7 @@ Public Class iTACList
     Private Sub BuildParetoData(records As List(Of iTAC.TopFailureRecord))
         If records Is Nothing OrElse records.Count = 0 Then
             ParetoLabelsJson = "[]" : ParetoCountsJson = "[]" : ParetoCumPctJson = "[]"
-            lblParetoCount.Text = "0 jenis failure"
+            lblParetoCount.Text = "0 failure types"
             pnlParetoSection.Visible = False
             rptTopFailures.DataSource = Nothing : rptTopFailures.DataBind()
             Return
@@ -315,7 +315,7 @@ Public Class iTACList
         ParetoCumPctJson = ser.Serialize(cumPct)
 
         rptTopFailures.DataSource = tableData : rptTopFailures.DataBind()
-        lblParetoCount.Text = sorted.Count & " jenis failure | total: " & total & " kejadian"
+        lblParetoCount.Text = sorted.Count & " failure types | total: " & total & " occurrences"
         pnlParetoSection.Visible = True
 
         Session("ParetoTable") = tableData
@@ -329,6 +329,7 @@ Public Class iTACList
 #Region "Detail"
     Protected Sub rptList_ItemCommand(source As Object, e As Web.UI.WebControls.RepeaterCommandEventArgs)
         If e.CommandName <> "Detail" Then Return
+        pnlTopFailures.Visible = False
         Dim sn As String = e.CommandArgument.ToString()
         Dim stn As String = Session("UL_Stn").ToString()
         Dim itac As iTAC = GetITAC(stn)
@@ -367,7 +368,7 @@ Public Class iTACList
         Dim firstOnly As Boolean = CBool(Session("UL_First"))
         Dim snList As List(Of String) = TryCast(Session("UL_SNList"), List(Of String))
         Dim snWOs As List(Of String) = TryCast(Session("UL_WOList"), List(Of String))
-        If snList Is Nothing OrElse snList.Count = 0 Then ShowStatus("Tidak ada data untuk export.", "er") : Return
+        If snList Is Nothing OrElse snList.Count = 0 Then ShowStatus("No data to export.", "er") : Return
 
         Dim itac As iTAC = GetITAC(stn)
         If itac Is Nothing Then Return
@@ -406,9 +407,9 @@ Public Class iTACList
 #Region "Helpers"
     Private Function GetITAC(stn As String) As iTAC
         Dim itac As New iTAC()
-        If Not itac.ITAC_Init() Then ShowStatus("Init gagal: " & itac.LastErrorMessage, "er") : Return Nothing
+        If Not itac.ITAC_Init() Then ShowStatus("Init failed: " & itac.LastErrorMessage, "er") : Return Nothing
         itac.Station_Number = stn
-        If Not itac.ITAC_Station_Login() Then ShowStatus("Login gagal: " & itac.LastErrorMessage, "er") : Return Nothing
+        If Not itac.ITAC_Station_Login() Then ShowStatus("Login failed: " & itac.LastErrorMessage, "er") : Return Nothing
         Return itac
     End Function
 
@@ -416,6 +417,7 @@ Public Class iTACList
         lblStatus.Text = msg
         divStatus.Attributes("class") = "sts " & css
         pnlStatus.Visible = True
+        StatusToastType = css
     End Sub
 #End Region
 
