@@ -450,7 +450,7 @@
                         <span style="font-size:11px;font-weight:500;color:var(--tx-muted);" id="oeeStatLines"></span>
                         <span style="font-size:11px;font-weight:700;color:var(--accent);" id="oeeStatAvg"></span>
                     </div>
-                    <a href="../OEE-/OEEDailyDash.aspx" target="mainFrame" class="card-link">
+                    <a href="../OEE-/OEEAutoSync.aspx" target="mainFrame" class="card-link">
                         Full Dashboard <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
@@ -484,7 +484,7 @@
                         Top Breakdowns
                         <span class="range-badge" id="andonRangeBadge">—</span>
                     </div>
-                    <a href="../OEE-/OEEDailyDash.aspx" target="mainFrame" class="card-link">
+                    <a href="../OEE-/OEEAutoSync.aspx" target="mainFrame" class="card-link">
                         Andon <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
@@ -555,7 +555,7 @@
                     <div class="card-hdr-title"><i class="bi bi-lightning-fill"></i> Quick Access</div>
                 </div>
                 <div class="quick-list" style="overflow-y:auto;flex:1;padding:6px 4px;">
-                    <a class="q-link" href="../OEE-/OEEDailyDash.aspx" target="mainFrame">
+                    <a class="q-link" href="../OEE-/OEEAutoSync.aspx" target="mainFrame">
                         <i class="bi bi-graph-up-arrow" style="color:var(--accent);"></i> OEE Daily Dashboard
                     </a>
                     <a class="q-link" href="../ISDList/isdlist.aspx" target="mainFrame">

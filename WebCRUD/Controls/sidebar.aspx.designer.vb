@@ -41,15 +41,6 @@ Partial Public Class sidebar1
     Protected WithEvents liHome As Global.System.Web.UI.HtmlControls.HtmlGenericControl
 
     '''<summary>
-    '''liOEE control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents liOEE As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
-    '''<summary>
     '''liProductionDashboard control.
     '''</summary>
     '''<remarks>
@@ -57,6 +48,15 @@ Partial Public Class sidebar1
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents liProductionDashboard As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+
+    '''<summary>
+    '''liOEE control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents liOEE As Global.System.Web.UI.HtmlControls.HtmlGenericControl
 
     '''<summary>
     '''liiTACList control.

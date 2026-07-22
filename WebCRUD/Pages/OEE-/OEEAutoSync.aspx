@@ -2,217 +2,16 @@
 <!DOCTYPE html>
 <html lang="en" id="htmlRoot" data-theme="dark">
 <head runat="server">
-<script>(function () { var t = localStorage.getItem('mfg-theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); document.documentElement.style.background = t === 'dark' ? '#07101f' : '#edf1f7'; })();</script>
+<script>(function () { var t = localStorage.getItem('mfg-theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); document.documentElement.style.background = t === 'dark' ? '#0a0a0a' : '#edf1f7'; })();</script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>OEE Daily Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../../Assets/css/mfg-theme.css"/>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<style>
-:root{
-  --ff:'Poppins',sans-serif;--r:10px;--r-sm:6px;--r-lg:14px;
-  --bg0:#07101f;--bg1:#0b1929;--bg2:#0f2033;--bg3:#152840;
-  --b1:rgba(0,200,150,.1);--b2:rgba(0,200,150,.22);--b3:rgba(0,200,150,.4);
-  --t1:#ddeef8;--t2:#7aa8c8;--t3:#3d647e;--t4:#1e3a50;
-  --accent:#00c896;--blue:#0ea5e9;--green:#22c55e;--warn:#f59e0b;--danger:#ef4444;
-  --card-bg:rgba(11,25,41,.96);--card-border:rgba(0,200,150,.13);
-  --hover:rgba(0,200,150,.07);--shadow:0 6px 28px rgba(0,0,0,.45);--bg-dark-hdr: linear-gradient(135deg,#0b2c1c 0%,#114231 52%,#0a2418 100%);
-}
-[data-theme="light"]{
-  --bg0:#edf1f7;--bg1:#f7fafd;--bg2:#fff;--bg3:#dde8f2;
-  --b1:rgba(0,150,110,.08);--b2:rgba(0,150,110,.2);--b3:rgba(0,150,110,.38);
-  --t1:#0a1e30;--t2:#2a5070;--t3:#6090b0;--t4:#c0d8ea;
-  --accent:#009875;--blue:#0077bb;--green:#16a34a;--warn:#d97706;--danger:#dc2626;
-  --card-bg:#fff;--card-border:rgba(0,150,110,.16);
-  --hover:rgba(0,150,110,.05);--shadow:0 2px 18px rgba(0,60,40,.09);
-}
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
-html,body{height:100%;font-family:var(--ff);background:var(--bg0);color:var(--t1);font-size:13px;transition:background .3s,color .3s;}
-a{text-decoration:none;color:inherit;}
-::-webkit-scrollbar{width:4px;height:4px;}
-::-webkit-scrollbar-thumb{background:var(--b3);border-radius:4px;}
-.hdr-frame{width:100%;border:none;display:block;height:73px;line-height:0;vertical-align:top;}
-main{padding:20px 20px 28px;min-height:calc(100vh - 73px);}
-#loadBar{position:fixed;top:0;left:0;height:2px;width:0;z-index:9999;
-  background:linear-gradient(90deg,var(--accent),var(--blue));visibility:hidden;}
-
-/* -- LS-HERO -- */
-.ls-hero{background:var(--bg-dark-hdr);border-radius:var(--r-lg);padding:14px 22px;
-  border:1px solid rgba(129,140,248,.2);display:flex;align-items:center;
-  justify-content:space-between;gap:16px;flex-wrap:wrap;position:relative;
-  overflow:hidden;margin-bottom:10px}
-.ls-hero::before{content:'';position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse 55% 110% at 90% 50%,rgba(129,140,248,.08),transparent 70%)}
-.ls-hero-left{display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
-.ls-hero-tag{font-size:9px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
-  color:#a5b4fc;font-family:'JetBrains Mono',monospace}
-.ls-hero-title{font-size:clamp(36px,2.5vw,22px);font-weight:800;color:#fff;
-  letter-spacing:-.5px;line-height:1;margin-top:10px;}
-.ls-hero-title span{background:linear-gradient(90deg,#818cf8,#a78bfa);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.ls-hero-sub{font-size:11px;color:#64748b;margin-top:3px;font-family:'JetBrains Mono',monospace}
-.ls-hero .breadcrumb-actions{position:relative;z-index:1;display:flex;
-  align-items:center;gap:8px;flex-wrap:wrap}
-.hero-live{
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    margin-top:10px;
-    background:rgba(0,212,170,.1);
-    border:1px solid rgba(0,212,170,.2);
-    border-radius:100px;
-    padding:3px 10px;
-    font-size:11px;
-    font-weight:600;
-    color:var(--accent);
-}
-.hero-meta{position:absolute;right:16px;bottom:10px;z-index:1;font-size:11px;color:#64748b;
-  font-family:'JetBrains Mono',monospace;text-align:right;}
-
-/* ?? TOPBAR ?? */
-.topbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;
-  padding:6px 5px 6px;border-bottom:1px solid var(--card-border);margin-bottom:16px;}
-.tab{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r-sm);
-  cursor:pointer;font-size:12px;font-weight:500;color:var(--t3);transition:all .18s;white-space:nowrap;}
-.tab:hover{background:var(--hover);color:var(--t1);}
-.tab.on{background:var(--bg3);color:var(--accent);font-weight:600;}
-.tb-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
-.nav-link{padding:6px 12px;border-radius:var(--r-sm);font-size:11.5px;color:var(--t3);transition:all .18s;}
-.nav-link:hover{background:var(--hover);color:var(--t1);}
-.nav-link.on{background:var(--bg3);color:var(--accent);font-weight:600;}
-
-/* ?? FILTER BAR ?? */
-.fbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-  padding:4px 5px 8px;border-bottom:1px solid var(--card-border);margin-bottom:2px;min-height:50px;}
-.fb-lbl{font-size:10px;font-weight:600;color:var(--t3);letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;}
-.fb-sep{width:1px;height:22px;background:var(--card-border);flex-shrink:0;}
-.pills{display:flex;gap:3px;background:var(--bg1);border-radius:8px;padding:3px;}
-.pill{padding:5px 12px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:500;
-  color:var(--t3);transition:all .18s;white-space:nowrap;user-select:none;}
-.pill.on{background:var(--accent);color:#fff;font-weight:600;}
-.pill:not(.on):hover{background:var(--hover);color:var(--t1);}
-.inp-date,.inp-sm{padding:5px 8px;border:1px solid var(--b2);border-radius:var(--r-sm);
-  background:var(--bg2);color:var(--t1);font-size:12px;font-family:var(--ff);outline:none;cursor:pointer;}
-.inp-date{width:136px;}
-.inp-sm{width:52px;text-align:center;}
-.inp-date:focus,.inp-sm:focus,.fsel:focus{border-color:var(--accent);}
-.fsel{padding:5px 8px;border:1px solid var(--b2);border-radius:var(--r-sm);
-  background:var(--bg2);color:var(--t1);font-size:12px;font-family:var(--ff);outline:none;cursor:pointer;min-width:80px;}
-.farr{font-size:12px;color:var(--t3);flex-shrink:0;}
-.btn-ref{padding:5px 14px;border-radius:var(--r-sm);background:var(--bg3);color:var(--accent);
-  font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--b2);transition:all .18s;white-space:nowrap;}
-.btn-ref:hover{background:var(--accent);color:#fff;}
-.meta-lbl{font-size:11px;color:var(--t3);}
-/* Period filter section labels */
-.fpill-lbl{font-size:10px;font-weight:600;background:rgba(0,200,150,.1);
-  color:var(--accent);padding:2px 7px;border-radius:4px;white-space:nowrap;}
-
-/* ?? PAGES ?? */
-.page{display:none;animation:fadeUp .22s ease;}
-.page.on{display:block;}
-@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px;}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px;}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
-.g21{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px;}
-.g12{display:grid;grid-template-columns:1fr 2fr;gap:14px;margin-bottom:14px;}
-.g8{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;margin-bottom:14px;}
-@media(max-width:920px){.g4,.g3,.g2,.g21,.g12{grid-template-columns:1fr;}}
-
-/* ?? CARD ?? */
-.card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden;}
-.card-header{display:flex;align-items:flex-start;justify-content:space-between;padding:14px 18px 10px;gap:10px;}
-.card-title{font-size:13px;font-weight:600;color:var(--t1);}
-.card-sub{font-size:11px;color:var(--t3);margin-top:2px;}
-.card-body{padding:6px 18px 16px;}
-.card-body-0{padding:0;}
-.mb14{margin-bottom:14px;}
-
-/* ?? KPI ?? */
-.kpi{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--r-lg);
-  padding:16px 18px 14px;border-left:3px solid var(--kc,var(--accent));position:relative;overflow:hidden;
-  transition:transform .18s,box-shadow .18s;}
-.kpi:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(0,0,0,.32);}
-.kpi::before{content:'';position:absolute;top:-20px;right:-20px;width:90px;height:90px;
-  background:radial-gradient(circle at 70% 30%,var(--kc,var(--accent)) 0%,transparent 65%);opacity:.08;}
-.kpi-icon{font-size:18px;margin-bottom:8px;display:block;}
-.kpi-lbl{font-size:10px;font-weight:600;color:var(--t3);letter-spacing:.5px;text-transform:uppercase;}
-.kpi-val{font-size:26px;font-weight:700;color:var(--t1);margin:4px 0;line-height:1.1;}
-.kpi-track{height:3px;background:var(--bg3);border-radius:2px;margin:6px 0;}
-.kpi-fill{height:100%;border-radius:2px;background:var(--kc,var(--accent));transition:width .7s cubic-bezier(.4,0,.2,1);}
-.kpi-hint{font-size:10px;color:var(--t3);}
-
-/* ?? GAUGE LIST ?? */
-.gauges{display:flex;flex-direction:column;gap:9px;}
-.g-row{display:flex;align-items:center;gap:10px;}
-.g-lbl{font-size:11px;color:var(--t2);width:86px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;}
-.g-outer{flex:1;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;}
-.g-inner{height:100%;border-radius:3px;transition:width .6s cubic-bezier(.4,0,.2,1);}
-.g-pct{font-size:11.5px;font-weight:600;width:46px;text-align:right;flex-shrink:0;}
-.ch{position:relative;width:100%;}
-
-/* ?? TABLES ?? */
-.tbl-wrap{overflow-x:auto;max-height:420px;overflow-y:auto;}
-.tbl-sm{overflow-y:auto;max-height:280px;}
-table{width:100%;border-collapse:collapse;font-size:12px;}
-thead th{position:sticky;top:0;z-index:2;background:var(--bg1);color:var(--t3);
-  font-size:10px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;
-  padding:8px 12px;border-bottom:1px solid var(--card-border);white-space:nowrap;}
-tbody tr{border-bottom:1px solid rgba(0,200,150,.04);transition:background .12s;}
-tbody tr:hover{background:var(--hover);}
-tbody td{padding:7px 12px;color:var(--t2);}
-.hi{color:var(--t1)!important;font-weight:500;}.dim{color:var(--t3)!important;font-size:11px;}
-.tr,.thr{text-align:right;}
-.mono{text-align:right;font-family:'Courier New',monospace;font-size:11.5px;color:var(--t1);}
-
-/* ?? BADGES ?? */
-.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:600;}
-.b-teal{background:rgba(0,200,150,.14);color:var(--accent);}
-.b-blue{background:rgba(14,165,233,.14);color:var(--blue);}
-.b-grn{background:rgba(34,197,94,.14);color:var(--green);}
-.b-warn{background:rgba(245,158,11,.14);color:var(--warn);}
-.b-red{background:rgba(239,68,68,.14);color:var(--danger);}
-
-/* ?? PROGRESS ?? */
-.prog{display:flex;align-items:center;gap:6px;}
-.prog-bar{flex:1;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;}
-.prog-fill{height:100%;border-radius:3px;}
-.prog-pct{font-size:10px;width:32px;text-align:right;color:var(--t3);}
-.hm{display:inline-block;padding:3px 7px;border-radius:5px;font-size:11px;font-weight:600;min-width:40px;text-align:center;}
-.hm0{color:var(--t4);}.hm-lo{background:rgba(0,200,150,.12);color:var(--accent);}
-.hm-md{background:rgba(245,158,11,.15);color:var(--warn);}.hm-hi{background:rgba(239,68,68,.17);color:var(--danger);}
-
-/* ?? LOCAL FILTER ?? */
-.lfrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
-.legend{display:flex;flex-wrap:wrap;gap:12px;}
-.leg-i{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t2);}
-.leg-dot{width:8px;height:8px;border-radius:50%;}
-.empty{text-align:center;padding:40px;color:var(--t3);}
-.empty-icon{font-size:38px;margin-bottom:10px;}
-
-/* ?? HOURS PAGE GAUGES ?? */
-.h-gauge-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--r-lg);
-  padding:14px 10px;text-align:center;}
-.h-gauge-lbl{font-size:11px;font-weight:600;color:var(--t3);margin-bottom:6px;letter-spacing:.3px;}
-.h-gauge-ctr{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  font-size:16px;font-weight:700;pointer-events:none;line-height:1;}
-.h-gauge-hint{font-size:9px;color:var(--t3);margin-top:4px;}
-.hours-grid{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:start;}
-@media(max-width:860px){.hours-grid{grid-template-columns:1fr;}}
-
-/* ?? NOTIF ?? */
-.notif{position:fixed;bottom:20px;right:20px;padding:10px 18px;border-radius:var(--r);
-  background:var(--bg2);color:var(--t1);border:1px solid var(--card-border);
-  box-shadow:var(--shadow);font-size:12px;transform:translateY(20px);opacity:0;
-  transition:all .25s;z-index:9999;max-width:360px;}
-.notif.show{transform:none;opacity:1;}
-.n-info{border-left:3px solid var(--blue);}
-.n-ok{border-left:3px solid var(--accent);}
-.n-err{border-left:3px solid var(--danger);}
-</style>
 </head>
-<body>
+<body class="mfg-oee">
 <iframe src="../../Controls/header.aspx" class="hdr-frame" id="hdrF" style="display:none"></iframe>
 <div id="loadBar"></div>
 <main>
@@ -226,6 +25,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
 <!-- STATE -->
 <asp:HiddenField ID="hfActivePage" runat="server" Value="overview"/>
 <asp:HiddenField ID="hfPeriod"     runat="server" Value="daily"/>
+    <asp:HiddenField ID="hfActivePill" runat="server" Value="daily"/>
 <asp:HiddenField ID="hfDateFrom"   runat="server"/>
 <asp:HiddenField ID="hfDateTo"     runat="server"/>
 <!-- DATA -->
@@ -260,14 +60,25 @@ tbody td{padding:7px 12px;color:var(--t2);}
 <!-- ?????? SMART FILTER BAR ?????? -->
 <div class="fbar">
 
+    <!-- Quick range presets -->
+<div style="display:flex;align-items:center;gap:6px">
+  <span class="fb-lbl">Quick</span>
+  <div class="pills">
+    <div class="pill" data-pill="1d" onclick="quickRange('1d',this)">Day Now</div>
+    <div class="pill" data-pill="1w" onclick="quickRange('1w',this)">Week Now</div>
+    <div class="pill" data-pill="1m" onclick="quickRange('1m',this)">Month Now</div>
+    <div class="pill" data-pill="1y" onclick="quickRange('1y',this)">Year Now</div>
+  </div>
+</div>
+
   <!-- Period pills -->
   <div style="display:flex;align-items:center;gap:6px">
     <span class="fb-lbl">Period</span>
     <div class="pills">
-      <div class="pill on"  onclick="setPeriod('daily',this)">Daily</div>
-      <div class="pill"     onclick="setPeriod('weekly',this)">Weekly</div>
-      <div class="pill"     onclick="setPeriod('monthly',this)">Monthly</div>
-      <div class="pill"     onclick="setPeriod('yearly',this)">Yearly</div>
+      <div class="pill on"  data-pill="daily"   onclick="setPeriod('daily',this)">Daily</div>
+      <div class="pill"     data-pill="weekly"  onclick="setPeriod('weekly',this)">Weekly</div>
+      <div class="pill"     data-pill="monthly" onclick="setPeriod('monthly',this)">Monthly</div>
+      <div class="pill"     data-pill="yearly"  onclick="setPeriod('yearly',this)">Yearly</div>
     </div>
   </div>
 
@@ -343,8 +154,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
 <div class="tab"    onclick="showPage('station',this)">&#127981; Station Detail</div>
 <div class="tab"    onclick="showPage('andon',this)">&#9889; Andon Monitor</div>
 <div class="tab"    onclick="showPage('issue',this)">&#128269; Issue Analysis</div>
-<div class="tab"    onclick="showPage('matrix',this)">&#128203; Issue Matrix</div>
-<div class="tab"    onclick="showPage('incident',this)">&#128680; Top Incidents</div>
+<div class="tab"    onclick="showPage('matrix',this)">&#128203; Issue Matrix &amp; Incidents</div>
   <div class="tb-right">
     <a class="nav-link on" href="OEEDailyDash.aspx">Dashboard</a>
     <a class="nav-link" style="display:none" href="UploadDaily.aspx">Upload</a>
@@ -374,8 +184,8 @@ tbody td{padding:7px 12px;color:var(--t2);}
 </div>
   <div class="g12">
     <div class="card mb14">
-      <div class="card-header"><div><div class="card-title">Downtime by Line</div><div class="card-sub">Total BD hours · top 14</div></div></div>
-      <div class="card-body"><div class="ch" style="height:220px"><canvas id="cDtLine"></canvas></div></div>
+      <div class="card-header"><div><div class="card-title">BD Hours by Line</div><div class="card-sub">Click bar for issue breakdown</div></div></div>
+      <div class="card-body"><div class="ch" style="height:180px"><canvas id="cBdLineOv"></canvas></div></div>
     </div>
     <div class="card mb14">
       <div class="card-header"><div><div class="card-title">Line Summary</div><div class="card-sub" id="lineSummSub">—</div></div></div>
@@ -385,19 +195,36 @@ tbody td{padding:7px 12px;color:var(--t2);}
       </div>
     </div>
   </div>
+    <div class="card mb14" id="ovLineDrillCard" style="display:none">
+  <div class="card-header">
+    <div><div class="card-title">Issue Breakdown: <span id="ovLineDrillTitle"></span></div><div class="card-sub" id="ovLineDrillSub"></div></div>
+    <button type="button" onclick="clearLineDrill('ov')"
+      style="font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--b2);background:transparent;color:var(--t2);cursor:pointer">&#10005; Clear</button>
+  </div>
+  <div class="card-body"><div class="ch" style="height:240px"><canvas id="cOvLineDrill"></canvas></div></div>
+</div>
   <div class="g21">
     <div class="card mb14">
       <div class="card-header"><div><div class="card-title">Andon Trend</div><div class="card-sub">BD hours &amp; events per period</div></div></div>
       <div class="card-body"><div class="ch" style="height:220px"><canvas id="cAndonTrend"></canvas></div></div>
     </div>
-    <div class="card mb14">
-      <div class="card-header"><div><div class="card-title">Shift Distribution</div></div></div>
-      <div class="card-body">
-        <div class="ch" style="height:135px"><canvas id="cShiftOv"></canvas></div>
-        <div class="gauges" id="shiftGaugeOv" style="margin-top:12px"></div>
-      </div>
+      <div class="card mb14">
+        <div class="card-header"><div><div class="card-title">Event Count by Issue</div><div class="card-sub">Click a slice for line breakdown</div></div></div>
+        <div class="card-body">
+        <div class="ch" style="height:200px"><canvas id="cEvIssueOv"></canvas></div>
+        <div class="gauges" id="evIssueGaugeOv" style="margin-top:12px"></div>
+        </div>
     </div>
+    
   </div>
+  <div class="card mb14" id="ovIssueDrillCard" style="display:none">
+  <div class="card-header">
+    <div><div class="card-title">Issue Breakdown by Line: <span id="ovIssueDrillTitle"></span></div><div class="card-sub" id="ovIssueDrillSub"></div></div>
+    <button type="button" onclick="clearIssueDrill()"
+      style="font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--b2);background:transparent;color:var(--t2);cursor:pointer">&#10005; Clear</button>
+  </div>
+  <div class="card-body"><div class="ch" style="height:240px"><canvas id="cOvIssueDrill"></canvas></div></div>
+</div>
 </div>
 
 <!-- ?????? PAGE: STATION DETAIL ?????? -->
@@ -453,6 +280,14 @@ tbody td{padding:7px 12px;color:var(--t2);}
         <div class="gauges" id="shiftGauge" style="margin-top:12px"></div>
       </div>
     </div>
+  </div>
+  <div class="card mb14" id="andonLineDrillCard" style="display:none">
+    <div class="card-header">
+      <div><div class="card-title">Issue Breakdown: <span id="andonLineDrillTitle"></span></div><div class="card-sub" id="andonLineDrillSub"></div></div>
+      <button type="button" onclick="clearLineDrill('andon')"
+        style="font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--b2);background:transparent;color:var(--t2);cursor:pointer">&#10005; Clear</button>
+    </div>
+    <div class="card-body"><div class="ch" style="height:240px"><canvas id="cAndonLineDrill"></canvas></div></div>
   </div>
   <div class="g2">
     <div class="card mb14">
@@ -514,7 +349,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
   </div>
 </div>
 
-<!-- ?????? PAGE: ISSUE MATRIX ?????? -->
+<!-- ?????? PAGE: ISSUE MATRIX & TOP INCIDENTS (merged) ?????? -->
 <div class="page" id="pg-matrix">
   <div class="lfrow">
     <div style="display:flex;align-items:center;gap:6px"><span class="fb-lbl">Metric</span>
@@ -535,10 +370,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
       <table><thead id="mxHead"></thead><tbody id="mxBody"></tbody></table>
     </div>
   </div>
-</div>
 
-<!-- ?????? PAGE: TOP INCIDENTS ?????? -->
-<div class="page" id="pg-incident">
   <div class="lfrow">
     <div style="display:flex;align-items:center;gap:6px"><span class="fb-lbl">Issue</span>
       <select class="fsel" id="selIncIss" onchange="renderInc()"><option value="">All Issues</option></select></div>
@@ -551,6 +383,7 @@ tbody td{padding:7px 12px;color:var(--t2);}
     <span id="incCnt" style="font-size:11px;color:var(--t3)"></span>
   </div>
   <div class="card">
+    <div class="card-header"><div><div class="card-title">Top Incidents</div></div></div>
     <div class="card-body-0 tbl-wrap">
       <table><thead><tr>
         <th>#</th><th>Date</th><th>Line</th><th>Issue</th>
@@ -682,6 +515,31 @@ tbody td{padding:7px 12px;color:var(--t2);}
 </form>
 </main>
 <div class="notif" id="notif"></div>
+
+<!-- Incident detail modal — opened by clicking a bar in any Issue Breakdown chart -->
+<div class="modal" id="incidentModal">
+  <div class="modal-inner" style="max-width:820px">
+    <div class="modal-title">
+      <div class="modal-title-left">&#128203; <span id="incModalTitle">Incident Detail</span></div>
+      <button type="button" class="modal-close-x" onclick="closeIncidentModal()">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:11px;color:var(--t3);margin-bottom:10px" id="incModalSub"></div>
+      <div class="tbl-wrap" style="max-height:60vh">
+        <table>
+          <thead id="incModalHead"><tr>
+            <th class="tr" data-key="d" onclick="sortIncidentModal('d')" style="cursor:pointer;white-space:nowrap">Date <span class="sort-ind">&#9660;</span></th>
+            <th class="thr">Shift</th>
+            <th class="tr" data-key="bd" onclick="sortIncidentModal('bd')" style="cursor:pointer">BD (h) <span class="sort-ind">&#8597;</span></th>
+            <th>State</th><th>Technician</th><th>Comment</th>
+          </tr></thead>
+          <tbody id="incModalBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
     'use strict';
     /* ?? DATA ??????????????????????????????????????????????? */
@@ -777,6 +635,50 @@ tbody td{padding:7px 12px;color:var(--t2);}
     }
 
     /* ??????????????????????????????????????????????????????
+       PILL SELECTION — Period (4) + Quick (4) share one selection.
+       Exactly one of the 8 pills is highlighted at a time.
+    ?????????????????????????????????????????????????????? */
+    function clearAllPillsOn() {
+        document.querySelectorAll('.fbar .pills .pill').forEach(p => p.classList.remove('on'));
+    }
+    function restorePillSelection() {
+        const active = hfV('<%= hfActivePill.ClientID %>') || 'daily';
+        clearAllPillsOn();
+        const el = document.querySelector(`.fbar .pills .pill[data-pill="${active}"]`);
+        if (el) el.classList.add('on');
+    }
+    /* ??????????????????????????????????????????????????????
+       QUICK RANGE PRESETS (1 Day / 1 Week / 1 Month / 1 Year)
+       Sets date range + period, then auto-applies. Uses the existing
+       daily/weekly/monthly/yearly period pipeline — no backend change.
+    ?????????????????????????????????????????????????????? */
+    function quickRange(type, el) {
+        const today = new Date();
+        let from = new Date(today), to = new Date(today), period = 'daily';
+        switch (type) {
+            case '1d': period = 'daily'; break;
+            case '1w': from.setDate(today.getDate() - 6); period = 'daily'; break;
+            case '1m': from = new Date(today.getFullYear(), today.getMonth(), 1); period = 'daily'; break;
+            case '1y': from = new Date(today.getFullYear(), 0, 1); period = 'monthly'; break;
+        }
+        document.getElementById(hfFromId).value = toISO(from);
+        document.getElementById(hfToId).value = toISO(to);
+        document.getElementById('<%= hfPeriod.ClientID %>').value = period;
+        document.getElementById('<%= hfActivePill.ClientID %>').value = type;
+
+        // Only the clicked Quick pill stays highlighted (Period pills cleared)
+        clearAllPillsOn();
+        if (el) el.classList.add('on');
+        showFilterForPeriod(period);
+
+        const elF = document.getElementById('inpFrom'), elT = document.getElementById('inpTo');
+        if (elF) elF.value = toISO(from);
+        if (elT) elT.value = toISO(to);
+        restorePeriodSelections();
+        triggerAutoApply();
+    }
+
+    /* ??????????????????????????????????????????????????????
        SMART PERIOD FILTER
     ?????????????????????????????????????????????????????? */
     function initPeriodFilter() {
@@ -825,9 +727,10 @@ tbody td{padding:7px 12px;color:var(--t2);}
         const p = hfV('<%= hfPeriod.ClientID %>') || 'daily';
         showFilterForPeriod(p);
 
-        // Sync period pills
-        document.querySelectorAll('.pill').forEach(el =>
-            el.classList.toggle('on', el.textContent.trim().toLowerCase() === p));
+        // Restore which pill (Period or Quick) was active before this postback —
+        // needed because the pill markup lives inside the UpdatePanel and gets
+        // re-rendered with its hardcoded default ("Daily on") on every partial postback.
+        restorePillSelection();
     }
 
     function restorePeriodSelections() {
@@ -940,7 +843,9 @@ tbody td{padding:7px 12px;color:var(--t2);}
     /* ?? Period pill click ????????????????????????????? */
     function setPeriod(p, el) {
         document.getElementById('<%= hfPeriod.ClientID %>').value = p;
-        document.querySelectorAll('.pill').forEach(x => x.classList.remove('on'));
+        document.getElementById('<%= hfActivePill.ClientID %>').value = p;
+        // Only the clicked Period pill stays highlighted (Quick pills cleared)
+        clearAllPillsOn();
         el.classList.add('on');
         showFilterForPeriod(p);
         // Compute date range for the new period, then auto-apply
@@ -1006,7 +911,7 @@ function populateFilters() {
 
 function renderAll() {
   renderKPIs(); renderTrend(); renderRadar(); renderGauges();
-  renderDtLine(); renderLineSumm(); renderAndonTrend(); renderShift('cShiftOv','shiftGaugeOv');
+  renderEvIssueOv(); renderLineSumm(); renderAndonTrend(); renderBdLineOv();
   renderStTable(); renderScatter(); renderStRank();
   renderAndonKPIs(); renderAndonLine(); renderShift('cShift','shiftGauge');
   renderAndonPrd(); renderAndonLineTable();
@@ -1027,11 +932,11 @@ function updateSubs() {
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 
 /* ?? Colours ??????????????????????????????????????? */
-const PAL=['#00c896','#0ea5e9','#22c55e','#f59e0b','#14b8a6','#3b82f6',
+const PAL=['#34d399','#0ea5e9','#22c55e','#f59e0b','#14b8a6','#3b82f6',
            '#84cc16','#06b6d4','#f97316','#a3e635','#38bdf8','#10b981'];
 function cc() {
   const dark=document.documentElement.getAttribute('data-theme')!=='light';
-  return dark?{grid:'rgba(255,255,255,.05)',text:'#3d647e',bg:'transparent'}
+  return dark?{grid:'rgba(255,255,255,.05)',text:'#737373',bg:'transparent'}
              :{grid:'rgba(0,0,0,.07)',text:'#6090b0',bg:'transparent'};
 }
 function mkChart(id,cfg) {
@@ -1045,12 +950,6 @@ function mkChart(id,cfg) {
 ?????????????????????????????????????????????????????? */
 function renderKPIs() {
   const k=D.kpis;
-  // Compute OEE metrics from D.oee — same source as OEE Components card
-  // so header values always match the card (respects period + station filter)
-  //const valid=D.oee.filter(r=>r.spt>0);
-  //const oAvg=key=>{const v=valid.map(r=>r[key]||0).filter(x=>x>0);return v.length?v.reduce((s,x)=>s+x,0)/v.length:0;};
-  //const avgOEE=oAvg('oee'), avgAvail=oAvg('avail'), avgPerf=oAvg('perf'), avgQual=oAvg('qual');
-
     const valid = D.oee.filter(r => r.spt > 0);
     // Weighted aggregate (sum hours across the period, divide once) — matches
     // the Line Summary SQL exactly, instead of averaging daily % values which
@@ -1068,7 +967,7 @@ function renderKPIs() {
     const lineCnt = new Set(valid.map(r => r.line)).size;
   const staCnt =new Set(valid.map(r=>r.station)).size;
   const items=[
-      { lbl: 'Avg OEE', val: fmt1(avgOEE) + '%', fill: avgOEE, c: '#00c896', sub: 'Target 65% \u00b7 ' + staCnt + ' stations', icon: '\uD83D\uDCCA' },
+      { lbl: 'Avg OEE', val: fmt1(avgOEE) + '%', fill: avgOEE, c: '#34d399', sub: 'Target 65% \u00b7 ' + staCnt + ' stations', icon: '\uD83D\uDCCA' },
       { lbl: 'Availability', val: fmt1(avgAvail) + '%', fill: avgAvail, c: '#0ea5e9', sub: lineCnt + ' production lines', icon: '\u2705' },
       { lbl: 'Performance', val: fmt1(avgPerf) + '%', fill: avgPerf, c: '#d33483', sub: 'RT / UPT', icon: '\u26A1' },
       { lbl: 'Quality', val: fmt1(avgQual) + '%', fill: avgQual, c: '#f59e0b', sub: 'UT Good / RT', icon: '\uD83D\uDC8E' },
@@ -1086,6 +985,48 @@ function renderKPIs() {
     <div class="kpi-hint">${i.sub}</div>
   </div>`).join('');
 }
+/* ?? OEE Trend line visibility toggle (this chart only) ?????????????? */
+let trendHidden = [false, false, false, false];
+let trendLineHidden = false; // the dashed linear-regression "direction" line
+let trendLineColor = '#ef4444'; // green if trend is rising, red if falling — updated each renderTrend()
+function toggleTrendLine(i) {
+  trendHidden[i] = !trendHidden[i];
+  const ch = CHARTS['cTrend'];
+  if (ch) { ch.setDatasetVisibility(i, !trendHidden[i]); ch.update(); }
+  updateTrendLegendHTML();
+}
+function toggleTrendLineOverlay() {
+  trendLineHidden = !trendLineHidden;
+  const ch = CHARTS['cTrend'];
+  if (ch) { ch.setDatasetVisibility(4, !trendLineHidden); ch.update(); }
+  updateTrendLegendHTML();
+}
+function updateTrendLegendHTML() {
+  const METRIC_COLORS = ['#34d399', '#0ea5e9', '#d33483', '#f59e0b'];
+  const METRIC_LABELS = ['OEE', 'Availability', 'Performance', 'Quality'];
+  let html = METRIC_LABELS.map((l, i) => {
+    const off = trendHidden[i];
+    return `<span class="leg-i trend-toggle" onclick="toggleTrendLine(${i})"
+       style="cursor:pointer;user-select:none;padding:3px 9px;border-radius:20px;
+              border:1px solid ${off ? 'var(--card-border)' : METRIC_COLORS[i] + '55'};
+              background:${off ? 'transparent' : METRIC_COLORS[i] + '18'};
+              opacity:${off ? '.5' : '1'};transition:all .15s;">
+       <span class="leg-dot" style="background:${METRIC_COLORS[i]};${off ? 'opacity:.4' : ''}"></span>
+       <span style="${off ? 'text-decoration:line-through' : ''}">${l}</span></span>`;
+  }).join('');
+  // Separate chip for the dashed linear-regression trend line — dashed border
+  // hints it's a different kind of line from the 4 raw metric series above.
+  const tOff = trendLineHidden;
+  html += `<span class="leg-i trend-toggle" onclick="toggleTrendLineOverlay()"
+     style="cursor:pointer;user-select:none;padding:3px 9px;border-radius:20px;
+            border:1px dashed ${tOff ? 'var(--card-border)' : trendLineColor + '88'};
+            background:${tOff ? 'transparent' : trendLineColor + '18'};
+            opacity:${tOff ? '.5' : '1'};transition:all .15s;">
+     <span class="leg-dot" style="background:${trendLineColor};${tOff ? 'opacity:.4' : ''}"></span>
+     <span style="${tOff ? 'text-decoration:line-through' : ''}">Trend Line</span></span>`;
+  document.getElementById('trendLegend').innerHTML = html;
+}
+
     function renderTrend() {
         const c = cc();
         const labels = [...new Set(D.trend.map(r => r.label))];
@@ -1106,34 +1047,59 @@ function renderKPIs() {
         // Cap visual: >100 becomes 110
         const cap = arr => arr.map(v => v > 100 ? 110 : v);
 
+        // Linear regression (least squares) over the OEE series only — this is
+        // the dotted "direction" trend line, separate from the 4 raw metric
+        // lines above. Zero/no-data points are excluded so gaps don't skew the slope.
+        const regPts = rawOEE.map((v, i) => ({ x: i, y: v })).filter(p => p.y > 0);
+        let trendLineData = [];
+        if (regPts.length >= 2) {
+            const n = regPts.length;
+            const sumX = regPts.reduce((s, p) => s + p.x, 0);
+            const sumY = regPts.reduce((s, p) => s + p.y, 0);
+            const sumXY = regPts.reduce((s, p) => s + p.x * p.y, 0);
+            const sumX2 = regPts.reduce((s, p) => s + p.x * p.x, 0);
+            const denom = (n * sumX2 - sumX * sumX) || 1;
+            const slope = (n * sumXY - sumX * sumY) / denom;
+            const intercept = (sumY - slope * sumX) / n;
+            trendLineData = labels.map((_, i) => +(slope * i + intercept).toFixed(2));
+            trendLineColor = slope >= 0 ? '#22c55e' : '#ef4444';
+        }
+
         const ds = [
             {
                 label: 'OEE',
                 data: cap(rawOEE),
-                borderColor: '#00c896', backgroundColor: 'rgba(0,200,150,.12)',
-                borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 3, pointHoverBackgroundColor: '#00c896',
-                tension: .35, fill: true, order: 1
+                borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,.12)',
+                borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 3, pointHoverBackgroundColor: '#34d399',
+                tension: .35, fill: true, order: 1, hidden: trendHidden[0]
             },
             {
                 label: 'Availability',
                 data: cap(rawAvail),
                 borderColor: '#0ea5e9', backgroundColor: 'transparent',
                 borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 3, pointHoverBackgroundColor: '#0ea5e9',
-                tension: .35, order: 2
+                tension: .35, order: 2, hidden: trendHidden[1]
             },
             {
                 label: 'Performance',
                 data: cap(rawPerf),
                 borderColor: '#d33483', backgroundColor: 'transparent',
                 borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 3, pointHoverBackgroundColor: '#d33483',
-                tension: .35, order: 3
+                tension: .35, order: 3, hidden: trendHidden[2]
             },
             {
                 label: 'Quality',
                 data: cap(rawQual),
                 borderColor: '#f59e0b', backgroundColor: 'transparent',
                 borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 3, pointHoverBackgroundColor: '#f59e0b',
-                tension: .35, order: 4
+                tension: .35, order: 4, hidden: trendHidden[3]
+            },
+            {
+                label: 'OEE Trend Line',
+                data: trendLineData,
+                borderColor: trendLineColor, backgroundColor: 'transparent',
+                borderWidth: 2, borderDash: [6, 4], pointRadius: 0, pointHitRadius: 0,
+                tension: 0, fill: false, order: 0, hidden: trendLineHidden
             }
         ];
 
@@ -1153,6 +1119,9 @@ function renderKPIs() {
                     tooltip: {
                         callbacks: {
                             label: ctx => {
+                                if (ctx.dataset.label === 'OEE Trend Line') {
+                                    return ` OEE Trend Line: ${fmt1(ctx.parsed.y)}%`;
+                                }
                                 const raw = [rawOEE, rawAvail, rawPerf, rawQual][ctx.datasetIndex];
                                 const v = raw ? raw[ctx.dataIndex] : ctx.parsed.y;
                                 return ` ${ctx.dataset.label}: ${fmt1(v)}%${v > 100 ? ' \u2191' : ''}`;
@@ -1177,12 +1146,8 @@ function renderKPIs() {
             }
         });
 
-        // Legend
-        const METRIC_COLORS = ['#00c896', '#0ea5e9', '#d33483', '#f59e0b'];
-        const METRIC_LABELS = ['OEE', 'Availability', 'Performance', 'Quality'];
-        document.getElementById('trendLegend').innerHTML = METRIC_LABELS.map((l, i) =>
-            `<span class="leg-i"><span class="leg-dot" style="background:${METRIC_COLORS[i]}"></span>${l}</span>`
-        ).join('');
+        // Legend (clickable — toggles that line's visibility, this chart only)
+        updateTrendLegendHTML();
     }
 function renderRadar() {
   const c=cc(); const valid=D.oee.filter(r=>r.spt>0);
@@ -1190,7 +1155,7 @@ function renderRadar() {
   mkChart('cRadar',{type:'radar',
     data:{labels:['Availability','Performance','Quality','OEE'],datasets:[{label:'Avg',
       data:[avg('avail'),avg('perf'),avg('qual'),avg('oee')],
-      borderColor:'#00c896',backgroundColor:'rgba(0,200,150,.12)',pointBackgroundColor:'#00c896',pointRadius:4}]},
+      borderColor:'#34d399',backgroundColor:'rgba(52,211,153,.12)',pointBackgroundColor:'#34d399',pointRadius:4}]},
     options:{responsive:true,maintainAspectRatio:false,
       scales:{r:{min:0,max:100,ticks:{stepSize:25,color:c.text,font:{size:9},backdropColor:'transparent'},
         grid:{color:c.grid},pointLabels:{color:c.text,font:{size:10,family:'Poppins'}}}},
@@ -1200,7 +1165,7 @@ function renderGauges() {
   const valid=D.oee.filter(r=>r.spt>0);
   const avg=key=>{const v=valid.map(r=>r[key]||0).filter(x=>x>0);return v.length?(v.reduce((s,x)=>s+x,0)/v.length):0;};
   const items=[{lbl:'Availability',val:avg('avail'),c:'#0ea5e9'},{lbl:'Performance',val:avg('perf'),c:'#22c55e'},
-               {lbl:'Quality',val:avg('qual'),c:'#f59e0b'},{lbl:'OEE',val:avg('oee'),c:'#00c896',bold:true}];
+               {lbl:'Quality',val:avg('qual'),c:'#f59e0b'},{lbl:'OEE',val:avg('oee'),c:'#34d399',bold:true}];
   document.getElementById('gaugeList').innerHTML=items.map(it=>`
   <div class="g-row">
     <span class="g-lbl" style="${it.bold?'font-weight:600;color:var(--t1)':''}">${it.lbl}</span>
@@ -1208,18 +1173,86 @@ function renderGauges() {
     <span class="g-pct" style="color:${it.c};${it.bold?'font-size:13px':''}">${fmt1(it.val)}%</span>
   </div>`).join('');
 }
-function renderDtLine() {
+
+/* Event Count by Issue (donut) — Overview page. Click a slice to see which
+   line that issue hits hardest, with the hours breakdown per line. */
+function renderEvIssueOv() {
+  mkChart('cEvIssueOv',{type:'doughnut',data:{labels:D.andonIssue.map(r=>r.issue),
+    datasets:[{data:D.andonIssue.map(r=>r.ev),backgroundColor:PAL,borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'58%',
+      onClick:(_,els)=>{if(els.length)drillIssueLine(D.andonIssue[els[0].index].issue);},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.label+': '+ctx.parsed+' events'}}}}});
+
+  const s=[...D.andonIssue].sort((a,b)=>b.bd-a.bd).slice(0,5);const m=s.length?s[0].bd:1;
+  document.getElementById('evIssueGaugeOv').innerHTML=s.map((r,i)=>`<div class="g-row">
+    <span class="g-lbl" title="${r.issue}">${r.issue.substring(0,22)}</span>
+    <div class="g-outer"><div class="g-inner" style="width:${r.bd/m*100}%;background:${PAL[i]}"></div></div>
+    <span class="g-pct" style="color:${PAL[i]}">${fmt1(r.bd)}h</span></div>`).join('');
+}
+    function drillIssueLine(issue) {
+        const c = cc(); const rows = D.andonILW.filter(r => r.issue === issue); const map = {};
+        rows.forEach(r => { if (!map[r.line]) map[r.line] = { bd: 0, ev: 0 }; map[r.line].bd += r.bd; map[r.line].ev += r.ev; });
+        const full = Object.entries(map).sort((a, b) => b[1].bd - a[1].bd);
+        const totBD = full.reduce((a, [, v]) => a + v.bd, 0), totEv = full.reduce((a, [, v]) => a + v.ev, 0);
+        const s = full.slice(0, 15); //jumlah line
+  document.getElementById('ovIssueDrillCard').style.display='';
+  document.getElementById('ovIssueDrillTitle').textContent=issue;
+  document.getElementById('ovIssueDrillSub').textContent=`${totEv} events · ${fmt2(totBD)}h total · most on ${s.length?s[0][0]:'—'} (${s.length?fmt2(s[0][1].bd):'0'}h)`;
+  mkChart('cOvIssueDrill',{type:'bar',data:{labels:s.map(([k])=>k),datasets:[{label:'BD Hours',
+    data:s.map(([,v])=>+v.bd.toFixed(2)),backgroundColor:s.map((_,i)=>PAL[i%PAL.length]+'cc'),borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      onClick:(_,els)=>{if(els.length)openIncidentModal(s[els[0].index][0], issue);},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>fmt2(ctx.parsed.x)+'h ('+s[ctx.dataIndex][1].ev+' events)'}}},
+      scales:{x:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}},y:{ticks:{color:c.text,font:{size:9}},grid:{display:false}}}}});
+  document.getElementById('ovIssueDrillCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function clearIssueDrill() {
+  document.getElementById('ovIssueDrillCard').style.display='none';
+  if(CHARTS['cOvIssueDrill']){CHARTS['cOvIssueDrill'].destroy();delete CHARTS['cOvIssueDrill'];}
+}
+
+function renderBdLineOv() {
   const c=cc();const tot={};D.andonLine.forEach(r=>{tot[r.line]=(tot[r.line]||0)+r.bd;});
   const s=Object.entries(tot).sort((a,b)=>b[1]-a[1]).slice(0,14);
-  mkChart('cDtLine',{type:'bar',data:{labels:s.map(([l])=>l),datasets:[{label:'BD Hours',
+  mkChart('cBdLineOv',{type:'bar',data:{labels:s.map(([l])=>l),datasets:[{label:'BD Hours',
     data:s.map(([,v])=>+v.toFixed(2)),backgroundColor:s.map((_,i)=>PAL[i%PAL.length]+'bb'),borderRadius:5}]},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      onClick:(_,els)=>{if(els.length)drillLineIssue(s[els[0].index][0],'ov');},
       scales:{x:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}},y:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}}}}});
 }
+
+/* ?? Line -> Issue drill-down (shared: Overview 'ov' + Andon Monitor 'andon') ?? */
+const LINE_DRILL_TARGETS = {
+  ov:    { card:'ovLineDrillCard',    title:'ovLineDrillTitle',    sub:'ovLineDrillSub',    chart:'cOvLineDrill' },
+  andon: { card:'andonLineDrillCard', title:'andonLineDrillTitle', sub:'andonLineDrillSub', chart:'cAndonLineDrill' }
+};
+function drillLineIssue(line, target) {
+  const t=LINE_DRILL_TARGETS[target]||LINE_DRILL_TARGETS.ov;
+  const c=cc();const rows=D.andonILW.filter(r=>r.line===line);const map={};
+  rows.forEach(r=>{if(!map[r.issue])map[r.issue]={bd:0,ev:0};map[r.issue].bd+=r.bd;map[r.issue].ev+=r.ev;});
+  const s=Object.entries(map).sort((a,b)=>b[1].bd-a[1].bd);
+  const totBD=s.reduce((a,[,v])=>a+v.bd,0), totEv=s.reduce((a,[,v])=>a+v.ev,0);
+  document.getElementById(t.card).style.display='';
+  document.getElementById(t.title).textContent=line;
+  document.getElementById(t.sub).textContent=`${totEv} events · ${fmt2(totBD)}h total`;
+  mkChart(t.chart,{type:'bar',data:{labels:s.map(([k])=>k),datasets:[{label:'BD Hours',
+    data:s.map(([,v])=>+v.bd.toFixed(2)),backgroundColor:s.map((_,i)=>PAL[i%PAL.length]+'cc'),borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      onClick:(_,els)=>{if(els.length)openIncidentModal(line, s[els[0].index][0]);},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>fmt2(ctx.parsed.x)+'h ('+s[ctx.dataIndex][1].ev+' events)'}}},
+      scales:{x:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}},y:{ticks:{color:c.text,font:{size:9}},grid:{display:false}}}}});
+  document.getElementById(t.card).scrollIntoView({behavior:'smooth',block:'start'});
+}
+function clearLineDrill(target) {
+  const t=LINE_DRILL_TARGETS[target]||LINE_DRILL_TARGETS.ov;
+  document.getElementById(t.card).style.display='none';
+  if(CHARTS[t.chart]){CHARTS[t.chart].destroy();delete CHARTS[t.chart];}
+}
+
 function renderLineSumm() {
   const oc=v=>v>=65?'b-teal':v>=50?'b-warn':v>0?'b-red':'';
   document.getElementById('tbLine').innerHTML=D.lineSumm.length
-    ?D.lineSumm.map(r=>`<tr><td class="hi">${r.line}</td><td class="tr">${r.stations}</td>
+    ?D.lineSumm.map(r=>`<tr><td class="hi-left">${r.line}</td><td class="tr">${r.stations}</td>
       <td class="tr">${fmtPct(r.avail)}</td><td class="tr">${fmtPct(r.perf)}</td><td class="tr">${fmtPct(r.qual)}</td>
       <td class="tr"><span class="badge ${oc(r.oee)}">${fmt1(r.oee)}%</span></td>
       <td class="mono" style="color:${r.dt>0?'var(--danger)':'var(--t3)'}">${fmt2(r.dt)}</td></tr>`).join('')
@@ -1228,16 +1261,16 @@ function renderLineSumm() {
 function renderAndonTrend() {
   const c=cc();
   mkChart('cAndonTrend',{data:{labels:D.andonPrd.map(r=>r.label),datasets:[
-    {type:'bar',label:'Events',data:D.andonPrd.map(r=>r.ev),backgroundColor:'rgba(0,200,150,.3)',yAxisID:'y2',order:2},
+    {type:'bar',label:'Events',data:D.andonPrd.map(r=>r.ev),backgroundColor:'rgba(52,211,153,.3)',yAxisID:'y2',order:2},
     {type:'line',label:'BD Hrs',data:D.andonPrd.map(r=>r.bd),borderColor:'#ef4444',backgroundColor:'rgba(239,68,68,.08)',
      fill:true,tension:.3,pointRadius:4,pointBackgroundColor:'#ef4444',yAxisID:'y1',order:1}]},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
       scales:{y1:{type:'linear',position:'left',ticks:{color:'#ef4444',font:{size:9},callback:v=>v+'h'},grid:{color:c.grid}},
-              y2:{type:'linear',position:'right',ticks:{color:'#00c896',font:{size:9}},grid:{display:false}},
+              y2:{type:'linear',position:'right',ticks:{color:'#34d399',font:{size:9}},grid:{display:false}},
               x:{ticks:{color:c.text,font:{size:9},maxTicksLimit:14},grid:{color:c.grid}}}}});
 }
 function renderShift(chartId,gaugeId) {
-  const SC=['#0ea5e9','#00c896','#f59e0b'];
+  const SC=['#0ea5e9','#34d399','#f59e0b'];
   const labels=D.andonShift.map(r=>'Shift '+r.sh);const data=D.andonShift.map(r=>r.bd);
   const total=data.reduce((s,v)=>s+v,0);
   mkChart(chartId,{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:SC,borderWidth:0,hoverOffset:4}]},
@@ -1264,7 +1297,7 @@ function renderStTable() {
   document.getElementById('tbStation').innerHTML=rows.length
     ?rows.map((r,i)=>`<tr><td class="dim">${i+1}</td>
       <td class="dim" style="white-space:nowrap">${r.dateLabel}</td>
-      <td class="hi">${r.line}</td><td>${r.station}</td>
+      <td class="hi-left">${r.line}</td><td>${r.station}</td>
       <td class="mono">${fmt3(r.spt)}</td>
       <td class="mono" style="color:${r.dt>0?'var(--danger)':'var(--t3)'}">${fmt3(r.dt)}</td>
       <td class="mono">${fmt3(r.upt)}</td><td class="mono">${fmt3(r.rt)}</td>
@@ -1278,7 +1311,7 @@ function renderStTable() {
 }
 function renderScatter() {
   const c=cc();const pts=D.oee.filter(r=>r.spt>0&&r.avail>0&&r.oee>0).map(r=>({x:r.avail,y:r.oee,label:r.station}));
-  mkChart('cScatter',{type:'scatter',data:{datasets:[{label:'Station',data:pts,backgroundColor:'rgba(0,200,150,.55)',pointRadius:5,pointHoverRadius:7}]},
+  mkChart('cScatter',{type:'scatter',data:{datasets:[{label:'Station',data:pts,backgroundColor:'rgba(52,211,153,.55)',pointRadius:5,pointHoverRadius:7}]},
     options:{responsive:true,maintainAspectRatio:false,
       plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw.label}: A=${fmt1(ctx.raw.x)}% OEE=${fmt1(ctx.raw.y)}%`}}},
       scales:{x:{title:{display:true,text:'Availability %',color:c.text,font:{size:10}},ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}},
@@ -1290,7 +1323,7 @@ function renderStRank() {
   const avg=arr=>arr.length?(arr.reduce((s,v)=>s+v,0)/arr.length).toFixed(1):0;
   const sorted=Object.entries(stMap).map(([s,v])=>({s,oee:+avg(v)})).sort((a,b)=>b.oee-a.oee).slice(0,15);
   mkChart('cStRank',{type:'bar',data:{labels:sorted.map(r=>r.s),datasets:[{label:'Avg OEE%',data:sorted.map(r=>r.oee),
-    backgroundColor:sorted.map(r=>r.oee>=65?'rgba(0,200,150,.75)':r.oee>=50?'rgba(245,158,11,.75)':'rgba(239,68,68,.75)'),borderRadius:4}]},
+    backgroundColor:sorted.map(r=>r.oee>=65?'rgba(52,211,153,.75)':r.oee>=50?'rgba(245,158,11,.75)':'rgba(239,68,68,.75)'),borderRadius:4}]},
     options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
       scales:{x:{min:0,max:110,ticks:{color:c.text,font:{size:9},callback:v=>v+'%'},grid:{color:c.grid}},y:{ticks:{color:c.text,font:{size:9}},grid:{display:false}}}}});
 }
@@ -1305,7 +1338,7 @@ function renderAndonKPIs() {
     const items = [{ lbl: 'Total BD Hours', val: fmt1(tot.bd) + 'h', fill: tot.bd / 310 * 100, c: '#ef4444', sub: D.meta.rangeLabel || '—', icon: '\u23F1\uFE0F' },
         { lbl: 'Total Events', val: fmtN(tot.ev), fill: tot.ev / 1200 * 100, c: '#f59e0b', sub: `Avg ${fmt2(avgBD)}h/event`, icon: '\uD83D\uDD14' },
         { lbl: 'Avg BD/Event', val: fmt2(avgBD) + 'h', fill: avgBD / 0.5 * 100, c: '#0ea5e9', sub: `\u2248 ${Math.round(avgBD * 60)} min`, icon: '\uD83D\uDCC8' },
-        { lbl: 'Worst Line', val: (worst.line || '—').substring(0, 14), fill: worst.bd / 50 * 100, c: '#22c55e', sub: fmt1(worst.bd) + 'h DT', icon: '\uD83D\uDEA8' }];
+        { lbl: 'Worst Line', val: (worst.line || '—').substring(0, 14), fill: worst.bd / 50 * 100, c: '#34d399', sub: fmt1(worst.bd) + 'h DT', icon: '\uD83D\uDEA8' }];
   document.getElementById('andonKPI').innerHTML=items.map(i=>`
   <div class="kpi" style="--kc:${i.c}"><span class="kpi-icon">${i.icon}</span>
     <div class="kpi-lbl">${i.lbl}</div>
@@ -1318,6 +1351,7 @@ function renderAndonLine() {
   mkChart('cAndonLine',{type:'bar',data:{labels:s.map(r=>r.line),datasets:[{label:'BD Hours',
     data:s.map(r=>+r.bd.toFixed(2)),backgroundColor:'rgba(239,68,68,.72)',borderRadius:5}]},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      onClick:(_,els)=>{if(els.length)drillLineIssue(s[els[0].index].line,'andon');},
       scales:{x:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}},y:{ticks:{color:c.text,font:{size:9}},grid:{color:c.grid}}}}});
 }
 function renderAndonPrd() {
@@ -1334,7 +1368,7 @@ function renderAndonLineTable() {
   const max=rows.length?rows[0][1].bd:1;
   document.getElementById('tbAndonLine').innerHTML=rows.map(([l,v],i)=>`<tr>
     <td class="dim">${i+1}</td>
-    <td class="hi" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l}</td>
+    <td class="hi-left" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l}</td>
     <td class="tr">${v.ev}</td><td class="mono">${fmt2(v.bd)}</td>
     <td><div class="prog"><div class="prog-bar"><div class="prog-fill" style="width:${v.bd/max*100}%;background:#ef4444"></div></div>
     <span class="prog-pct" style="color:#ef4444">${Math.round(v.bd/max*100)}%</span></div></td></tr>`).join('');
@@ -1343,7 +1377,7 @@ function renderMTTR() {
   const c=cc();const top=D.mttr.slice(0,15);const vals=top.map(r=>+r.mttr.toFixed(3));
   const avg=vals.length?vals.reduce((s,v)=>s+v,0)/vals.length:0;
   mkChart('cMTTR',{type:'bar',data:{labels:top.map(r=>r.tech),datasets:[{label:'MTTR(h)',data:vals,
-    backgroundColor:vals.map(v=>v>avg?'rgba(239,68,68,.75)':'rgba(0,200,150,.75)'),borderRadius:4}]},
+    backgroundColor:vals.map(v=>v>avg?'rgba(239,68,68,.75)':'rgba(52,211,153,.75)'),borderRadius:4}]},
     options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
       plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`MTTR: ${fmt2(ctx.parsed.x)}h (${Math.round(ctx.parsed.x*60)} min)`}}},
       scales:{x:{ticks:{color:c.text,font:{size:9},callback:v=>v+'h'},grid:{color:c.grid}},y:{ticks:{color:c.text,font:{size:10,family:'Poppins'}},grid:{display:false}}}}});
@@ -1352,7 +1386,7 @@ function renderMTTRTable() {
   const s=[...D.mttr].sort((a,b)=>b.mttr-a.mttr);const m=s.length?s[0].mttr:1;
   document.getElementById('tbMTTR').innerHTML=s.length
     ?s.map((r,i)=>{const cl=r.mttr>m*.66?'b-red':r.mttr>m*.33?'b-warn':'b-teal';
-      return `<tr><td class="dim">${i+1}</td><td class="hi">${r.tech}</td>
+      return `<tr><td class="dim">${i+1}</td><td class="hi-left">${r.tech}</td>
         <td class="tr">${r.ev}</td><td class="mono">${fmt2(r.totalBD)}</td>
         <td class="tr"><span class="badge ${cl}">${fmt2(r.mttr)}h</span></td>
         <td class="mono">${Math.round(r.mttr*60)}</td></tr>`;}).join('')
@@ -1407,7 +1441,7 @@ function renderIssueTable() {
   document.getElementById('tbIssue').innerHTML=s.map((r,i)=>`
   <tr style="cursor:pointer" onclick="drillP2('${r.issue.replace(/'/g,"\\'")}','${PAL[i%PAL.length]}')">
     <td class="dim">${i+1}</td>
-    <td class="hi"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${PAL[i%PAL.length]};margin-right:7px;vertical-align:middle"></span>${r.issue}</td>
+    <td class="hi-left"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${PAL[i%PAL.length]};margin-right:7px;vertical-align:middle"></span>${r.issue}</td>
     <td class="mono">${fmtN(r.ev)}</td><td class="mono">${fmt2(r.bd)}</td>
     <td><div class="prog"><div class="prog-bar"><div class="prog-fill" style="width:${total?r.bd/total*100:0}%;background:${PAL[i%PAL.length]}"></div></div>
     <span class="prog-pct" style="color:${PAL[i%PAL.length]}">${total?fmt1(r.bd/total*100):'0'}%</span></div></td>
@@ -1415,7 +1449,7 @@ function renderIssueTable() {
 }
 
 /* ??????????????????????????????????????????????????????
-   ISSUE MATRIX
+   ISSUE MATRIX + TOP INCIDENTS (merged page)
 ?????????????????????????????????????????????????????? */
 function renderMatrix() {
   const metric=document.getElementById('selMxMetric')?.value||'bd';
@@ -1432,13 +1466,9 @@ function renderMatrix() {
     const cells=issues.map(iss=>{const v=mat[line+'|'+iss]||0;
       return `<td class="tr"><span class="hm ${hc(v)}">${v===0?'—':(metric==='bd'?fmt1(v):v)}</span></td>`;}).join('');
     const tot=issues.reduce((s,iss)=>s+(mat[line+'|'+iss]||0),0);
-    return `<tr><td class="hi" style="white-space:nowrap;font-size:11px">${line}</td>${cells}<td class="mono">${metric==='bd'?fmt1(tot):tot}</td></tr>`;
+    return `<tr><td class="hi-left" style="white-space:nowrap;font-size:11px">${line}</td>${cells}<td class="mono">${metric==='bd'?fmt1(tot):tot}</td></tr>`;
   }).join('');
 }
-
-/* ??????????????????????????????????????????????????????
-   TOP INCIDENTS
-?????????????????????????????????????????????????????? */
 function renderInc() {
   const fi=document.getElementById('selIncIss')?.value||'';
   const fl=document.getElementById('selIncLine')?.value||'';
@@ -1449,7 +1479,7 @@ function renderInc() {
     ?rows.map((r,i)=>`<tr>
       <td class="dim">${i+1}</td>
       <td class="dim" style="white-space:nowrap">${r.d}</td>
-      <td class="hi" style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.line}</td>
+      <td class="hi-left" style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.line}</td>
       <td style="color:var(--t2)">${r.issue}</td><td class="tr">${r.sh}</td>
       <td class="tr"><span class="badge ${r.bd>=3?'b-red':r.bd>=1?'b-warn':'b-blue'}">${fmt2(r.bd)}h</span></td>
       <td class="dim">${r.evState||'—'}</td><td class="dim">${r.tech||'—'}</td>
@@ -1457,6 +1487,57 @@ function renderInc() {
     </tr>`).join('')
       :'<tr><td colspan="9"><div class="empty"><div class="empty-icon">\uD83D\uDCED</div>No incidents match filter</div></td></tr>';
 }
+
+/* ??????????????????????????????????????????????????????
+   INCIDENT DETAIL MODAL (drill-down from Issue Breakdown bar charts)
+   Reuses the global .modal / .modal-inner system (mfg-theme.css section 13).
+?????????????????????????????????????????????????????? */
+let _incModalRows = [];
+let _incModalSort = { key: 'd', dir: -1 };
+
+function openIncidentModal(line, issue) {
+  _incModalRows = D.incidents.filter(r => r.line === line && r.issue === issue);
+  document.getElementById('incModalTitle').textContent = `${line} — ${issue}`;
+  const totBD = _incModalRows.reduce((s, r) => s + (r.bd || 0), 0);
+  document.getElementById('incModalSub').textContent =
+    `${_incModalRows.length} incident(s) · ${fmt2(totBD)}h total`;
+  _incModalSort = { key: 'd', dir: -1 };
+  renderIncidentModalTable();
+  document.getElementById('incidentModal').classList.add('open');
+}
+function closeIncidentModal() {
+  document.getElementById('incidentModal').classList.remove('open');
+}
+function sortIncidentModal(key) {
+  if (_incModalSort.key === key) _incModalSort.dir *= -1;
+  else _incModalSort = { key, dir: 1 };
+  renderIncidentModalTable();
+}
+function renderIncidentModalTable() {
+  const { key, dir } = _incModalSort;
+  const rows = [..._incModalRows].sort((a, b) => {
+    let va = a[key], vb = b[key];
+    if (key === 'd') { va = new Date(a.d).getTime() || 0; vb = new Date(b.d).getTime() || 0; }
+    return va > vb ? dir : va < vb ? -dir : 0;
+  });
+  document.querySelectorAll('#incModalHead th[data-key]').forEach(th => {
+    th.querySelector('.sort-ind').textContent = th.dataset.key === key ? (dir === 1 ? '\u25B2' : '\u25BC') : '\u2195';
+  });
+  document.getElementById('incModalBody').innerHTML = rows.length
+    ? rows.map(r => `<tr>
+        <td class="dim" style="white-space:nowrap">${r.d}</td>
+        <td class="tr">${r.sh}</td>
+        <td class="mono tr">${fmt2(r.bd)}</td>
+        <td class="dim">${r.evState || '—'}</td>
+        <td class="dim">${r.tech || '—'}</td>
+        <td class="dim" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.c || r.cn || '—'}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="6"><div class="empty"><div class="empty-icon">\uD83D\uDCED</div>No matching incidents</div></td></tr>';
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const ov = document.getElementById('incidentModal');
+  if (ov) ov.addEventListener('click', e => { if (e.target === ov) closeIncidentModal(); });
+});
 
 /* ??????????????????????????????????????????????????????
    HOURS SUMMARY PAGE
@@ -1522,7 +1603,7 @@ function renderHours() {
 
 function renderHoursGauges(oee,avail,perf,qual) {
   const GS=[
-    {chartId:'hGaugeOEE',  valId:'hValOEE',  val:oee,  c:'#00c896'},
+    {chartId:'hGaugeOEE',  valId:'hValOEE',  val:oee,  c:'#34d399'},
     {chartId:'hGaugeAvail',valId:'hValAvail', val:avail,c:'#0ea5e9'},
     {chartId:'hGaugePerf', valId:'hValPerf',  val:perf, c:'#22c55e'},
     {chartId:'hGaugeQual', valId:'hValQual',  val:qual, c:'#f59e0b'},
@@ -1530,7 +1611,7 @@ function renderHoursGauges(oee,avail,perf,qual) {
   GS.forEach(g=>{
     const el=document.getElementById(g.valId);
     if(el) el.textContent=fmt1(g.val)+'%';
-    const v=Math.min(g.val,100), bg=`rgba(${g.c==='#00c896'?'0,200,150':''}${g.c==='#0ea5e9'?'14,165,233':''}${g.c==='#22c55e'?'34,197,94':''}${g.c==='#f59e0b'?'245,158,11':''},.12)`;
+    const v=Math.min(g.val,100), bg=`rgba(${g.c==='#34d399'?'52,211,153':''}${g.c==='#0ea5e9'?'14,165,233':''}${g.c==='#22c55e'?'34,197,94':''}${g.c==='#f59e0b'?'245,158,11':''},.12)`;
     mkChart(g.chartId,{type:'doughnut',
       data:{datasets:[{data:[v,Math.max(0,100-v)],
         backgroundColor:[g.c, document.documentElement.getAttribute('data-theme')==='light'?'rgba(0,0,0,.07)':'rgba(255,255,255,.07)'],
@@ -1577,11 +1658,11 @@ function renderHoursSummaryTable(T) {
               + '</div>';
     }
     html += '<tr style="' + bStyle + '">';
-    html += '<td style="padding:8px 14px;font-size:12px;color:' + lColor + '">' + r.label + '</td>';
-    html += '<td style="padding:8px 14px;text-align:right;font-family:monospace;font-size:12px;color:var(--t1);font-weight:600">' + toHHMM(r.h) + '</td>';
-    html += '<td style="padding:8px 14px;text-align:right;font-size:12px;font-weight:' + fw + ';color:' + r.c + '">' + fmt1(r.pct) + '%</td>';
+    html += '<td class="hi-left" style="padding:8px 14px;font-size:12px;color:' + lColor + '">' + r.label + '</td>';
+      html += '<td style="padding:8px 14px;text-align:center;font-family:monospace;font-size:12px;color:var(--t1);font-weight:600">' + toHHMM(r.h) + '</td>';
+      html += '<td style="padding:8px 14px;text-align:center;font-size:12px;font-weight:' + fw + ';color:' + r.c + '">' + fmt1(r.pct) + '%</td>';
     html += '<td style="padding:8px 14px;min-width:120px">' + barCell + '</td>';
-    html += '<td style="padding:8px 14px;text-align:right;font-family:monospace;font-size:11.5px;color:var(--t1)">' + fmt3(r.h) + '</td>';
+      html += '<td style="padding:8px 14px;text-align:center;font-family:monospace;font-size:11.5px;color:var(--t1)">' + fmt3(r.h) + '</td>';
     html += '</tr>';
   });
   document.getElementById('tbHoursSumm').innerHTML = html;
@@ -1675,7 +1756,7 @@ function renderWorkstationState() {
   const runBg     = 'rgba(34,197,94,0.55)';
   const dtBg      = 'rgba(239,68,68,0.82)';
   const unknownBg = dark ? 'rgba(100,116,139,0.35)' : 'rgba(150,160,170,0.3)';
-  const textColor = dark ? '#3d647e' : '#6090b0';
+  const textColor = dark ? '#737373' : '#6090b0';
 
   let html = '';
   dates.forEach(function(d) {
@@ -1773,10 +1854,12 @@ function showPage(id, btn) {
 }
 function restoreTab() {
   const id=hfV('<%= hfActivePage.ClientID %>')||'overview';
-  const pages=['overview','station','andon','issue','matrix','incident','hours'];
+  // Order must match the .tab DOM order in the topbar exactly.
+  const pages=['overview','hours','station','andon','issue','matrix'];
   const idx=pages.indexOf(id);
   const btns=document.querySelectorAll('.tab');
   if(idx>=0&&btns[idx]) showPage(id,btns[idx]);
+  else if(btns[0]) showPage('overview',btns[0]);
 }
 
 /* ??????????????????????????????????????????????????????
@@ -1785,7 +1868,7 @@ function restoreTab() {
 function restoreTheme() { applyTheme(localStorage.getItem('mfg-theme')||'dark'); }
 function applyTheme(t) {
   document.documentElement.setAttribute('data-theme',t);
-  document.documentElement.style.background=t==='dark'?'#07101f':'#edf1f7';
+  document.documentElement.style.background=t==='dark'?'#0a0a0a':'#edf1f7';
   localStorage.setItem('mfg-theme',t);
   rebuildCharts();
 }
@@ -1827,7 +1910,7 @@ function notify(msg,type='info'){
 <script>
 window.addEventListener('DOMContentLoaded',function(){
   var pg='<%= If(Session("DailyActivePage") IsNot Nothing, Session("DailyActivePage").ToString(), "overview") %>';
-    var pages = ['overview', 'station', 'andon', 'issue', 'matrix', 'incident', 'hours'];
+    var pages = ['overview', 'hours', 'station', 'andon', 'issue', 'matrix'];
     var idx = pages.indexOf(pg); var btns = document.querySelectorAll('.tab');
     if (idx >= 0 && btns[idx]) showPage(pg, btns[idx]);
 });

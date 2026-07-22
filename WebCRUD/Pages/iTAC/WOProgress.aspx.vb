@@ -37,6 +37,11 @@ Public Class WOProgress
 
 #Region "Page Load"
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
+
+        If Session("Username") Is Nothing AndAlso Session("user_id") Is Nothing Then
+            Response.Redirect("~/Pages/Auth/login.aspx") : Return
+        End If
+
         If Not IsPostBack Then
             txtDate.Value = DateTime.Now.ToString("yyyy-MM-dd")
             LoadLines()

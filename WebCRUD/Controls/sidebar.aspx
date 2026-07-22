@@ -425,13 +425,6 @@ font-size: 13px; font-weight: 400;
                     <div class="menu-divider"></div>
                     <div class="menu-label">Operations</div>
 
-                    <li id="liOEE" runat="server">
-                        <a class="nav-link" href="../Pages/OEE-/OEEAutoSync.aspx" target="mainFrame" data-page="oee">
-                            <span class="nav-icon"><i class="bi bi-graph-up-arrow"></i></span>
-                            <span class="nav-text">OEE Dashboard</span>
-                        </a>
-                    </li>
-
                     <!-- Production Dashboard -->
                     <li id="liProductionDashboard" runat="server">
                         <a class="nav-link" href="javascript:void(0);" id="ProductionDashboardToggle" onclick="toggleSubmenu('ProductionDashboardSubmenu',this)">
@@ -440,10 +433,17 @@ font-size: 13px; font-weight: 400;
                             <i class="fas fa-chevron-down nav-chevron"></i>
                         </a>
                         <ul class="submenu" id="ProductionDashboardSubmenu">
+                            <li id="liOEE" runat="server">
+                                <a class="nav-link" href="../Pages/OEE-/OEEAutoSync.aspx" target="mainFrame" data-page="oee">
+                                    <span class="nav-icon"><i class="bi bi-graph-up-arrow"></i></span>
+                                    <span class="nav-text">OEE</span>
+                                </a>
+                            </li>
+
                             <li id="liiTACList" runat="server">
                                 <a class="nav-link" href="../Pages/iTAC/iTACList.aspx" target="mainFrame" data-page="itaclist">
                                     <span class="nav-icon"><i class="bi bi-view-list"></i></span>
-                                    <span class="nav-text">iTAC List</span>
+                                    <span class="nav-text">FPY</span>
                                 </a>
                             </li>
 

@@ -279,6 +279,7 @@
     <Content Include="Assets\css\bootstrap.rtl.css" />
     <Content Include="Assets\css\bootstrap.rtl.min.css" />
     <Content Include="Assets\css\mfg-theme.css" />
+    <Content Include="Assets\css\mfg-theme4.css" />
     <Content Include="Assets\css\mfg-theme3.css" />
     <Content Include="Assets\css\mfg-theme2.css" />
     <Content Include="Assets\css\mfg-theme-blue.css" />

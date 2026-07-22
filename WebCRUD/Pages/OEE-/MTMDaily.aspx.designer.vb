@@ -74,7 +74,7 @@ Partial Public Class MTMDaily
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents btnDownloadTemplate As Global.System.Web.UI.WebControls.Button
+    Protected WithEvents btnDownloadTemplate As Global.System.Web.UI.WebControls.LinkButton
 
     '''<summary>
     '''btnUploadMTM control.
@@ -83,7 +83,7 @@ Partial Public Class MTMDaily
     '''Auto-generated field.
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
-    Protected WithEvents btnUploadMTM As Global.System.Web.UI.WebControls.Button
+    Protected WithEvents btnUploadMTM As Global.System.Web.UI.WebControls.LinkButton
 
     '''<summary>
     '''ddlFilterLine control.

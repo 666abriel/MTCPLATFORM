@@ -39,6 +39,10 @@ Public Class iTACList
 
 #Region "Page Load"
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
+        If Session("Username") Is Nothing AndAlso Session("user_id") Is Nothing Then
+            Response.Redirect("~/Pages/Auth/login.aspx") : Return
+        End If
+
         TfLabelsJson = If(TryCast(Session("TfLabels"), String), "[]")
         TfFPYJson = If(TryCast(Session("TfFPY"), String), "[]")
         TfYieldJson = If(TryCast(Session("TfYield"), String), "[]")

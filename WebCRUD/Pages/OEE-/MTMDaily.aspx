@@ -2,148 +2,18 @@
 <!DOCTYPE html>
 <html lang="en" id="htmlRoot" data-theme="dark">
 <head runat="server">
-<script>(function () { var t = localStorage.getItem('mfg-theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); document.documentElement.style.background = t === 'dark' ? '#07101f' : '#edf1f7'; })();</script>
+<script>(function () { var t = localStorage.getItem('mfg-theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); document.documentElement.style.background = t === 'dark' ? '#0a0a0a' : '#edf1f7'; })();</script>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>MTM Master — OEE Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-
-<style>
-:root{--ff:'Poppins',sans-serif;--r:10px;--r-sm:6px;--r-lg:14px;--bg0:#07101f;--bg1:#0b1929;--bg2:#0f2033;--bg3:#152840;--b1:rgba(0,200,150,.1);--b2:rgba(0,200,150,.22);--b3:rgba(0,200,150,.4);--t1:#ddeef8;--t2:#7aa8c8;--t3:#3d647e;--t4:#1e3a50;--accent:#00c896;--blue:#0ea5e9;--green:#22c55e;--warn:#f59e0b;--danger:#ef4444;--card-bg:rgba(11,25,41,.96);--card-border:rgba(0,200,150,.13);--hover:rgba(0,200,150,.07);--shadow:0 6px 28px rgba(0,0,0,.45);--bg-dark-hdr: linear-gradient(135deg,#0b2c1c 0%,#114231 52%,#0a2418 100%);}
-[data-theme="light"]{--bg0:#edf1f7;--bg1:#f7fafd;--bg2:#fff;--bg3:#dde8f2;--b1:rgba(0,150,110,.08);--b2:rgba(0,150,110,.2);--b3:rgba(0,150,110,.38);--t1:#0a1e30;--t2:#2a5070;--t3:#6090b0;--t4:#c0d8ea;--accent:#009875;--blue:#0077bb;--green:#16a34a;--warn:#d97706;--danger:#dc2626;--card-bg:#fff;--card-border:rgba(0,150,110,.16);--hover:rgba(0,150,110,.05);--shadow:0 2px 18px rgba(0,60,40,.09);}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-html,body{font-family:var(--ff);font-size:13px;background:var(--bg0);color:var(--t1);min-height:100vh;transition:background .3s,color .3s;}
-a{text-decoration:none;color:inherit;}
-::-webkit-scrollbar{width:4px;height:4px;}
-::-webkit-scrollbar-thumb{background:var(--b3);border-radius:4px;}
-.hdr{width:100%;border:none;display:block;height:73px;line-height:0;vertical-align:top;}
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:48px;background:var(--bg1);border-bottom:1px solid var(--card-border);}
-.tb-hd{font-size:14px;font-weight:600;color:var(--t1);}
-.nav-link{padding:6px 12px;border-radius:var(--r-sm);font-size:12px;font-weight:500;color:var(--t3);transition:all .18s;}
-.nav-link:hover{background:var(--hover);color:var(--t1);}
-.nav-link.on{background:var(--bg3);color:var(--accent);font-weight:600;}
-.wrap{max-width:1400px;margin:0 auto;padding:22px 24px 40px;}
-.page-hd{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;}
-.page-hd h1{font-size:18px;font-weight:700;}
-.page-hd p{font-size:12px;color:var(--t2);margin-top:2px;line-height:1.6;}
-.status-bar{padding:10px 16px;border-radius:var(--r);font-size:12px;font-weight:500;margin-bottom:14px;display:flex;align-items:center;gap:8px;border:1px solid transparent;}
-.ok{background:rgba(0,200,150,.1);color:var(--accent);border-color:var(--b2);}
-.err{background:rgba(239,68,68,.1);color:var(--danger);border-color:rgba(239,68,68,.25);}
-.card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--r-lg);overflow:hidden;margin-bottom:16px;}
-.card-header{padding:13px 18px;border-bottom:1px solid var(--card-border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
-.card-title{font-size:13px;font-weight:600;}
-.upload-section{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--r-lg);padding:18px 20px;margin-bottom:16px;}
-.upload-section h3{font-size:13px;font-weight:600;margin-bottom:4px;}
-.upload-section .hint{font-size:11px;color:var(--t2);margin-bottom:12px;padding:9px 12px;background:var(--bg1);border-radius:var(--r-sm);line-height:1.6;}
-.upload-section .hint strong{color:var(--t1);}
-.upload-row{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;}
-.drop-zone{border:2px dashed var(--b2);border-radius:var(--r);padding:18px;text-align:center;cursor:pointer;transition:all .2s;position:relative;flex:1;min-width:200px;}
-.drop-zone:hover,.drop-zone.drag{border-color:var(--accent);background:rgba(0,200,150,.04);}
-.dz-icon{font-size:24px;margin-bottom:5px;}
-.dz-txt{font-size:12px;color:var(--t2);}
-.dz-hint{font-size:10px;color:var(--t3);margin-top:2px;}
-.file-chosen{font-size:11px;color:var(--accent);font-weight:500;margin-top:7px;min-height:18px;}
-.upload-btns{display:flex;flex-direction:column;gap:8px;padding-top:4px;}
-.missing-panel{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.22);border-left:3px solid var(--danger);border-radius:var(--r-lg);overflow:hidden;margin-bottom:16px;}
-.mp-header{padding:12px 18px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;border-bottom:1px solid rgba(239,68,68,.15);}
-.mp-header:hover{background:rgba(239,68,68,.05);}
-.mp-title{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:#fca5a5;}
-.mp-badge{background:rgba(239,68,68,.18);color:var(--danger);padding:2px 9px;border-radius:12px;font-size:11px;font-weight:700;}
-.mp-body{padding:0;}
-.mp-tbl-wrap{max-height:340px;overflow-y:auto;}
-.mp-tbl{width:100%;border-collapse:collapse;font-size:12px;}
-.mp-tbl thead th{position:sticky;top:0;z-index:2;background:rgba(239,68,68,.1);color:#fca5a5;font-size:10px;font-weight:600;padding:8px 14px;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid rgba(239,68,68,.18);white-space:nowrap;}
-.mp-tbl thead th.r{text-align:right;}
-.mp-tbl tbody td{padding:8px 14px;border-bottom:1px solid var(--card-border);color:var(--t2);}
-.mp-tbl tbody tr:hover{background:rgba(239,68,68,.04);}
-.mp-tbl tbody td.st{color:var(--t1);font-weight:500;}
-.mp-tbl tbody td.ref{font-family:'Courier New',monospace;color:var(--warn);}
-.mp-tbl tbody td.r{text-align:right;}
-.mp-tbl tbody td.dim{color:var(--t3);}
-.mp-footer{padding:9px 14px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(239,68,68,.12);background:rgba(239,68,68,.03);}
-.mp-hint{font-size:11px;color:var(--danger);opacity:.8;}
-.btn-csv{padding:4px 12px;border-radius:6px;border:1px solid rgba(239,68,68,.35);background:transparent;color:var(--danger);font-size:11px;font-weight:600;cursor:pointer;font-family:var(--ff);transition:all .15s;}
-.btn-csv:hover{background:rgba(239,68,68,.14);}
-.chevron{transition:transform .2s;font-size:12px;color:var(--t3);}
-.chevron.open{transform:rotate(180deg);}
-.filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--card-border);}
-.fsel{padding:6px 10px;border-radius:var(--r-sm);border:1px solid var(--b2);background:var(--bg2);color:var(--t1);font-size:12px;font-family:var(--ff);cursor:pointer;outline:none;min-width:130px;}
-.fsel:focus{border-color:var(--accent);}
-.finput{padding:6px 10px;border-radius:var(--r-sm);border:1px solid var(--b2);background:var(--bg2);color:var(--t1);font-size:12px;font-family:var(--ff);outline:none;width:190px;}
-.finput:focus{border-color:var(--accent);}
-.flbl{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;}
-.ml-auto{margin-left:auto;}
-.stat-pill{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;background:rgba(0,200,150,.12);color:var(--accent);}
-.btn{padding:7px 14px;border-radius:var(--r-sm);font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:var(--ff);transition:all .18s;white-space:nowrap;}
-.btn:hover{opacity:.86;}
-.btn-prim{background:var(--accent);color:#fff;}
-.btn-danger{background:var(--danger);color:#fff;}
-.btn-outline{background:transparent;border:1px solid var(--b2);color:var(--t2);}
-.btn-outline:hover{background:var(--hover);color:var(--t1);opacity:1;}
-.btn-sm{padding:4px 10px;font-size:11px;}
-.tbl-wrap{overflow-x:auto;max-height:540px;overflow-y:auto;}
-table{width:100%;border-collapse:collapse;font-size:12px;}
-thead th{position:sticky;top:0;z-index:2;background:var(--bg1);color:var(--t3);font-size:10px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--card-border);white-space:nowrap;}
-thead th.r,tbody td.r{text-align:right;}
-tbody tr{border-bottom:1px solid rgba(0,200,150,.04);transition:background .12s;}
-tbody tr:hover{background:var(--hover);}
-tbody td{padding:8px 12px;color:var(--t2);vertical-align:middle;}
-tbody td.hi{color:var(--t1);font-weight:500;}
-tbody td.mono{font-family:'Courier New',monospace;color:var(--accent);font-weight:600;}
-tbody td.dim{color:var(--t3);font-size:11px;}
-.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:600;}
-.bg{background:rgba(0,200,150,.14);color:var(--accent);}
-.br{background:rgba(239,68,68,.14);color:var(--danger);}
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:500;align-items:center;justify-content:center;}
-.modal-overlay.show{display:flex;}
-.modal{background:var(--bg1);border:1px solid var(--card-border);border-radius:var(--r-lg);padding:24px;width:500px;max-width:96vw;box-shadow:var(--shadow);}
-.modal h3{font-size:15px;font-weight:600;margin-bottom:18px;color:var(--t1);}
-.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
-.frow.full{grid-template-columns:1fr;}
-.fg label{display:block;font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
-.fg input,.fg select{width:100%;padding:7px 10px;border-radius:var(--r-sm);border:1px solid var(--b2);background:var(--bg2);color:var(--t1);font-size:12px;font-family:var(--ff);outline:none;transition:border .18s;}
-.fg input:focus,.fg select:focus{border-color:var(--accent);}
-.fg input[readonly]{opacity:.6;}
-.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--card-border);}
-#overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:none;}
-.spinner{border:6px solid rgba(255,255,255,.1);border-top:6px solid var(--accent);border-radius:50%;width:52px;height:52px;animation:spin 1s linear infinite;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);}
-/* ── LS-HERO ── */
-.ls-hero{background:var(--bg-dark-hdr);border-radius:var(--r-lg);padding:14px 22px;
-  border:1px solid rgba(129,140,248,.2);display:flex;align-items:center;
-  justify-content:space-between;gap:16px;flex-wrap:wrap;position:relative;
-  overflow:hidden;margin-bottom:10px}
-.ls-hero::before{content:'';position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse 55% 110% at 90% 50%,rgba(129,140,248,.08),transparent 70%)}
-.ls-hero-left{display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
-.ls-hero-tag{font-size:9px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
-  color:#a5b4fc;font-family:'JetBrains Mono',monospace}
-.ls-hero-title{font-size:clamp(36px,2.5vw,22px);font-weight:800;color:#fff;
-  letter-spacing:-.5px;line-height:1;margin-top:10px;}
-.ls-hero-title span{background:linear-gradient(90deg,#818cf8,#a78bfa);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.ls-hero-sub{font-size:11px;color:#64748b;margin-top:3px;font-family:'JetBrains Mono',monospace}
-.ls-hero .breadcrumb-actions{position:relative;z-index:1;display:flex;
-  align-items:center;gap:8px;flex-wrap:wrap}
-.hero-live{
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    margin-top:10px;
-    background:rgba(0,212,170,.1);
-    border:1px solid rgba(0,212,170,.2);
-    border-radius:100px;
-    padding:3px 10px;
-    font-size:11px;
-    font-weight:600;
-    color:var(--accent);
-}
-@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
-</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+<link rel="stylesheet" type="text/css" href="../../Assets/css/mfg-theme.css"/>
 </head>
-<body>
+<body class="mfg-oee mfg-mtm">
 <iframe src="../../Controls/header.aspx" class="hdr" id="hdrF" style="display:none;"></iframe>
 
-<div class="wrap">
+<div class="mtm-page-wrap">
     <!-- LS-HERO -->
 <div class="ls-hero">
     <div class="ls-hero-left">
@@ -166,20 +36,20 @@ tbody td.dim{color:var(--t3);font-size:11px;}
   <div class="missing-panel">
     <div class="mp-header" onclick="toggleMissing(this)">
       <div class="mp-title">
-        <span>⚠️</span>
+        <i class="bi bi-exclamation-triangle-fill" style="color:var(--oee-danger)"></i>
         <span>Missing DMH — Daily_UT / WeeklyUT rows without DMH</span>
         <span class="mp-badge">
           <asp:Label ID="lblMissingCount" runat="server" Text="0"/> product ref(s)
         </span>
       </div>
-      <span class="chevron open" id="mpChev">▼</span>
+      <i class="bi bi-chevron-up chevron open" id="mpChev"></i>
     </div>
     <div id="mpBody" class="mp-body">
       <div class="mp-tbl-wrap">
         <table class="mp-tbl" id="tblMissing">
           <thead><tr>
             <th>#</th><th>Station</th><th>Product Ref</th>
-            <th class="r">Rows</th><th class="r">Year</th><th class="r">WK</th>
+            <th class="tr">Rows</th><th class="tr">Year</th><th class="tr">WK</th>
           </tr></thead>
           <asp:Repeater ID="rptMissing" runat="server">
             <HeaderTemplate><tbody></HeaderTemplate>
@@ -188,9 +58,9 @@ tbody td.dim{color:var(--t3);font-size:11px;}
                 <td class="dim"><%# Container.ItemIndex + 1 %></td>
                 <td class="st"><%# Eval("StationDesc") %></td>
                 <td class="ref"><%# Eval("ProductID") %></td>
-                <td class="r"><%# Eval("TotalRows") %></td>
-                <td class="r dim"><%# Eval("YearNum") %></td>
-                <td class="r dim"><%# Eval("WeekNum") %></td>
+                <td class="tr"><%# Eval("TotalRows") %></td>
+                <td class="tr dim"><%# Eval("YearNum") %></td>
+                <td class="tr dim"><%# Eval("WeekNum") %></td>
               </tr>
             </ItemTemplate>
             <FooterTemplate></tbody></FooterTemplate>
@@ -199,7 +69,7 @@ tbody td.dim{color:var(--t3);font-size:11px;}
       </div>
       <div class="mp-footer">
         <span class="mp-hint">Add the Product Ref to MasterMTM, then re-upload or run sp_Daily_UpdateUTDMH.</span>
-        <button type="button" class="btn-csv" onclick="exportCSV()">⬇ Export CSV</button>
+        <button type="button" class="btn-csv" onclick="exportCSV()"><i class="bi bi-filetype-csv"></i> Export CSV</button>
       </div>
     </div>
   </div>
@@ -207,16 +77,16 @@ tbody td.dim{color:var(--t3);font-size:11px;}
 
   <!-- UPLOAD SECTION -->
   <div class="upload-section">
-      <div class="upload-row" style="padding-bottom:5px; align-items: center;">
-        <h3 style="padding-top:8px">Upload MTM File (Excel)</h3>
-        <button type="button" class="btn btn-outline" onclick="showAddModal()">+ Add Row</button>
+      <div class="upload-hd">
+        <h3><i class="bi bi-file-earmark-spreadsheet" style="color:var(--accent);margin-right:6px"></i>Upload MTM File (Excel)</h3>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="showAddModal()"><i class="bi bi-plus-lg"></i> Add Row</button>
       </div>
     
     
     <div class="upload-row">
       <div style="flex:1;min-width:220px">
         <div class="drop-zone" id="dzMTM" onclick="document.getElementById('<%= fuMTM.ClientID %>').click()">
-          <div class="dz-icon">📂</div>
+          <div class="dz-icon"><i class="bi bi-cloud-arrow-up"></i></div>
           <div class="dz-txt">Click or drag MTM .xlsx here</div>
           <div class="dz-hint">Excel .xlsx &middot; max 20 MB</div>
           <asp:FileUpload ID="fuMTM" runat="server"
@@ -226,15 +96,15 @@ tbody td.dim{color:var(--t3);font-size:11px;}
         <div class="file-chosen" id="fnMTM">No file selected</div>
       </div>
       <div class="upload-btns">
-        <!-- ── DOWNLOAD TEMPLATE BUTTON ── -->
-        <asp:Button ID="btnDownloadTemplate" runat="server"
-          Text="⬇ Download Template"
-          CssClass="btn btn-outline"
+        <!-- -- DOWNLOAD TEMPLATE BUTTON -- -->
+        <asp:LinkButton ID="btnDownloadTemplate" runat="server"
+          Text="&lt;i class=&quot;bi bi-download&quot;&gt;&lt;/i&gt; Download Template"
+          CssClass="btn btn-secondary"
           OnClick="btnDownloadTemplate_Click"
           ToolTip="Download Excel template with required columns and sample data"/>
-        <!-- ── UPLOAD BUTTON ── -->
-        <asp:Button ID="btnUploadMTM" runat="server" Text="Upload &amp; Upsert"
-          CssClass="btn btn-prim" OnClick="btnUploadMTM_Click"
+        <!-- -- UPLOAD BUTTON -- -->
+        <asp:LinkButton ID="btnUploadMTM" runat="server" Text="&lt;i class=&quot;bi bi-upload&quot;&gt;&lt;/i&gt; Upload &amp; Upsert"
+          CssClass="btn btn-success" OnClick="btnUploadMTM_Click"
           OnClientClick="showOverlay();"/>
       </div>
     </div>
@@ -253,16 +123,16 @@ tbody td.dim{color:var(--t3);font-size:11px;}
       <asp:DropDownList ID="ddlFilterMC" runat="server" CssClass="fsel"
         AutoPostBack="true" OnSelectedIndexChanged="ApplyFilter"/>
       <span class="flbl">Search</span>
-      <asp:TextBox ID="txtSearch" runat="server" CssClass="finput"
+      <asp:TextBox ID="txtSearch" runat="server" CssClass="form-control"
         placeholder="Station / product ref…"
         AutoPostBack="true" OnTextChanged="ApplyFilter"/>
       <asp:Button ID="btnClearFilter" runat="server" Text="Clear"
-        CssClass="btn btn-outline btn-sm" OnClick="btnClearFilter_Click"/>
+        CssClass="btn btn-secondary btn-sm" OnClick="btnClearFilter_Click"/>
       <span class="ml-auto">
-        <span class="stat-pill"><asp:Label ID="lblCount" runat="server" Text="0 rows"/></span>
+        <span class="fpill-lbl"><asp:Label ID="lblCount" runat="server" Text="0 rows"/></span>
       </span>
     </div>
-    <div class="tbl-wrap">
+    <div class="card-body-0 tbl-wrap">
       <asp:GridView ID="gvMTM" runat="server"
         AutoGenerateColumns="false" GridLines="None"
         DataKeyNames="MTMID"
@@ -280,7 +150,7 @@ tbody td.dim{color:var(--t3);font-size:11px;}
           <asp:BoundField DataField="UpdatedBy"   HeaderText="By"          ItemStyle-CssClass="dim"/>
           <asp:TemplateField HeaderText="Actions" ItemStyle-Width="110px">
             <ItemTemplate>
-              <button type="button" class="btn btn-outline btn-sm"
+              <button type="button" class="btn btn-secondary btn-sm"
                 onclick="showEditModal(<%# Eval("MTMID") %>,'<%# Server.HtmlEncode(Eval("LineName").ToString()) %>','<%# Server.HtmlEncode(Eval("MC").ToString()) %>','<%# Server.HtmlEncode(Eval("StationDesc").ToString()) %>','<%# Server.HtmlEncode(Eval("ProductRef").ToString()) %>',<%# Eval("DMH") %>)">
                 Edit
               </button>
@@ -333,8 +203,8 @@ tbody td.dim{color:var(--t3);font-size:11px;}
       </div>
     </div>
     <div class="modal-footer">
-      <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
-      <button type="button" class="btn btn-prim"    onclick="saveModal()">Save</button>
+      <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button type="button" class="btn btn-success"  onclick="saveModal()">Save</button>
     </div>
   </div>
 </div>
@@ -366,7 +236,7 @@ tbody td.dim{color:var(--t3);font-size:11px;}
         }
 
     });
-    /* ── Hero clock ── */
+    /* -- Hero clock -- */
     function tickHero() {
 
         var el = document.getElementById('dbgHeroTime');
@@ -394,7 +264,7 @@ tbody td.dim{color:var(--t3);font-size:11px;}
     setInterval(tickHero, 1000);
     function picked(inp, id) {
         var el = document.getElementById(id);
-        if (el && inp.files[0]) el.textContent = '📎 ' + inp.files[0].name;
+        if (el && inp.files[0]) el.innerHTML = '<i class="bi bi-file-earmark-check"></i> ' + inp.files[0].name;
     }
     function initDrop() {
         var dz = document.getElementById('dzMTM');
@@ -409,7 +279,7 @@ tbody td.dim{color:var(--t3);font-size:11px;}
                 var dt = new DataTransfer();
                 dt.items.add(e.dataTransfer.files[0]);
                 inp.files = dt.files;
-                if (disp) disp.textContent = '📎 ' + e.dataTransfer.files[0].name;
+                if (disp) disp.innerHTML = '<i class="bi bi-file-earmark-check"></i> ' + e.dataTransfer.files[0].name;
             }
         });
     }
@@ -471,21 +341,21 @@ tbody td.dim{color:var(--t3);font-size:11px;}
             alert('Line, Station, Product Ref, and DMH are required.'); return;
         }
         document.getElementById('<%= hfEditID.ClientID %>').value = _editID;
-    document.getElementById('<%= hfAction.ClientID %>').value = _editID === 0 ? 'add' : 'edit';
-    document.getElementById('<%= hfEditLine.ClientID %>').value = line;
-    document.getElementById('<%= hfEditMC.ClientID %>').value = document.getElementById('mMC').value.trim();
-    document.getElementById('<%= hfEditStation.ClientID %>').value = station;
-    document.getElementById('<%= hfEditRef.ClientID %>').value = ref;
-    document.getElementById('<%= hfEditDMH.ClientID %>').value = dmh;
-    closeModal(); showOverlay();
-    document.getElementById('<%= btnSaveModal.ClientID %>').click();
+        document.getElementById('<%= hfAction.ClientID %>').value = _editID === 0 ? 'add' : 'edit';
+        document.getElementById('<%= hfEditLine.ClientID %>').value = line;
+        document.getElementById('<%= hfEditMC.ClientID %>').value = document.getElementById('mMC').value.trim();
+        document.getElementById('<%= hfEditStation.ClientID %>').value = station;
+        document.getElementById('<%= hfEditRef.ClientID %>').value = ref;
+        document.getElementById('<%= hfEditDMH.ClientID %>').value = dmh;
+        closeModal(); showOverlay();
+        document.getElementById('<%= btnSaveModal.ClientID %>').click();
     }
     function showOverlay() { document.getElementById('overlay').style.display = 'block'; }
     function hideOverlay() { document.getElementById('overlay').style.display = 'none'; }
     function restoreTheme() { applyTheme(localStorage.getItem('mfg-theme') || 'dark'); }
     function applyTheme(t) {
         document.documentElement.setAttribute('data-theme', t);
-        document.documentElement.style.background = t === 'dark' ? '#07101f' : '#edf1f7';
+        document.documentElement.style.background = t === 'dark' ? '#0a0a0a' : '#edf1f7';
         localStorage.setItem('mfg-theme', t);
     }
     try { var bc = new BroadcastChannel('mfg-theme-channel'); bc.onmessage = function (e) { if (e.data && e.data.theme) applyTheme(e.data.theme); }; } catch (e) { }
