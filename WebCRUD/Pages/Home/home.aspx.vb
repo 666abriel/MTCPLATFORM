@@ -7,10 +7,16 @@ Imports System.Web.UI
 Partial Public Class home1
     Inherits System.Web.UI.Page
 
+    ' Equipment / Activity / External Links — unchanged source.
     Private ReadOnly CS_D As String = "Server=10.155.128.50;Database=DB_Drive1;User=automation;Password=Pass1234;TrustServerCertificate=True;"
     Private ReadOnly connStrr As String = "Server=10.155.128.50; Database=DB_Drive1; User=automation; Password=Pass1234; TrustServerCertificate=True"
 
-    ' ── helpers ────────────────────────────────────────────────────────────
+    ' OEE / Andon summary — now the same source + "Auto" tables as OEEAutoSync.aspx.vb
+    ' (DBRecord.Daily_OEE_Auto / DBRecord.Daily_Andon_Auto) instead of the old
+    ' DB_Drive1.Daily_OEE / DB_Drive1.Daily_Andon.
+    Private ReadOnly CS_REC As String = "Server=10.155.128.50;Database=DBRecord;User=automation;Password=Pass1234;TrustServerCertificate=True;Connect Timeout=30;"
+
+    ' -- helpers ------------------------------------------------------------
     Private Shared Function Js(o As Object) As String
         If o Is Nothing OrElse o Is DBNull.Value Then Return "null"
         Return """" & o.ToString().
@@ -43,7 +49,7 @@ Partial Public Class home1
         End Using
     End Function
 
-    ' ── PAGE LOAD ──────────────────────────────────────────────────────────
+    ' -- PAGE LOAD ----------------------------------------------------------
     Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
         If Session("Username") Is Nothing AndAlso Session("user_id") Is Nothing Then
             Response.Redirect("~/Pages/Auth/login.aspx") : Return
@@ -76,6 +82,7 @@ Partial Public Class home1
             End If
         End If
 
+        ' -- Equipment / Activity (DB_Drive1) ------------------------------
         Using cn As New SqlConnection(CS_D)
             Try
                 cn.Open()
@@ -95,17 +102,29 @@ Partial Public Class home1
                     hfActivity.Value = "[]"
                     hfChangeCnt.Value = "{""today"":0,""w7"":0}"
                 End If
+            Catch ex As Exception
+                hfConn.Value = "0"
+                hfEquipKPI.Value = "{""total"":0,""lines"":0}"
+                hfEquipCats.Value = "[]"
+                hfActivity.Value = "[]"
+                hfChangeCnt.Value = "{""today"":0,""w7"":0}"
+                hfErrMsg.Value = ex.Message
+            End Try
+        End Using
 
-                ' ── OEE from Daily_OEE (last 7 days with data) ────────────
-                If TblExists(cn, "Daily_OEE") Then
+        ' -- OEE / Andon (DBRecord — same "Auto" tables as OEEAutoSync) ----
+        Using cn As New SqlConnection(CS_REC)
+            Try
+                cn.Open()
+
+                If TblExists(cn, "Daily_OEE_Auto") Then
                     LoadOEESummary(cn)
                 Else
                     hfOEESummary.Value = "[]"
                     hfOEEKPI.Value = "{""avgOEE"":0,""avgAvail"":0,""avgPerf"":0,""avgQual"":0,""totalDT"":0,""dateCnt"":0,""rangeLabel"":""No data""}"
                 End If
 
-                ' ── Andon from Daily_Andon (last 7 days with data) ─────────
-                If TblExists(cn, "Daily_Andon") Then
+                If TblExists(cn, "Daily_Andon_Auto") Then
                     LoadAndonSummary(cn)
                 Else
                     hfAndonSummary.Value = "{""bd"":0,""ev"":0,""issues"":[]}"
@@ -113,11 +132,6 @@ Partial Public Class home1
                 End If
 
             Catch ex As Exception
-                hfConn.Value = "0"
-                hfEquipKPI.Value = "{""total"":0,""lines"":0}"
-                hfEquipCats.Value = "[]"
-                hfActivity.Value = "[]"
-                hfChangeCnt.Value = "{""today"":0,""w7"":0}"
                 hfOEESummary.Value = "[]"
                 hfOEEKPI.Value = "{""avgOEE"":0,""avgAvail"":0,""avgPerf"":0,""avgQual"":0,""totalDT"":0,""dateCnt"":0,""rangeLabel"":""Error""}"
                 hfAndonSummary.Value = "{""bd"":0,""ev"":0,""issues"":[]}"
@@ -188,7 +202,7 @@ Partial Public Class home1
         Return name
     End Function
 
-    ' ── EQUIPMENT KPIs ─────────────────────────────────────────────────────
+    ' -- EQUIPMENT KPIs -----------------------------------------------------
     Private Sub LoadEquipKPIs(cn As SqlConnection)
         Dim total As Integer = 0, lines As Integer = 0
         Using cmd As New SqlCommand("SELECT COUNT(*) FROM tbl_Equipment", cn)
@@ -213,7 +227,7 @@ Partial Public Class home1
         sb.Append("]") : hfEquipCats.Value = sb.ToString()
     End Sub
 
-    ' ── ACTIVITY ───────────────────────────────────────────────────────────
+    ' -- ACTIVITY -----------------------------------------------------------
     Private Sub LoadActivity(cn As SqlConnection)
         Dim sb As New StringBuilder("[") : Dim first = True
         Dim sql = "SELECT TOP 15 h.dateAt,h.user_id,h.histCat,h.nameVal," &
@@ -236,7 +250,7 @@ Partial Public Class home1
         sb.Append("]") : hfActivity.Value = sb.ToString()
     End Sub
 
-    ' ── CHANGE COUNTS ──────────────────────────────────────────────────────
+    ' -- CHANGE COUNTS ------------------------------------------------------
     Private Sub LoadChangeCounts(cn As SqlConnection)
         Dim today As Integer = 0, w7 As Integer = 0
         Using cmd As New SqlCommand(
@@ -250,22 +264,25 @@ Partial Public Class home1
         hfChangeCnt.Value = "{""today"":" & today & ",""w7"":" & w7 & "}"
     End Sub
 
-    ' ══════════════════════════════════════════════════════════════════════
-    '  OEE SUMMARY — from Daily_OEE
+    ' ----------------------------------------------------------------------
+    '  OEE SUMMARY — from DBRecord.Daily_OEE_Auto (same table/DB as
+    '  OEEAutoSync.aspx.vb). OEE/Avail/Perf/Qual are weighted ratios of
+    '  summed hours (SUM(UT_Good)/SUM(SPT) etc.) — NOT an average of a
+    '  stored per-row percentage column, since Daily_OEE_Auto doesn't have
+    '  one; this matches LoadOEEStations/LoadKPIs in OEEAutoSync.aspx.vb.
     '  Range: last N days that have data (up to 30), or last 7 calendar days
     '  Returns:
     '    hfOEESummary  = [{line, oee, avail, perf, qual, stations, dt}]
     '    hfOEEKPI      = {avgOEE, avgAvail, avgPerf, avgQual, totalDT,
     '                     dateCnt, lineCount, bestLine, worstLine, rangeLabel}
-    ' ══════════════════════════════════════════════════════════════════════
+    ' ----------------------------------------------------------------------
     Private Sub LoadOEESummary(cn As SqlConnection)
         ' Find the latest date with data, then go back 6 more days (7-day window)
         Dim dtTo As Date = Date.Today
         Dim dtFrom As Date = dtTo.AddDays(-6)
 
-        ' Try to find actual latest date in DB
         Using cmd As New SqlCommand(
-            "SELECT MAX(TxDate) FROM Daily_OEE WHERE SPT>0", cn)
+            "SELECT MAX(TxDate) FROM Daily_OEE_Auto WHERE SPT>0", cn)
             Dim res = cmd.ExecuteScalar()
             If res IsNot Nothing AndAlso res IsNot DBNull.Value Then
                 dtTo = CDate(res)
@@ -275,18 +292,22 @@ Partial Public Class home1
 
         Dim rangeLabel As String = dtFrom.ToString("dd MMM") & " – " & dtTo.ToString("dd MMM yyyy")
 
-        ' ── Per-line summary ──────────────────────────────────────────────
+        ' -- Per-line summary (weighted ratios) ----------------------------
         Dim sbLines As New StringBuilder("[") : Dim first = True
         Dim sqlLines = "
             SELECT
                 o.LineName,
-                ROUND(AVG(NULLIF(o.OEE,0)*100),1)          AS avgOEE,
-                ROUND(AVG(NULLIF(o.Availability,0)*100),1)  AS avgAvail,
-                ROUND(AVG(NULLIF(o.Performance,0)*100),1)   AS avgPerf,
-                ROUND(AVG(NULLIF(o.Quality,0)*100),1)       AS avgQual,
-                COUNT(DISTINCT o.StationDesc)                AS stations,
-                ROUND(SUM(ISNULL(o.Downtime,0)),2)          AS totalDT
-            FROM Daily_OEE o
+                ROUND(CASE WHEN SUM(ISNULL(o.SPT,0))>0
+                      THEN SUM(ISNULL(o.UT_Good,0))*100.0/SUM(ISNULL(o.SPT,0)) END,1) AS avgOEE,
+                ROUND(CASE WHEN SUM(ISNULL(o.SPT,0))>0
+                      THEN SUM(ISNULL(o.UPT,0))*100.0/SUM(ISNULL(o.SPT,0)) END,1) AS avgAvail,
+                ROUND(CASE WHEN SUM(ISNULL(o.UPT,0))>0
+                      THEN SUM(ISNULL(o.RT,0))*100.0/SUM(ISNULL(o.UPT,0)) END,1) AS avgPerf,
+                ROUND(CASE WHEN SUM(ISNULL(o.RT,0))>0
+                      THEN SUM(ISNULL(o.UT_Good,0))*100.0/SUM(ISNULL(o.RT,0)) END,1) AS avgQual,
+                COUNT(DISTINCT o.StationDesc) AS stations,
+                ROUND(SUM(ISNULL(o.Downtime,0)),2) AS totalDT
+            FROM Daily_OEE_Auto o
             WHERE o.TxDate BETWEEN @dtFrom AND @dtTo AND o.SPT > 0
             GROUP BY o.LineName
             ORDER BY avgOEE DESC"
@@ -312,17 +333,21 @@ Partial Public Class home1
         sbLines.Append("]")
         hfOEESummary.Value = sbLines.ToString()
 
-        ' ── Overall KPIs ──────────────────────────────────────────────────
+        ' -- Overall KPIs (weighted across all lines, not average-of-averages) --
         Dim sqlKPI = "
             SELECT
-                ROUND(AVG(NULLIF(o.OEE,0)*100),1)          AS avgOEE,
-                ROUND(AVG(NULLIF(o.Availability,0)*100),1)  AS avgAvail,
-                ROUND(AVG(NULLIF(o.Performance,0)*100),1)   AS avgPerf,
-                ROUND(AVG(NULLIF(o.Quality,0)*100),1)       AS avgQual,
-                ROUND(SUM(ISNULL(o.Downtime,0)),1)          AS totalDT,
-                COUNT(DISTINCT o.TxDate)                     AS dateCnt,
-                COUNT(DISTINCT o.LineName)                   AS lineCount
-            FROM Daily_OEE o
+                ROUND(CASE WHEN SUM(ISNULL(o.SPT,0))>0
+                      THEN SUM(ISNULL(o.UT_Good,0))*100.0/SUM(ISNULL(o.SPT,0)) END,1) AS avgOEE,
+                ROUND(CASE WHEN SUM(ISNULL(o.SPT,0))>0
+                      THEN SUM(ISNULL(o.UPT,0))*100.0/SUM(ISNULL(o.SPT,0)) END,1) AS avgAvail,
+                ROUND(CASE WHEN SUM(ISNULL(o.UPT,0))>0
+                      THEN SUM(ISNULL(o.RT,0))*100.0/SUM(ISNULL(o.UPT,0)) END,1) AS avgPerf,
+                ROUND(CASE WHEN SUM(ISNULL(o.RT,0))>0
+                      THEN SUM(ISNULL(o.UT_Good,0))*100.0/SUM(ISNULL(o.RT,0)) END,1) AS avgQual,
+                ROUND(SUM(ISNULL(o.Downtime,0)),1) AS totalDT,
+                COUNT(DISTINCT o.TxDate) AS dateCnt,
+                COUNT(DISTINCT o.LineName) AS lineCount
+            FROM Daily_OEE_Auto o
             WHERE o.TxDate BETWEEN @dtFrom AND @dtTo AND o.SPT > 0"
 
         Dim avgOEE As Double = 0, avgAvail As Double = 0
@@ -345,24 +370,25 @@ Partial Public Class home1
             End Using
         End Using
 
-        ' Best line
+        ' Best line (highest weighted OEE)
         Dim bestLine As String = "—"
         Using cmd As New SqlCommand(
-            "SELECT TOP 1 LineName FROM Daily_OEE " &
+            "SELECT TOP 1 LineName FROM Daily_OEE_Auto " &
             "WHERE TxDate BETWEEN @dtFrom AND @dtTo AND SPT>0 " &
-            "GROUP BY LineName ORDER BY AVG(NULLIF(OEE,0)) DESC", cn)
+            "GROUP BY LineName ORDER BY SUM(ISNULL(UT_Good,0))/NULLIF(SUM(ISNULL(SPT,0)),0) DESC", cn)
             cmd.Parameters.AddWithValue("@dtFrom", dtFrom)
             cmd.Parameters.AddWithValue("@dtTo", dtTo)
             Dim res = cmd.ExecuteScalar()
             If res IsNot Nothing AndAlso res IsNot DBNull.Value Then bestLine = res.ToString()
         End Using
 
-        ' Worst line (lowest OEE, must have data)
+        ' Worst line (lowest weighted OEE, must have data)
         Dim worstLine As String = "—"
         Using cmd As New SqlCommand(
-            "SELECT TOP 1 LineName FROM Daily_OEE " &
-            "WHERE TxDate BETWEEN @dtFrom AND @dtTo AND SPT>0 AND OEE>0 " &
-            "GROUP BY LineName ORDER BY AVG(NULLIF(OEE,0)) ASC", cn)
+            "SELECT TOP 1 LineName FROM Daily_OEE_Auto " &
+            "WHERE TxDate BETWEEN @dtFrom AND @dtTo AND SPT>0 " &
+            "GROUP BY LineName HAVING SUM(ISNULL(UT_Good,0))>0 " &
+            "ORDER BY SUM(ISNULL(UT_Good,0))/NULLIF(SUM(ISNULL(SPT,0)),0) ASC", cn)
             cmd.Parameters.AddWithValue("@dtFrom", dtFrom)
             cmd.Parameters.AddWithValue("@dtTo", dtTo)
             Dim res = cmd.ExecuteScalar()
@@ -383,19 +409,20 @@ Partial Public Class home1
             """rangeLabel"":" & Js(rangeLabel) & "}"
     End Sub
 
-    ' ══════════════════════════════════════════════════════════════════════
-    '  ANDON SUMMARY — from Daily_Andon
+    ' ----------------------------------------------------------------------
+    '  ANDON SUMMARY — from DBRecord.Daily_Andon_Auto (same table/DB as
+    '  OEEAutoSync.aspx.vb's LoadAndonByLine/LoadAndonByIssue).
     '  Same 7-day window as OEE
     '  Returns:
     '    hfAndonSummary = {bd, ev, avgBD, issues:[{issue,ev,bd}]}
     '    hfAndonKPI     = {rangeLabel, worstLine, worstBD, topIssue}
-    ' ══════════════════════════════════════════════════════════════════════
+    ' ----------------------------------------------------------------------
     Private Sub LoadAndonSummary(cn As SqlConnection)
         Dim dtTo As Date = Date.Today
         Dim dtFrom As Date = dtTo.AddDays(-6)
 
         Using cmd As New SqlCommand(
-            "SELECT MAX(TxDate) FROM Daily_Andon WHERE BD_Hours>0", cn)
+            "SELECT MAX(TxDate) FROM Daily_Andon_Auto WHERE BD_Hours>0", cn)
             Dim res = cmd.ExecuteScalar()
             If res IsNot Nothing AndAlso res IsNot DBNull.Value Then
                 dtTo = CDate(res)
@@ -405,11 +432,11 @@ Partial Public Class home1
 
         Dim rangeLabel As String = dtFrom.ToString("dd MMM") & " – " & dtTo.ToString("dd MMM yyyy")
 
-        ' ── Totals ────────────────────────────────────────────────────────
+        ' -- Totals --------------------------------------------------------
         Dim totalBD As Double = 0, totalEv As Integer = 0, avgBD As Double = 0
         Using cmd As New SqlCommand(
             "SELECT COUNT(*) AS ev, ISNULL(SUM(BD_Hours),0) AS bd " &
-            "FROM Daily_Andon " &
+            "FROM Daily_Andon_Auto " &
             "WHERE TxDate BETWEEN @dtFrom AND @dtTo AND BD_Hours>0", cn)
             cmd.Parameters.AddWithValue("@dtFrom", dtFrom)
             cmd.Parameters.AddWithValue("@dtTo", dtTo)
@@ -422,12 +449,12 @@ Partial Public Class home1
         End Using
         If totalEv > 0 Then avgBD = totalBD / totalEv
 
-        ' ── Top issues ────────────────────────────────────────────────────
+        ' -- Top issues ----------------------------------------------------
         Dim sbIssues As New StringBuilder : sbIssues.Append("[")
         Dim first = True
         Using cmd As New SqlCommand(
             "SELECT TOP 8 Issue, COUNT(*) AS ev, ROUND(SUM(BD_Hours),1) AS bd " &
-            "FROM Daily_Andon " &
+            "FROM Daily_Andon_Auto " &
             "WHERE TxDate BETWEEN @dtFrom AND @dtTo AND Issue IS NOT NULL AND BD_Hours>0 " &
             "GROUP BY Issue ORDER BY bd DESC", cn)
             cmd.Parameters.AddWithValue("@dtFrom", dtFrom)
@@ -444,12 +471,12 @@ Partial Public Class home1
         End Using
         sbIssues.Append("]")
 
-        ' ── Worst line by BD ──────────────────────────────────────────────
+        ' -- Worst line by BD (NodeName = line, per Daily_Andon_Auto) ------
         Dim worstLine As String = "—"
         Dim worstBD As Double = 0
         Using cmd As New SqlCommand(
             "SELECT TOP 1 NodeName, ROUND(SUM(BD_Hours),1) AS bd " &
-            "FROM Daily_Andon " &
+            "FROM Daily_Andon_Auto " &
             "WHERE TxDate BETWEEN @dtFrom AND @dtTo AND BD_Hours>0 " &
             "GROUP BY NodeName ORDER BY bd DESC", cn)
             cmd.Parameters.AddWithValue("@dtFrom", dtFrom)
@@ -462,10 +489,10 @@ Partial Public Class home1
             End Using
         End Using
 
-        ' ── Top issue name ─────────────────────────────────────────────────
+        ' -- Top issue name -------------------------------------------------
         Dim topIssue As String = "—"
         Using cmd As New SqlCommand(
-            "SELECT TOP 1 Issue FROM Daily_Andon " &
+            "SELECT TOP 1 Issue FROM Daily_Andon_Auto " &
             "WHERE TxDate BETWEEN @dtFrom AND @dtTo AND Issue IS NOT NULL AND BD_Hours>0 " &
             "GROUP BY Issue ORDER BY SUM(BD_Hours) DESC", cn)
             cmd.Parameters.AddWithValue("@dtFrom", dtFrom)
@@ -488,7 +515,7 @@ Partial Public Class home1
             """topIssue"":" & Js(topIssue) & "}"
     End Sub
 
-    ' ── EXTERNAL LINKS PageMethods ─────────────────────────────────────────
+    ' -- EXTERNAL LINKS PageMethods -----------------------------------------
     Private Sub EnsureExtLinksTable(cn As SqlConnection)
         Dim sql As String =
     "IF OBJECT_ID('tbl_HomeExtLinks','U') IS NULL " &

@@ -624,13 +624,6 @@ font-size: 13px; font-weight: 400;
 
                 <!-- ══ FOOTER: THEME TOGGLE — single source of truth ══ -->
                 <div class="sb-footer">
-                    <asp:LinkButton ID="btnLogout" runat="server" CssClass="logout-btn"
-                        OnClick="btnLogout_Click" OnClientClick="return confirm('Are you sure you want to logout?');">
-                        <span class="nav-icon"><i class="fas fa-sign-out-alt"></i></span>
-                        <span class="nav-text">Log Out</span>
-                    </asp:LinkButton>
-
-                    <div class="footer-divider"></div>
 
                     <div class="theme-row" onclick="toggleTheme()" id="themeRow" title="Toggle Light / Dark">
                         <div class="theme-icon-wrap" id="themeIconWrap">
@@ -641,6 +634,15 @@ font-size: 13px; font-weight: 400;
                             <div class="tog-knob" id="togKnob"></div>
                         </div>
                     </div>
+
+                    <div class="footer-divider"></div>
+
+                    <asp:LinkButton ID="btnLogout" runat="server" CssClass="logout-btn"
+                        OnClick="btnLogout_Click" OnClientClick="return confirm('Are you sure you want to logout?');">
+                        <span class="nav-icon"><i class="fas fa-sign-out-alt"></i></span>
+                        <span class="nav-text">Log Out</span>
+                    </asp:LinkButton>
+
                 </div>
 
             </div><!-- /sidebar -->

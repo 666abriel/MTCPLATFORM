@@ -150,11 +150,11 @@
           <asp:BoundField DataField="UpdatedBy"   HeaderText="By"          ItemStyle-CssClass="dim"/>
           <asp:TemplateField HeaderText="Actions" ItemStyle-Width="110px">
             <ItemTemplate>
-              <button type="button" class="btn btn-secondary btn-sm"
+              <button type="button" class="btn btn-warning btn-sm"
                 onclick="showEditModal(<%# Eval("MTMID") %>,'<%# Server.HtmlEncode(Eval("LineName").ToString()) %>','<%# Server.HtmlEncode(Eval("MC").ToString()) %>','<%# Server.HtmlEncode(Eval("StationDesc").ToString()) %>','<%# Server.HtmlEncode(Eval("ProductRef").ToString()) %>',<%# Eval("DMH") %>)">
                 Edit
               </button>
-              <asp:LinkButton runat="server" CssClass="btn btn-danger btn-sm"
+              <asp:Button runat="server" CssClass="btn btn-danger btn-sm"
                 CommandName="DeleteRow" CommandArgument='<%# Eval("MTMID") %>'
                 OnClientClick="return confirm('Delete this MTM row?')"
                 Text="Del"/>

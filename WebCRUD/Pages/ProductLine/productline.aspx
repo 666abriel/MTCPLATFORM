@@ -99,27 +99,6 @@
             cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s;}
         .btn-export:hover{background:rgba(0,168,90,.18);}
 
-        /* ── LS-HERO (same as labelsetting) ── */
-        .ls-hero{background:var(--bg-dark-hdr);border-radius:var(--r-lg);padding:14px 22px;
-          border:1px solid rgba(129,140,248,.2);display:flex;align-items:center;
-          justify-content:space-between;gap:16px;flex-wrap:wrap;position:relative;
-          overflow:hidden;margin-bottom:10px}
-        .ls-hero::before{content:'';position:absolute;inset:0;pointer-events:none;
-          background:radial-gradient(ellipse 55% 110% at 90% 50%,rgba(129,140,248,.08),transparent 70%)}
-        .ls-hero-left{display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
-        .ls-hero-tag{font-size:9px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
-          color:#a5b4fc;font-family:'JetBrains Mono',monospace}
-        .ls-hero-title{font-size:clamp(36px,2.5vw,22px);font-weight:800;color:#fff;
-          letter-spacing:-.5px;line-height:1;margin-top:10px;}
-        .ls-hero-title span{background:linear-gradient(90deg,#818cf8,#a78bfa);
-          -webkit-background-clip:text;-webkit-text-fill-color:transparent}
-        .ls-hero-sub{font-size:11px;color:#64748b;margin-top:3px;font-family:'JetBrains Mono',monospace}
-        .ls-hero .breadcrumb-actions{position:relative;z-index:1;display:flex;align-items:center;
-          gap:8px;flex-wrap:wrap}
-        .hero-live{display:inline-flex;align-items:center;gap:6px;margin-top:10px;
-            background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.2);
-            border-radius:100px;padding:3px 10px;font-size:11px;font-weight:600;color:var(--accent);
-        }
 
         /* ── NATIVE DATALIST INPUT ── */
         input[list]{appearance:none;-webkit-appearance:none;}
@@ -322,11 +301,12 @@
                                     <asp:TemplateField HeaderText="Actions">
                                         <ItemTemplate>
                                             <div class="action-buttons">
-                                                <asp:Button ID="btnEditProduct" runat="server" Text="Edit"
-                                                    CommandName="Edit" CssClass="btn btn-warning btn-sm"/>
-                                                <asp:Button ID="btnDeleteProduct" runat="server" Text="Delete"
-                                                    CommandName="Delete" CssClass="btn btn-danger btn-sm"
-                                                    OnClientClick="return confirm('Delete this product?');"/>
+                                                <asp:Button ID="btnEditProduct" runat="server"
+                                                    Text="Edit" CommandName="Edit" CssClass="btn btn-warning btn-sm" />
+                                                <asp:Button ID="btnDeleteProduct" runat="server"
+                                                    Text="Delete" CommandName="Delete" CssClass="btn btn-danger btn-sm" ToolTip="Delete"
+                                                    OnClientClick="return confirm('Delete this product?');" />
+                                                    
                                             </div>
                                         </ItemTemplate>
                                         <EditItemTemplate>
@@ -535,7 +515,7 @@
                 ' · <span style="color:#ffffff;font-size:11px;">' + user + '</span>' +
 
                 (role ?
-                    ' (<span style="color:#10b981;font-size:11px;">(' + role + ')</span>)'
+                    ' (<span style="color:#10b981;font-size:11px;">' + role + '</span>)'
                     : ''
                 )
                 : '');

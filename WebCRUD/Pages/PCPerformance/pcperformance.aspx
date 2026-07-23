@@ -281,7 +281,7 @@ html,body{transition:background .25s,color .25s!important;font-family:var(--font
 <body>
 <form id="form1" runat="server">
 <asp:ScriptManager ID="SM1" runat="server" EnablePageMethods="true"/>
-<iframe src="../../Controls/header.aspx" class="header-frame" id="headerFrame"></iframe>
+<iframe src="../../Controls/header.aspx" class="header-frame" id="headerFrame" style="display:none"></iframe>
 <asp:HiddenField ID="hfPCData" runat="server"/>
 <span id="srvTotal"    style="display:none"><asp:Literal ID="litTotal"    runat="server">0</asp:Literal></span>
 <span id="srvHealthy"  style="display:none"><asp:Literal ID="litHealthy"  runat="server">0</asp:Literal></span>
@@ -293,26 +293,22 @@ html,body{transition:background .25s,color .25s!important;font-family:var(--font
 
 <%-- ═══════ DASHBOARD (Line Category View) ═══════════════ --%>
 <div id="pcDash" class="hw">
-  <div class="pc-stat-strip sec">
-    <div class="pc-strip-left">
-      <div class="pc-strip-tag">IIOT — Manufacturing</div>
-      <div class="pc-strip-title">PC <span>Performance</span></div>
-      <div class="pc-strip-clock">
-        <span class="pc-live-dot"></span>
-        <span id="pcClock">--:--:--</span>&nbsp;·&nbsp;
-        <span id="pcDate">--</span>&nbsp;·&nbsp;
-        <span class="pc-chip" id="pcChip" style="display:inline-flex;padding:1px 7px;font-size:10px;border:none;background:rgba(255,255,255,.07)">
-          <i class="bi bi-arrow-clockwise"></i>&nbsp;<span id="uiTime">--:--:--</span>&nbsp;·&nbsp;<span id="uiPS">init</span>
-        </span>
-      </div>
+
+        <!-- LS-HERO -->
+<div class="ls-hero">
+    <div class="ls-hero-left">
+        <div class="ls-hero-tag">Manufacturing · IIOT</div>
+        <div class="ls-hero-title">PC <span>Performance</span></div>
+        <div id="dbgHeroTime">Ready</div>
     </div>
-    <div class="pc-stats-row">
-      <div class="pc-stat-pill"><div class="pc-sv c0" id="uiTotal">0</div><div class="pc-sl">Total</div></div>
-      <div class="pc-stat-pill clk" onclick="pcFilterStatus('healthy')"><div class="pc-sv cH" id="uiHealthy">0</div><div class="pc-sl">Healthy</div></div>
-      <div class="pc-stat-pill clk" onclick="pcFilterStatus('warning')"><div class="pc-sv cW" id="uiWarning">0</div><div class="pc-sl">Warning</div></div>
-      <div class="pc-stat-pill clk" onclick="pcShowAlerts()"><div class="pc-sv cC" id="uiCritical">0</div><div class="pc-sl">Critical</div></div>
+    <div class="breadcrumb-actions">
+        <div class="pc-stat-pill"><div class="pc-sv c0" id="uiTotal">0</div><div class="pc-sl">Total</div></div>
+        <div class="pc-stat-pill clk" onclick="pcFilterStatus('healthy')"><div class="pc-sv cH" id="uiHealthy">0</div><div class="pc-sl">Healthy</div></div>
+        <div class="pc-stat-pill clk" onclick="pcFilterStatus('warning')"><div class="pc-sv cW" id="uiWarning">0</div><div class="pc-sl">Warning</div></div>
+        <div class="pc-stat-pill clk" onclick="pcShowAlerts()"><div class="pc-sv cC" id="uiCritical">0</div><div class="pc-sl">Critical</div></div>
     </div>
-  </div>
+</div>
+
   <div class="pc-filter-bar sec">
     <div class="pc-fb-left">
       <button type="button" class="pc-filter-btn"><i class="bi bi-funnel-fill"></i> FILTER</button>
@@ -491,6 +487,46 @@ html,body{transition:background .25s,color .25s!important;font-family:var(--font
         if (dt) dt.textContent = D[n.getDay()] + ', ' + n.getDate() + ' ' + M[n.getMonth()] + ' ' + n.getFullYear();
         setTimeout(tick, 1000);
     })();
+
+    window.addEventListener('message', function (e) {
+
+        if (e.data && e.data.type === 'setUserInfo') {
+
+            var el = document.getElementById('dbgHeroTime');
+
+            if (el) {
+                el.setAttribute('data-user', e.data.user);
+                el.setAttribute('data-role', e.data.role);
+            }
+        }
+
+    });
+    /* -- Hero clock -- */
+    function tickHero() {
+
+        var el = document.getElementById('dbgHeroTime');
+        if (!el) return;
+
+        var n = new Date();
+        var p = function (x) { return String(x).padStart(2, '0'); };
+
+        var time =
+            p(n.getHours()) + ':' +
+            p(n.getMinutes()) + ':' +
+            p(n.getSeconds());
+
+        var user = el.getAttribute('data-user') || '';
+        var role = el.getAttribute('data-role') || '';
+
+        el.innerHTML =
+            '<span class="hero-live">' + time + '</span>' +
+            (user ? ' · <span style="color:#fff;font-size:11px;">' + user + '</span>' : '') +
+            (role ? ' <span style="color:#10b981;font-size:11px;">(' + role + ')</span>' : '');
+    }
+
+    /* start */
+    tickHero();
+    setInterval(tickHero, 1000);
 
     /* ── STATE ──────────────────────────────────────────────*/
     var PC = { data: [], prevData: [], selectedHost: null, selectedLine: null };

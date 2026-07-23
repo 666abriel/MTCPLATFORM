@@ -530,15 +530,17 @@ Public Class OEEAutoSync
         Dim sql = $"SELECT TOP 300
                           FORMAT(a.TxDate,'dd MMM yyyy') AS d,
                           a.NodeName AS line, ISNULL(a.Issue,'') AS issue,
-                          ISNULL(CAST(a.Shift AS INT),1) AS sh, ROUND(a.BD_Hours,3) AS bd,
+                          ISNULL(CAST(a.Shift AS INT),1) AS sh, ROUND(ISNULL(a.BD_Hours,0),3) AS bd,
                           ISNULL(a.UserNameNorm,'') AS tech, ISNULL(a.EventState,'') AS evState,
                           ISNULL(a.PeriodNorm,'') AS period,
                           CONCAT('WK',RIGHT('0'+CAST(a.WeekNum AS VARCHAR(2)),2)) AS wkLabel,
                           DATENAME(MONTH,a.TxDate) AS monthLabel,
                           LEFT(ISNULL(a.CommentAct,''),200) AS c,
-                          LEFT(ISNULL(a.CommentNorm,''),200) AS cn
-                   FROM Daily_Andon_Auto a WHERE {where} AND a.BD_Hours>0
-                   ORDER BY a.BD_Hours DESC"
+                          LEFT(ISNULL(a.CommentNorm,''),200) AS cn,
+                          a.DateTimeNorm AS dateTimeNorm
+                   FROM Daily_Andon_Auto a
+                   WHERE {where} AND (a.BD_Hours>0 OR a.DateTimeNorm IS NULL)
+                   ORDER BY CASE WHEN a.DateTimeNorm IS NULL THEN 0 ELSE 1 END, a.BD_Hours DESC"
         Return QueryJSON(conn, sql,
             Sub(cmd)
                 AddDateP(cmd, f.DtFrom, f.DtTo)
@@ -550,7 +552,8 @@ Public Class OEEAutoSync
                 {"issue", dr("issue").ToString()}, {"sh", ToInt(dr, "sh")}, {"bd", ToDbl(dr, "bd")},
                 {"tech", dr("tech").ToString()}, {"evState", dr("evState").ToString()},
                 {"period", dr("period").ToString()}, {"wkLabel", dr("wkLabel").ToString()},
-                {"monthLabel", dr("monthLabel").ToString()}, {"c", dr("c").ToString()}, {"cn", dr("cn").ToString()}})
+                {"monthLabel", dr("monthLabel").ToString()}, {"c", dr("c").ToString()}, {"cn", dr("cn").ToString()},
+                {"dateTimeNorm", ToNullableDateStr(dr, "dateTimeNorm")}})
     End Function
 
     ' -- 11. KPIs ---------------------------------------------
@@ -723,6 +726,13 @@ Public Class OEEAutoSync
         If IsDBNull(dr(col)) Then Return 0
         Dim v As Integer
         Return If(Integer.TryParse(dr(col).ToString(), v), v, 0)
+    End Function
+    ' Returns Nothing (JSON null) when the column is DBNull, otherwise a
+    ' sortable "yyyy-MM-dd HH:mm:ss" string. Used for DateTimeNorm so the
+    ' front-end can derive an Open/Closed status (null = still Open).
+    Private Shared Function ToNullableDateStr(dr As SqlDataReader, col As String) As Object
+        If IsDBNull(dr(col)) Then Return Nothing
+        Return CDate(dr(col)).ToString("yyyy-MM-dd HH:mm:ss")
     End Function
     Private Shared Function ISOWeek(d As Date) As Integer
         Dim ci = System.Globalization.CultureInfo.InvariantCulture

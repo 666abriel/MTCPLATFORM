@@ -156,13 +156,4 @@ Partial Public Class home1
     '''To modify move field declaration from designer file to code-behind file.
     '''</remarks>
     Protected WithEvents userRole As Global.System.Web.UI.HtmlControls.HtmlGenericControl
-
-    '''<summary>
-    '''btnLogout control.
-    '''</summary>
-    '''<remarks>
-    '''Auto-generated field.
-    '''To modify move field declaration from designer file to code-behind file.
-    '''</remarks>
-    Protected WithEvents btnLogout As Global.System.Web.UI.WebControls.LinkButton
 End Class

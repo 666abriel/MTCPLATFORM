@@ -19,7 +19,7 @@
     <style>
         html,body{transition:background .25s,color .25s!important;font-family:var(--font);}
 
-        /* ══ LAYOUT ══ */
+        /* -- LAYOUT -- */
         .hw{padding:14px 14px 20px;}
         .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
         .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
@@ -33,7 +33,7 @@
         @media(max-width:520px){.g4,.g5{grid-template-columns:1fr 1fr;}}
         .sec{margin-bottom:14px;}
 
-        /* ══ CARD BASE ══ */
+        /* -- CARD BASE -- */
         .card{background:var(--bg-surface);border:1px solid var(--border);
             border-radius:var(--r-md);box-shadow:var(--sh-sm);
             transition:background .25s,border .25s;}
@@ -47,13 +47,13 @@
             font-weight:600;display:flex;align-items:center;gap:3px;flex-shrink:0;}
         .card-link:hover{opacity:.75;text-decoration:none;}
 
-        /* ══ HERO ══ */
+        /* -- HERO -- */
         .hero{background:var(--bg-dark-hdr);border-radius:var(--r-lg);
             padding:22px 28px 20px;margin-bottom:14px;
-            border:1px solid rgba(0,212,170,.15);position:relative;overflow:hidden;}
+            border:1px solid rgba(52,211,153,.15);position:relative;overflow:hidden;}
         .hero::before{content:'';position:absolute;inset:0;pointer-events:none;
-            background:radial-gradient(ellipse 55% 90% at 85% 50%,rgba(0,212,170,.07) 0%,transparent 70%),
-                       radial-gradient(ellipse 35% 60% at 10% 80%,rgba(0,151,255,.05) 0%,transparent 60%);}
+            background:radial-gradient(ellipse 55% 90% at 85% 50%,rgba(52,211,153,.07) 0%,transparent 70%),
+                       radial-gradient(ellipse 35% 60% at 10% 80%,rgba(14,165,233,.05) 0%,transparent 60%);}
         .hero-inner{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;}
         .hero-left{flex:1;min-width:220px;position:relative;z-index:1;}
         .hero-tag{font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
@@ -64,7 +64,7 @@
             -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
         .hero-sub{font-size:12.5px;color:#64748b;line-height:1.6;}
         .hero-live{display:inline-flex;align-items:center;gap:6px;margin-top:10px;
-            background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.2);
+            background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.2);
             border-radius:100px;padding:3px 10px;font-size:11px;font-weight:600;color:var(--accent);}
         .hero-live::before{content:'';width:6px;height:6px;border-radius:50%;
             background:var(--accent);animation:blink 2s ease-in-out infinite;}
@@ -79,7 +79,7 @@
         .h-stat-v.c3{color:#f59e0b;}
         .h-stat-l{font-size:9.5px;color:#dbdbdb;text-transform:uppercase;letter-spacing:.8px;margin-top:3px;}
 
-        /* ══ SYS BAR ══ */
+        /* -- SYS BAR -- */
         .sysbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;
             background:var(--bg-surface);border:1px solid var(--border);
             border-radius:var(--r-md);padding:8px 16px;margin-bottom:14px;
@@ -88,7 +88,7 @@
         .sysbar-i strong{color:var(--tx-pri);font-weight:600;}
         .sysbar-sep{width:1px;height:14px;background:var(--border);}
 
-        /* ══ KPI STRIP ══ */
+        /* -- KPI STRIP -- */
         .kpi-strip{margin-bottom:14px;}
         .kpi{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--r-md);
             padding:13px 15px;box-shadow:var(--sh-sm);display:flex;align-items:center;gap:12px;
@@ -96,8 +96,8 @@
         .kpi:hover{transform:translateY(-2px);box-shadow:var(--sh-md);}
         .kpi-ico{width:38px;height:38px;border-radius:9px;flex-shrink:0;
             display:flex;align-items:center;justify-content:center;font-size:17px;}
-        .ki-g{background:rgba(0,212,170,.12);color:var(--accent);}
-        .ki-b{background:rgba(0,151,255,.12);color:var(--accent-2);}
+        .ki-g{background:rgba(52,211,153,.12);color:var(--accent);}
+        .ki-b{background:rgba(14,165,233,.12);color:var(--accent-2);}
         .ki-a{background:rgba(245,158,11,.12);color:#f59e0b;}
         .ki-r{background:rgba(239,68,68,.12);color:var(--danger);}
         .ki-p{background:rgba(139,92,246,.12);color:#8b5cf6;}
@@ -109,17 +109,12 @@
         .kpi-range{font-size:9px;color:var(--tx-muted);margin-top:1px;white-space:nowrap;
             overflow:hidden;text-overflow:ellipsis;opacity:.75;}
 
-        /* ══ OEE MINI KPI (4 metrics row) ══ */
-        .oee-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
-        @media(max-width:600px){.oee-kpi-row{grid-template-columns:repeat(2,1fr);}}
-        .oee-kpi{padding:10px 12px;border-radius:var(--r-sm);
-            background:var(--bg-surface2);border:1px solid var(--border);text-align:center;}
-        .oee-kpi-val{font-size:20px;font-weight:700;font-family:var(--font-mono);line-height:1;}
-        .oee-kpi-lbl{font-size:9.5px;color:var(--tx-muted);text-transform:uppercase;
-            letter-spacing:.6px;margin-top:3px;}
-        .oee-kpi-sub{font-size:9px;color:var(--tx-muted);margin-top:2px;}
-
-        /* ══ OEE TABLE ══ */
+        /* ==============================================================
+           OEE DETAIL BY LINE + TOP BREAKDOWNS
+           Reskinned to match the current OEE dashboard (OEEAutoSync.aspx)
+           look: mint/blue/warn/danger badge pills and thin gauge bars,
+           same color values as .mfg-oee's --accent/--oee-blue/etc.
+        ============================================================== */
         .oee-tbl{width:100%;border-collapse:collapse;font-size:11.5px;}
         .oee-tbl thead th{background:var(--thead-bg)!important;color:var(--tx-muted);
             font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
@@ -130,24 +125,41 @@
         .oee-tbl tbody tr:last-child td{border-bottom:none;}
         .oee-tbl tbody tr:hover{background:var(--row-hover);}
         .oee-tbl tbody tr:nth-child(odd){background:var(--stripe);}
-        .oee-pill{display:inline-block;padding:2px 8px;border-radius:100px;
-            font-size:11px;font-weight:700;min-width:46px;text-align:center;}
-        .oee-hi{background:rgba(0,212,170,.15);color:var(--accent);}
-        .oee-md{background:rgba(245,158,11,.15);color:#f59e0b;}
-        .oee-lo{background:rgba(239,68,68,.15);color:var(--danger);}
+        /* Badge pill — same shape/colors as OEE dashboard's .badge .b-teal/.b-blue/.b-warn/.b-red */
+        .oee-pill{display:inline-block;padding:2px 8px;border-radius:20px;
+            font-size:10.5px;font-weight:600;min-width:44px;text-align:center;}
+        .oee-hi{background:rgba(52,211,153,.14);color:#34d399;}
+        .oee-md{background:rgba(245,158,11,.14);color:#f59e0b;}
+        .oee-lo{background:rgba(239,68,68,.14);color:#ef4444;}
         .oee-na{background:var(--bg-surface2);color:var(--tx-muted);}
         .tbl-scroll{overflow-y:auto;max-height:280px;}
 
-        /* ══ OEE BAR ══ */
-        .oee-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:11.5px;}
-        .oee-bar-name{width:130px;flex-shrink:0;color:var(--tx-pri);
-            font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-        .oee-bar-track{flex:1;height:10px;background:var(--border);border-radius:100px;overflow:hidden;}
-        .oee-bar-fill{height:100%;border-radius:100px;transition:width .6s ease;}
-        .oee-bar-val{width:40px;text-align:right;font-family:var(--font-mono);
-            font-size:11px;font-weight:700;flex-shrink:0;}
+        /* Top-breakdowns gauge row — same look as OEE dashboard's .gauges/.g-row */
+        .gauges{display:flex;flex-direction:column;gap:9px;}
+        .g-row{display:flex;align-items:center;gap:10px;}
+        .g-rank{width:18px;height:18px;border-radius:50%;background:var(--bg-surface2);
+            border:1px solid var(--border);font-size:9.5px;font-weight:700;color:var(--tx-muted);
+            display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+        .g-rank.top{background:#ef4444;border-color:#ef4444;color:#fff;}
+        .g-lbl{font-size:11px;color:var(--tx-sec,var(--tx-pri));width:118px;flex-shrink:0;
+            overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+        .g-outer{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+        .g-inner{height:100%;border-radius:3px;transition:width .6s cubic-bezier(.4,0,.2,1);}
+        .g-pct{font-size:11px;font-weight:700;width:52px;text-align:right;flex-shrink:0;
+            font-family:var(--font-mono);}
+        .g-ev{font-size:9.5px;color:var(--tx-muted);width:34px;text-align:right;flex-shrink:0;}
 
-        /* ══ ACTIVITY ══ */
+        /* -- OEE MINI KPI (4 metrics row) -- */
+        .oee-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+        @media(max-width:600px){.oee-kpi-row{grid-template-columns:repeat(2,1fr);}}
+        .oee-kpi{padding:10px 12px;border-radius:var(--r-sm);
+            background:var(--bg-surface2);border:1px solid var(--border);text-align:center;}
+        .oee-kpi-val{font-size:20px;font-weight:700;font-family:var(--font-mono);line-height:1;}
+        .oee-kpi-lbl{font-size:9.5px;color:var(--tx-muted);text-transform:uppercase;
+            letter-spacing:.6px;margin-top:3px;}
+        .oee-kpi-sub{font-size:9px;color:var(--tx-muted);margin-top:2px;}
+
+        /* -- ACTIVITY -- */
         .act-list{overflow-y:auto;max-height:250px;}
         .act-item{display:flex;align-items:flex-start;gap:10px;
             padding:9px 16px;border-bottom:1px solid var(--border);transition:background .12s;}
@@ -155,8 +167,8 @@
         .act-item:hover{background:var(--row-hover);}
         .act-dot{width:26px;height:26px;border-radius:50%;flex-shrink:0;
             display:flex;align-items:center;justify-content:center;font-size:11px;margin-top:1px;}
-        .ad-add{background:rgba(0,212,170,.12);color:var(--accent);}
-        .ad-edit{background:rgba(0,151,255,.12);color:var(--accent-2);}
+        .ad-add{background:rgba(52,211,153,.12);color:var(--accent);}
+        .ad-edit{background:rgba(14,165,233,.12);color:var(--accent-2);}
         .ad-delete{background:rgba(239,68,68,.12);color:var(--danger);}
         .act-body{flex:1;min-width:0;}
         .act-title{font-size:12px;font-weight:600;color:var(--tx-pri);
@@ -165,23 +177,7 @@
         .act-time{font-size:10px;color:var(--tx-muted);
             font-family:var(--font-mono);white-space:nowrap;flex-shrink:0;margin-top:2px;}
 
-        /* ══ ANDON TOP ISSUES ══ */
-        .issue-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
-        .issue-row:last-child{margin-bottom:0;}
-        .issue-rank{width:20px;height:20px;border-radius:50%;background:var(--bg-surface2);
-            border:1px solid var(--border);font-size:10px;font-weight:700;color:var(--tx-muted);
-            display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-        .issue-rank.top{background:var(--danger);border-color:var(--danger);color:#fff;}
-        .issue-name{flex:1;font-size:12px;font-weight:500;color:var(--tx-pri);
-            overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-        .issue-bd{font-family:var(--font-mono);font-size:12px;font-weight:700;
-            color:var(--danger);flex-shrink:0;}
-        .issue-ev{font-size:10.5px;color:var(--tx-muted);flex-shrink:0;margin-left:4px;}
-        .issue-bar-track{flex:0 0 80px;height:5px;background:var(--border);
-            border-radius:100px;overflow:hidden;}
-        .issue-bar-fill{height:100%;background:var(--danger);border-radius:100px;}
-
-        /* ══ QUICK LIST ══ */
+        /* -- QUICK LIST -- */
         .quick-list{display:flex;flex-direction:column;gap:2px;}
         .q-link{display:flex;align-items:center;gap:9px;padding:8px 11px;
             border-radius:var(--r-sm);text-decoration:none;color:var(--tx-pri);
@@ -189,7 +185,7 @@
         .q-link:hover{background:var(--row-hover);text-decoration:none;color:var(--tx-pri);}
         .q-link i{font-size:14px;width:20px;text-align:center;flex-shrink:0;}
 
-        /* ══ EQUIP CATS ══ */
+        /* -- EQUIP CATS -- */
         .eq-cats{display:flex;flex-direction:column;gap:6px;padding:12px 16px;}
         .eq-cat-row{display:flex;align-items:center;gap:8px;}
         .eq-cat-name{font-size:12px;font-weight:500;color:var(--tx-pri);width:110px;flex-shrink:0;
@@ -199,12 +195,12 @@
         .eq-cat-val{font-family:var(--font-mono);font-size:12px;font-weight:700;
             color:var(--accent);width:24px;text-align:right;flex-shrink:0;}
 
-        /* ══ RANGE BADGE ══ */
+        /* -- RANGE BADGE -- */
         .range-badge{font-size:10px;font-weight:600;font-family:var(--font-mono);
-            background:rgba(0,212,170,.1);color:var(--accent);
+            background:rgba(52,211,153,.1);color:var(--accent);
             border-radius:100px;padding:2px 8px;white-space:nowrap;}
 
-        /* ══ EMPTY / SKELETON ══ */
+        /* -- EMPTY / SKELETON -- */
         .empty{text-align:center;padding:28px;color:var(--tx-muted);}
         .empty i{font-size:26px;display:block;margin-bottom:7px;opacity:.3;}
         .empty p{font-size:12.5px;}
@@ -212,7 +208,7 @@
             background-size:200% 100%;animation:shim 1.4s infinite;border-radius:6px;}
         @keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
-        /* ══ EXTERNAL LINKS PANEL ══ */
+        /* -- EXTERNAL LINKS PANEL -- */
         .ext-grid{display:flex;flex-direction:row;gap:10px;padding:14px 16px;overflow-x:auto;overflow-y:hidden;align-items:stretch;}
         .ext-grid::-webkit-scrollbar{height:4px;}
         .ext-grid::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
@@ -232,7 +228,7 @@
         .ext-card:hover::before{opacity:1;}
         .ext-card-ico{width:42px;height:42px;border-radius:12px;
             display:flex;align-items:center;justify-content:center;font-size:20px;
-            background:var(--ext-bg,rgba(0,212,170,.12));color:var(--ext-c,var(--accent));flex-shrink:0;}
+            background:var(--ext-bg,rgba(52,211,153,.12));color:var(--ext-c,var(--accent));flex-shrink:0;}
         .ext-card-name{font-size:11px;font-weight:600;text-align:center;
             overflow:hidden;text-overflow:ellipsis;white-space:normal;width:100%;color:var(--tx-pri);word-break:break-word;}
         .ext-card-url{font-size:9.5px;color:var(--tx-muted);text-overflow:ellipsis;
@@ -241,12 +237,12 @@
             padding:14px 8px 12px;border-radius:var(--r-md);
             border:2px dashed var(--border);background:transparent;
             cursor:pointer;color:var(--tx-muted);transition:all .18s;font-family:var(--font);}
-        .ext-add:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,212,170,.04);}
+        .ext-add:hover{border-color:var(--accent);color:var(--accent);background:rgba(52,211,153,.04);}
         .ext-add-ico{width:42px;height:42px;border-radius:12px;
             display:flex;align-items:center;justify-content:center;font-size:22px;}
         .ext-add span{font-size:11px;font-weight:600;}
 
-        /* ══ MODAL ══ */
+        /* -- MODAL -- */
         .ml-overlay{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);backdrop-filter:blur(5px);
             display:flex;align-items:center;justify-content:center;padding:16px;
             opacity:0;transition:opacity .22s;pointer-events:none;}
@@ -268,7 +264,7 @@
         .ml-item{display:flex;align-items:center;gap:8px;background:var(--bg-surface2);
             border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px;}
         .ml-item-ico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;
-            justify-content:center;font-size:15px;background:rgba(0,212,170,.1);color:var(--accent);flex-shrink:0;}
+            justify-content:center;font-size:15px;background:rgba(52,211,153,.1);color:var(--accent);flex-shrink:0;}
         .ml-item-info{flex:1;min-width:0;}
         .ml-item-title{font-size:12px;font-weight:600;color:var(--tx-pri);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
         .ml-item-url{font-size:10.5px;color:var(--tx-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -287,14 +283,14 @@
         .ml-inp{width:100%;background:var(--bg-surface2);border:1px solid var(--border);
             border-radius:var(--r-sm);padding:7px 10px;color:var(--tx-pri);font-size:12px;
             font-family:var(--font);transition:border .15s;box-sizing:border-box;}
-        .ml-inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,170,.12);}
+        .ml-inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(52,211,153,.12);}
         .icon-picker{display:flex;flex-wrap:wrap;gap:5px;max-height:130px;overflow-y:auto;
             background:var(--bg-surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px;}
         .icon-opt{width:30px;height:30px;border-radius:6px;border:1.5px solid var(--border);
             display:flex;align-items:center;justify-content:center;font-size:14px;
             cursor:pointer;color:var(--tx-muted);background:transparent;transition:all .12s;}
-        .icon-opt:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,212,170,.08);}
-        .icon-opt.selected{border-color:var(--accent);color:var(--accent);background:rgba(0,212,170,.15);}
+        .icon-opt:hover{border-color:var(--accent);color:var(--accent);background:rgba(52,211,153,.08);}
+        .icon-opt.selected{border-color:var(--accent);color:var(--accent);background:rgba(52,211,153,.15);}
         .ml-footer{padding:12px 18px;border-top:1px solid var(--border);
             display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
         .ml-hint{font-size:11px;color:var(--tx-muted);}
@@ -304,16 +300,16 @@
             font-family:var(--font);transition:all .15s;}
         .btn-sm-sec:hover{border-color:var(--tx-muted);}
         .btn-sm-pri{background:var(--accent);border:1px solid var(--accent);border-radius:var(--r-sm);
-            padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer;color:#000;font-family:var(--font);
+            padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer;color:#04342c;font-family:var(--font);
             display:flex;align-items:center;gap:5px;transition:all .15s;}
         .btn-sm-pri:hover{opacity:.88;}
         .btn-sm-pri:disabled{opacity:.4;cursor:not-allowed;}
-        .btn-sm-add{background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.25);
+        .btn-sm-add{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.25);
             border-radius:var(--r-sm);padding:7px 14px;font-size:12px;font-weight:600;
             cursor:pointer;color:var(--accent);font-family:var(--font);
             display:flex;align-items:center;gap:5px;transition:all .15s;width:100%;
             justify-content:center;margin-top:10px;}
-        .btn-sm-add:hover{background:rgba(0,212,170,.18);}
+        .btn-sm-add:hover{background:rgba(52,211,153,.18);}
         .color-opts{display:flex;gap:5px;flex-wrap:wrap;}
         .color-swatch{width:22px;height:22px;border-radius:50%;cursor:pointer;
             border:2px solid transparent;transition:transform .12s,border .12s;}
@@ -321,7 +317,7 @@
         .color-swatch.selected{border-color:var(--tx-pri);transform:scale(1.15);}
         .ml-status{display:none;font-size:11.5px;font-weight:600;padding:6px 12px;
             border-radius:var(--r-sm);margin-top:8px;}
-        .ml-status.ok{background:rgba(0,212,170,.1);color:var(--accent);display:block;}
+        .ml-status.ok{background:rgba(52,211,153,.1);color:var(--accent);display:block;}
         .ml-status.err{background:rgba(239,68,68,.1);color:var(--danger);display:block;}
 
         .btn-logout {
@@ -370,7 +366,7 @@
 
     <div class="hw">
 
-        <!-- ══ HERO ══ -->
+        <!-- -- HERO -- -->
         <div class="hero">
             <div class="hero-inner">
                 <div class="hero-left">
@@ -384,16 +380,11 @@
                         <div class="h-stat-v c2" id="userNameName" runat="server" style="font-size:14px;padding-top:4px"></div>
                         <div class="h-stat-l" id="userRole" runat="server"></div>
                     </div>
-                    <asp:LinkButton ID="btnLogout" runat="server" CssClass="btn-logout "
-                        OnClick="btnLogout_Click"
-                        OnClientClick="return confirm('Are you sure you want to logout?');">
-                        <i class="fas fa-sign-out-alt" style="color:aquamarine; font-size:10px">  Log out</i> 
-                    </asp:LinkButton>
                 </div>
             </div>
         </div>
 
-        <!-- ══ KPI STRIP: Equipment + Changes ══ -->
+        <!-- -- KPI STRIP: Equipment + Changes -- -->
         <div class="kpi-strip g4 sec">
             <div class="kpi">
                 <div class="kpi-ico ki-g"><i class="bi bi-gear-wide-connected"></i></div>
@@ -413,7 +404,7 @@
             </div>
         </div>
 
-        <!-- ══ ROW 1: EXTERNAL LINKS ══ -->
+        <!-- -- ROW 1: EXTERNAL LINKS -- -->
         <div class="sec" >
             <div class="card" style="height:220px !important">
                 <div class="card-hdr">
@@ -436,9 +427,9 @@
             </div>
         </div>
 
-        <!-- ══ ROW 2: OEE KPI 5-col (OEE, Avail, Perf, Qual, BD Hours) ══ -->
+        <!-- -- ROW 2: OEE KPI 5-col (OEE, Avail, Perf, Qual, BD Hours) -- -->
 
-        <!-- ══ ROW 3: OEE Detail Table + Andon Summary ══ -->
+        <!-- -- ROW 3: OEE Detail Table + Andon Summary -- -->
         <div class="sec g31">
 
             <!-- OEE Detail Table (replaces bar chart) -->
@@ -509,7 +500,7 @@
                         <div style="font-size:10px;color:var(--tx-muted);">Avg BD/Event</div>
                     </div>
                 </div>
-                <div class="card-p" id="andonIssues" style="overflow-y:auto;max-height:220px;">
+                <div class="card-p gauges" id="andonIssues" style="overflow-y:auto;max-height:220px;">
                     <div class="sk" style="height:12px;margin-bottom:8px;"></div>
                     <div class="sk" style="height:12px;margin-bottom:8px;width:80%;"></div>
                     <div class="sk" style="height:12px;width:60%;"></div>
@@ -517,7 +508,7 @@
             </div>
         </div>
 
-        <!-- ══ ROW 4: Activity + Equipment Cats + Quick Access ══ -->
+        <!-- -- ROW 4: Activity + Equipment Cats + Quick Access -- -->
         <div class="sec g3">
             <!-- Recent Activity -->
             <div class="card">
@@ -571,7 +562,7 @@
     </div><!-- /hw -->
 </form>
 
-<!-- ══ MODAL ══ -->
+<!-- -- MODAL -- -->
 <div id="extModal" class="ml-overlay" onclick="if(event.target===this)closeExtModal()">
     <div class="ml-box">
         <div class="ml-hdr">
@@ -617,7 +608,7 @@
 
 <script src="../../Assets/js/bootstrap.bundle.min.js"></script>
 <script>
-    /* ════ THEME ════ */
+    /* ---- THEME ---- */
     var THEME_KEY = 'mfg-theme';
     function applyTheme(t) {
         var h = document.documentElement;
@@ -630,7 +621,7 @@
     window.addEventListener('message', function (e) { if (e.data && e.data.type === 'themeChange') applyTheme(e.data.theme); });
     window.addEventListener('storage', function (e) { if (e.key === THEME_KEY && e.newValue) applyTheme(e.newValue); });
 
-    /* ════ CLOCK ════ */
+    /* ---- CLOCK ---- */
     function tick() {
         var n = new Date();
         var p = function (x) { return String(x).padStart(2, '0'); };
@@ -642,14 +633,14 @@
     }
     tick(); setInterval(tick, 1000);
 
-    /* ════ UTILS ════ */
+    /* ---- UTILS ---- */
     function esc(s) { return (s || '').toString().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function pct(v) { return parseFloat(v) || 0; }
     function oeeColor(v) { var n = pct(v); return n <= 0 ? 'var(--tx-muted)' : n >= 80 ? 'var(--accent)' : n >= 60 ? '#f59e0b' : 'var(--danger)'; }
     function safeJson(s, def) { try { return JSON.parse(s); } catch (e) { return def; } }
     function setText(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; }
 
-    /* ════ PAGE INIT ════ */
+    /* ---- PAGE INIT ---- */
     window.addEventListener('load', function () {
         var hf = document.getElementById('headerFrame');
         if (hf && hf.contentWindow) hf.contentWindow.postMessage({ type: 'setHeaderInfo', title: 'Home', icon: 'bi bi-house-fill' }, '*');
@@ -697,7 +688,7 @@
         loadExtLinks();
     });
 
-    /* ════ OEE RENDER ════ */
+    /* ---- OEE RENDER ---- */
     function renderOEE(rows, kpi) {
         if (!rows || !rows.length) { renderOEETable([]); return; }
         var active = rows.filter(function (r) { return parseFloat(r.oee) > 0; });
@@ -716,6 +707,7 @@
         }
         var sorted = rows.slice().sort(function (a, b) { return (parseFloat(b.oee) || 0) - (parseFloat(a.oee) || 0); });
         tb.innerHTML = sorted.map(function (r) {
+            /* Badge pill — same colour thresholds/shape as OEE dashboard's .badge .b-teal/.b-warn/.b-red */
             function pill(v) {
                 var n = pct(v);
                 var cls = n <= 0 ? 'oee-na' : n >= 80 ? 'oee-hi' : n >= 60 ? 'oee-md' : 'oee-lo';
@@ -728,42 +720,48 @@
                 + '<td style="text-align:center;">' + pill(r.avail) + '</td>'
                 + '<td style="text-align:center;">' + pill(r.perf) + '</td>'
                 + '<td style="text-align:center;">' + pill(r.qual) + '</td>'
-                + '<td style="text-align:right;font-family:var(--font-mono);font-size:11px;color:' + (dt > 0 ? 'var(--danger)' : 'var(--tx-muted)') + '">' + (dt > 0 ? dt.toFixed(1) : '—') + '</td>'
+                + '<td style="text-align:right;font-family:var(--font-mono);font-size:11px;color:' + (dt > 0 ? '#ef4444' : 'var(--tx-muted)') + '">' + (dt > 0 ? dt.toFixed(1) : '—') + '</td>'
                 + '<td style="text-align:center;font-size:11px;color:var(--tx-muted);">' + esc(r.stations) + '</td>'
                 + '</tr>';
         }).join('');
     }
 
-    /* ════ ANDON ════ */
+    /* ---- ANDON ---- */
+    /* Same categorical palette as the OEE dashboard's charts (PAL array in
+       OEEAutoSync.aspx), so the top-breakdowns gauge bars use identical colours. */
+    var ANDON_PAL = ['#34d399', '#0ea5e9', '#22c55e', '#f59e0b', '#14b8a6', '#3b82f6', '#84cc16', '#ef4444'];
+
     function renderAndon(data, kpi) {
         setText('andonBD', (parseFloat(data.bd) || 0).toFixed(1) + 'h');
         setText('andonEV', data.ev || 0);
         /* Worst line + avg BD */
         setText('andonWorstLine', (kpi && kpi.worstLine ? kpi.worstLine + ' · ' + (parseFloat(kpi.worstBD) || 0).toFixed(1) + 'h' : '—'));
-        setText('andonAvgBD', data.avgBD ? (parseFloat(data.avgBD) || 0).toFixed(2) + 'h  (≈' + Math.round((parseFloat(data.avgBD) || 0) * 60) + ' min)' : '—');
+        setText('andonAvgBD', data.avgBD ? (parseFloat(data.avgBD) || 0).toFixed(2) + 'h  (˜' + Math.round((parseFloat(data.avgBD) || 0) * 60) + ' min)' : '—');
 
         var issues = data.issues || [];
         var maxBD = issues.length ? Math.max.apply(null, issues.map(function (x) { return parseFloat(x.bd) || 0; })) : 0;
 
+        /* Gauge-row list — same visual pattern as OEE dashboard's .gauges/.g-row
+           (thin rounded bar, categorical colour per row, value right-aligned). */
         function issueRows(list, limit) {
             if (!list || !list.length) return '<div class="empty"><i class="bi bi-check-circle"></i><p>No breakdown data.</p></div>';
             return list.slice(0, limit || 99).map(function (iss, i) {
                 var bd = parseFloat(iss.bd) || 0; var w = maxBD > 0 ? Math.round((bd / maxBD) * 100) : 0;
-                return '<div class="issue-row">'
-                    + '<div class="issue-rank' + (i < 1 ? ' top' : '') + '">' + (i + 1) + '</div>'
-                    + '<div class="issue-name" title="' + esc(iss.issue) + '">' + esc(iss.issue) + '</div>'
-                    + '<div class="issue-bd">' + bd.toFixed(1) + 'h</div>'
-                    + '<div class="issue-ev">' + esc(iss.ev) + 'ev</div>'
-                    + '<div class="issue-bar-track"><div class="issue-bar-fill" style="width:' + w + '%"></div></div>'
+                var color = ANDON_PAL[i % ANDON_PAL.length];
+                return '<div class="g-row">'
+                    + '<div class="g-rank' + (i < 1 ? ' top' : '') + '">' + (i + 1) + '</div>'
+                    + '<div class="g-lbl" title="' + esc(iss.issue) + '">' + esc(iss.issue) + '</div>'
+                    + '<div class="g-outer"><div class="g-inner" style="width:' + w + '%;background:' + color + '"></div></div>'
+                    + '<div class="g-pct" style="color:' + color + '">' + bd.toFixed(1) + 'h</div>'
+                    + '<div class="g-ev">' + esc(iss.ev) + 'ev</div>'
                     + '</div>';
             }).join('');
         }
 
         var elTop = document.getElementById('andonIssues'); if (elTop) elTop.innerHTML = issueRows(issues, 5);
-        /* andonIssuesFull removed */
     }
 
-    /* ════ ACTIVITY ════ */
+    /* ---- ACTIVITY ---- */
     function renderActivity(rows) {
         var el = document.getElementById('actList'); if (!el) return;
         if (!rows || !rows.length) {
@@ -782,13 +780,13 @@
         }).join('');
     }
 
-    /* ════ EQUIP CATS ════ */
+    /* ---- EQUIP CATS ---- */
     function renderEquipCats(cats, total) {
         var el = document.getElementById('equipCats'); if (!el) return;
         if (!cats || !cats.length) {
             el.innerHTML = '<div class="empty"><i class="bi bi-inbox"></i><p>No equipment data.</p></div>'; return;
         }
-        var catColors = ['#00d4aa', '#0097ff', '#f59e0b', '#8b5cf6', '#ef4444', '#10b981'];
+        var catColors = ['#34d399', '#0ea5e9', '#f59e0b', '#8b5cf6', '#ef4444', '#10b981'];
         var html = cats.map(function (c, i) {
             var w = total > 0 ? Math.round((c.cnt / total) * 100) : 0;
             var col = catColors[i % catColors.length];
@@ -803,15 +801,15 @@
         el.innerHTML = html;
     }
 
-    /* ════════════════════════════════════════
+    /* ----------------------------------------
        EXTERNAL LINKS
-    ════════════════════════════════════════ */
+    ---------------------------------------- */
     var EXT_LS_KEY = 'mfg-ext-links';
     var extLinks = [];
     var mlEditIdx = -1;
 
     var EXT_COLORS = [
-        { hex: '#00d4aa', bg: 'rgba(0,212,170,.12)' }, { hex: '#0097ff', bg: 'rgba(0,151,255,.12)' },
+        { hex: '#34d399', bg: 'rgba(52,211,153,.12)' }, { hex: '#0ea5e9', bg: 'rgba(14,165,233,.12)' },
         { hex: '#f59e0b', bg: 'rgba(245,158,11,.12)' }, { hex: '#8b5cf6', bg: 'rgba(139,92,246,.12)' },
         { hex: '#ef4444', bg: 'rgba(239,68,68,.12)' }, { hex: '#10b981', bg: 'rgba(16,185,129,.12)' },
         { hex: '#f97316', bg: 'rgba(249,115,22,.12)' }, { hex: '#06b6d4', bg: 'rgba(6,182,212,.12)' }
@@ -965,7 +963,7 @@
     }
     function mlShowStatus(type, msg) { var el = document.getElementById('mlStatus'); el.className = 'ml-status ' + type; el.textContent = msg; }
 
-    /* ════ TOASTS ════ */
+    /* ---- TOASTS ---- */
     function showToast(type, msg) {
         var el = document.getElementById(type === 'success' ? 'successToast' : 'errorToast');
         var mg = document.getElementById(type === 'success' ? 'successMessage' : 'errorMessage');

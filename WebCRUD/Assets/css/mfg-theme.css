@@ -243,24 +243,24 @@ form {
 
 .btn-success {
     background: var(--accent);
-    color: #0a2016;
+    color: #0a2016 !important;
     font-weight: 700;
 }
 
     .btn-success:hover {
         background: var(--accent-d);
-        color: #0a2016;
+        color: #0a2016 !important;
     }
 
 .btn-secondary {
     background: var(--bg-surface2);
-    color: var(--tx-sec);
+    color: var(--tx-sec) !important;
     border: 1px solid var(--border);
 }
 
     .btn-secondary:hover {
         background: var(--border);
-        color: var(--tx-pri);
+        color: var(--tx-pri) !important;
     }
 
 .btn-danger {
@@ -2033,7 +2033,7 @@ body {
     min-height: calc(100vh - 73px);
 }
 
-.mfg-oee .ls-hero {
+ .ls-hero {
     background: var(--bg-dark-hdr);
     border-radius: var(--r-lg);
     padding: 14px 22px;
@@ -2048,7 +2048,7 @@ body {
     margin-bottom: 10px;
 }
 
-.mfg-oee .ls-hero::before {
+.ls-hero::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -2056,7 +2056,7 @@ body {
     background: radial-gradient(ellipse 55% 110% at 90% 50%,rgba(52,211,153,.08),transparent 70%);
 }
 
-.mfg-oee .ls-hero-left {
+.ls-hero-left {
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -2064,7 +2064,7 @@ body {
     z-index: 1;
 }
 
-.mfg-oee .ls-hero-tag {
+.ls-hero-tag {
     font-size: 9px;
     font-weight: 700;
     letter-spacing: 2.5px;
@@ -2073,7 +2073,7 @@ body {
     font-family: var(--font-mono);
 }
 
-.mfg-oee .ls-hero-title {
+.ls-hero-title {
     font-size: clamp(36px,2.5vw,22px);
     font-weight: 800;
     color: #fff;
@@ -2082,20 +2082,20 @@ body {
     margin-top: 10px;
 }
 
-.mfg-oee .ls-hero-title span {
+.ls-hero-title span {
     background: linear-gradient(90deg,var(--accent),var(--accent-2));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
-.mfg-oee .ls-hero-sub {
+.ls-hero-sub {
     font-size: 11px;
     color: #9fc4b2;
     margin-top: 3px;
     font-family: var(--font-mono);
 }
 
-.mfg-oee .ls-hero .breadcrumb-actions {
+.ls-hero .breadcrumb-actions {
     position: relative;
     z-index: 1;
     display: flex;
@@ -2104,7 +2104,7 @@ body {
     flex-wrap: wrap;
 }
 
-.mfg-oee .hero-live {
+.hero-live {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -2118,7 +2118,7 @@ body {
     color: var(--accent);
 }
 
-.mfg-oee .hero-meta {
+.hero-meta {
     position: absolute;
     right: 16px;
     bottom: 10px;
