@@ -531,13 +531,17 @@ Public Class OEEAutoSync
                           FORMAT(a.TxDate,'dd MMM yyyy') AS d,
                           a.NodeName AS line, ISNULL(a.Issue,'') AS issue,
                           ISNULL(CAST(a.Shift AS INT),1) AS sh, ROUND(ISNULL(a.BD_Hours,0),3) AS bd,
-                          ISNULL(a.UserNameNorm,'') AS tech, ISNULL(a.EventState,'') AS evState,
+                          ISNULL(a.UserNameNorm,'') AS tech, ISNULL(a.UserNameAck,'') AS techAck,
+                          ISNULL(a.EventState,'') AS evState,
                           ISNULL(a.PeriodNorm,'') AS period,
                           CONCAT('WK',RIGHT('0'+CAST(a.WeekNum AS VARCHAR(2)),2)) AS wkLabel,
                           DATENAME(MONTH,a.TxDate) AS monthLabel,
                           LEFT(ISNULL(a.CommentAct,''),200) AS c,
                           LEFT(ISNULL(a.CommentNorm,''),200) AS cn,
-                          a.DateTimeNorm AS dateTimeNorm
+                          a.DateTimeNorm AS dateTimeNorm,
+                          CASE WHEN a.DateTimeAct IS NOT NULL 
+                             THEN RIGHT('0'+CAST(DATEPART(HOUR,a.DateTimeAct) AS VARCHAR(2)),2) + ':' + RIGHT('0'+CAST(DATEPART(MINUTE,a.DateTimeAct) AS VARCHAR(2)),2)
+                             ELSE '' END AS timeAct
                    FROM Daily_Andon_Auto a
                    WHERE {where} AND (a.BD_Hours>0 OR a.DateTimeNorm IS NULL)
                    ORDER BY CASE WHEN a.DateTimeNorm IS NULL THEN 0 ELSE 1 END, a.BD_Hours DESC"
@@ -550,10 +554,10 @@ Public Class OEEAutoSync
             Function(dr) New Dictionary(Of String, Object) From {
                 {"d", dr("d").ToString()}, {"line", dr("line").ToString()},
                 {"issue", dr("issue").ToString()}, {"sh", ToInt(dr, "sh")}, {"bd", ToDbl(dr, "bd")},
-                {"tech", dr("tech").ToString()}, {"evState", dr("evState").ToString()},
+                {"tech", dr("tech").ToString()}, {"techAck", dr("techAck").ToString()}, {"evState", dr("evState").ToString()},
                 {"period", dr("period").ToString()}, {"wkLabel", dr("wkLabel").ToString()},
                 {"monthLabel", dr("monthLabel").ToString()}, {"c", dr("c").ToString()}, {"cn", dr("cn").ToString()},
-                {"dateTimeNorm", ToNullableDateStr(dr, "dateTimeNorm")}})
+                {"dateTimeNorm", ToNullableDateStr(dr, "dateTimeNorm")}, {"timeAct", dr("timeAct").ToString()}})
     End Function
 
     ' -- 11. KPIs ---------------------------------------------

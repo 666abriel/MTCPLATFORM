@@ -64,10 +64,11 @@
 <div style="display:flex;align-items:center;gap:6px">
   <span class="fb-lbl">Quick</span>
   <div class="pills">
+      <div class="pill" data-pill="1d-1" onclick="quickRange('1d-1',this)">Yesterday</div>
     <div class="pill" data-pill="1d" onclick="quickRange('1d',this)">Day Now</div>
     <div class="pill" data-pill="1w" onclick="quickRange('1w',this)">Week Now</div>
     <div class="pill" data-pill="1m" onclick="quickRange('1m',this)">Month Now</div>
-    <div class="pill" data-pill="1y" onclick="quickRange('1y',this)">Year Now</div>
+    <div class="pill" data-pill="1y" onclick="quickRange('1y',this)" style="display:none">Year Now</div>
   </div>
 </div>
 
@@ -184,7 +185,10 @@
 </div>
   <div class="g12">
     <div class="card mb14">
-      <div class="card-header"><div><div class="card-title">BD Hours by Line</div><div class="card-sub">Click bar for issue breakdown</div></div></div>
+      <div class="card-header">
+        <div><div class="card-title">BD Hours by Line</div><div class="card-sub">Click bar for issue breakdown</div></div>
+        <button type="button" class="btn-ref" onclick="openOpenCasesModal()"> Open Cases <span id="openCasesCountOv"></span></button>
+      </div>
       <div class="card-body"><div class="ch" style="height:180px"><canvas id="cBdLineOv"></canvas></div></div>
     </div>
     <div class="card mb14">
@@ -270,7 +274,10 @@
   <div class="g4" id="andonKPI"></div>
   <div class="g21">
     <div class="card mb14">
-      <div class="card-header"><div><div class="card-title">BD Hours by Line</div><div class="card-sub" id="andonLineSub">—</div></div></div>
+      <div class="card-header">
+        <div><div class="card-title">BD Hours by Line</div><div class="card-sub" id="andonLineSub">—</div></div>
+        <button type="button" class="btn-ref" onclick="openOpenCasesModal()"> Open Cases <span id="openCasesCountAndon"></span></button>
+      </div>
       <div class="card-body"><div class="ch" style="height:260px"><canvas id="cAndonLine"></canvas></div></div>
     </div>
     <div class="card mb14">
@@ -530,8 +537,9 @@
           <thead id="incModalHead"><tr>
             <th class="tr" data-key="d" onclick="sortIncidentModal('d')" style="cursor:pointer;white-space:nowrap">Date <span class="sort-ind">&#9660;</span></th>
             <th class="thr">Shift</th>
-            <th class="tr" data-key="bd" onclick="sortIncidentModal('bd')" style="cursor:pointer">BD (h) <span class="sort-ind">&#8597;</span></th>
-            <th>Technician</th><th>Comment</th><th>Comment Norm</th>
+            <th class="tr col-bd" data-key="bd" onclick="sortIncidentModal('bd')" style="cursor:pointer">BD (h) <span class="sort-ind">&#8597;</span></th>
+            <th class="tr col-time" style="white-space:nowrap">Time</th>
+            <th class="col-line">Line</th><th>Technician</th><th>Comment</th><th>Comment Norm</th>
             <th class="tr" data-key="status" onclick="sortIncidentModal('status')" style="cursor:pointer">Status <span class="sort-ind">&#8597;</span></th>
           </tr></thead>
           <tbody id="incModalBody"></tbody>
@@ -657,6 +665,7 @@
         const today = new Date();
         let from = new Date(today), to = new Date(today), period = 'daily';
         switch (type) {
+            case '1d-1': from.setDate(today.getDate() - 1); to.setDate(today.getDate() - 1); period = 'daily'; break;
             case '1d': period = 'daily'; break;
             case '1w': from.setDate(today.getDate() - 6); period = 'daily'; break;
             case '1m': from = new Date(today.getFullYear(), today.getMonth(), 1); period = 'daily'; break;
@@ -890,6 +899,7 @@
   D.wsState    = pJ(hfV('<%= hfWorkstationState.ClientID %>'), []);
 
   populateFilters();
+  updateOpenCasesButtons();
   renderAll();
   restoreTab();
   setLoading(false);
@@ -1253,7 +1263,7 @@ function clearLineDrill(target) {
 function renderLineSumm() {
   const oc=v=>v>=65?'b-teal':v>=50?'b-warn':v>0?'b-red':'';
   document.getElementById('tbLine').innerHTML=D.lineSumm.length
-    ?D.lineSumm.map(r=>`<tr><td class="hi">${r.line}</td><td class="tr">${r.stations}</td>
+    ?D.lineSumm.map(r=>`<tr><td class="hi-left">${r.line}</td><td class="tr">${r.stations}</td>
       <td class="tr">${fmtPct(r.avail)}</td><td class="tr">${fmtPct(r.perf)}</td><td class="tr">${fmtPct(r.qual)}</td>
       <td class="tr"><span class="badge ${oc(r.oee)}">${fmt1(r.oee)}%</span></td>
       <td class="mono" style="color:${r.dt>0?'var(--danger)':'var(--t3)'}">${fmt2(r.dt)}</td></tr>`).join('')
@@ -1369,7 +1379,7 @@ function renderAndonLineTable() {
   const max=rows.length?rows[0][1].bd:1;
   document.getElementById('tbAndonLine').innerHTML=rows.map(([l,v],i)=>`<tr>
     <td class="dim">${i+1}</td>
-    <td class="hi" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l}</td>
+    <td class="hi-left" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l}</td>
     <td class="tr">${v.ev}</td><td class="mono">${fmt2(v.bd)}</td>
     <td><div class="prog"><div class="prog-bar"><div class="prog-fill" style="width:${v.bd/max*100}%;background:#ef4444"></div></div>
     <span class="prog-pct" style="color:#ef4444">${Math.round(v.bd/max*100)}%</span></div></td></tr>`).join('');
@@ -1387,7 +1397,7 @@ function renderMTTRTable() {
   const s=[...D.mttr].sort((a,b)=>b.mttr-a.mttr);const m=s.length?s[0].mttr:1;
   document.getElementById('tbMTTR').innerHTML=s.length
     ?s.map((r,i)=>{const cl=r.mttr>m*.66?'b-red':r.mttr>m*.33?'b-warn':'b-teal';
-      return `<tr><td class="dim">${i+1}</td><td class="hi">${r.tech}</td>
+      return `<tr><td class="dim">${i+1}</td><td class="hi-left">${r.tech}</td>
         <td class="tr">${r.ev}</td><td class="mono">${fmt2(r.totalBD)}</td>
         <td class="tr"><span class="badge ${cl}">${fmt2(r.mttr)}h</span></td>
         <td class="mono">${Math.round(r.mttr*60)}</td></tr>`;}).join('')
@@ -1442,7 +1452,7 @@ function renderIssueTable() {
   document.getElementById('tbIssue').innerHTML=s.map((r,i)=>`
   <tr style="cursor:pointer" onclick="drillP2('${r.issue.replace(/'/g,"\\'")}','${PAL[i%PAL.length]}')">
     <td class="dim">${i+1}</td>
-    <td class="hi"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${PAL[i%PAL.length]};margin-right:7px;vertical-align:middle"></span>${r.issue}</td>
+    <td class="hi-left"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${PAL[i%PAL.length]};margin-right:7px;vertical-align:middle"></span>${r.issue}</td>
     <td class="mono">${fmtN(r.ev)}</td><td class="mono">${fmt2(r.bd)}</td>
     <td><div class="prog"><div class="prog-bar"><div class="prog-fill" style="width:${total?r.bd/total*100:0}%;background:${PAL[i%PAL.length]}"></div></div>
     <span class="prog-pct" style="color:${PAL[i%PAL.length]}">${total?fmt1(r.bd/total*100):'0'}%</span></div></td>
@@ -1467,7 +1477,7 @@ function renderMatrix() {
     const cells=issues.map(iss=>{const v=mat[line+'|'+iss]||0;
       return `<td class="tr"><span class="hm ${hc(v)}">${v===0?'—':(metric==='bd'?fmt1(v):v)}</span></td>`;}).join('');
     const tot=issues.reduce((s,iss)=>s+(mat[line+'|'+iss]||0),0);
-    return `<tr><td class="hi" style="white-space:nowrap;font-size:11px">${line}</td>${cells}<td class="mono">${metric==='bd'?fmt1(tot):tot}</td></tr>`;
+    return `<tr><td class="hi-left" style="white-space:nowrap;font-size:11px">${line}</td>${cells}<td class="mono">${metric==='bd'?fmt1(tot):tot}</td></tr>`;
   }).join('');
 }
 function renderInc() {
@@ -1480,7 +1490,7 @@ function renderInc() {
     ?rows.map((r,i)=>`<tr>
       <td class="dim">${i+1}</td>
       <td class="dim" style="white-space:nowrap">${r.d}</td>
-      <td class="hi" style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.line}</td>
+      <td class="hi-left" style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.line}</td>
       <td style="color:var(--t2)">${r.issue}</td><td class="tr">${r.sh}</td>
       <td class="tr"><span class="badge ${r.bd>=3?'b-red':r.bd>=1?'b-warn':'b-blue'}">${fmt2(r.bd)}h</span></td>
       <td class="dim">${r.evState||'—'}</td><td class="dim">${r.tech||'—'}</td>
@@ -1496,7 +1506,33 @@ function renderInc() {
 let _incModalRows = [];
 let _incModalSort = { key: 'd', dir: -1 };
 
+/* Shows ALL currently-open incidents (DateTimeNorm still null) in D.incidents —
+   D.incidents already respects whatever Area/Line/Station/date filter is
+   active, so this reflects "open cases under the current filter", not tied
+   to any single line+issue bar. */
+let _incShowLineCol = false; // Line column only makes sense when spanning multiple lines
+function openOpenCasesModal() {
+  _incShowLineCol = true;
+  _incModalRows = D.incidents.filter(r => !r.dateTimeNorm).map(r => ({ ...r, status: 'Open' }));
+  document.getElementById('incModalTitle').textContent = 'Open Andon Cases';
+  const totBD = _incModalRows.reduce((s, r) => s + (r.bd || 0), 0);
+  document.getElementById('incModalSub').textContent =
+    `${_incModalRows.length} open case(s) · ${fmt2(totBD)}h so far · ${D.meta.rangeLabel || 'current filter'}`;
+  _incModalSort = { key: 'd', dir: -1 };
+  renderIncidentModalTable();
+  document.getElementById('incidentModal').classList.add('open');
+}
+function updateOpenCasesButtons() {
+  const cnt = D.incidents.filter(r => !r.dateTimeNorm).length;
+  const label = cnt > 0 ? `(${cnt})` : '';
+  ['openCasesCountOv', 'openCasesCountAndon'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = label;
+  });
+}
+
 function openIncidentModal(line, issue) {
+  _incShowLineCol = false;
   _incModalRows = D.incidents.filter(r => r.line === line && r.issue === issue)
     .map(r => ({ ...r, status: r.status || (r.dateTimeNorm ? 'Closed' : 'Open') }));
   document.getElementById('incModalTitle').textContent = `${line} — ${issue}`;
@@ -1529,17 +1565,29 @@ function renderIncidentModalTable() {
   document.getElementById('incModalBody').innerHTML = rows.length
     ? rows.map(r => {
         const statusCls = r.status === 'Closed' ? 'b-teal' : 'b-warn';
+        const techDisplay = r.status === 'Open' ? (r.techAck || '—') : (r.tech || '—');
         return `<tr>
         <td class="tr" style="white-space:nowrap">${r.d}</td>
         <td class="tr">${r.sh}</td>
-        <td class="mono tr">${fmt2(r.bd)}</td>
-        <td class="tr">${r.tech || '—'}</td>
+        <td class="mono tr col-bd">${fmt2(r.bd)}</td>
+        <td class="tr col-time">${r.timeAct || '—'}</td>
+        <td class="tr col-line">${r.line || '—'}</td>
+        <td class="tr">${techDisplay}</td>
         <td class="tr">${clampText(r.c)}</td>
         <td class="tr">${clampText(r.cn)}</td>
         <td class="tr"><span class="badge ${statusCls}">${r.status}</span></td>
       </tr>`;
       }).join('')
-    : '<tr><td colspan="8"><div class="empty"><div class="empty-icon">\uD83D\uDCED</div>No matching incidents</div></td></tr>';
+    : '<tr><td colspan="9"><div class="empty"><div class="empty-icon">\uD83D\uDCED</div>No matching incidents</div></td></tr>';
+  document.querySelectorAll('#incidentModal .col-line').forEach(el => {
+    el.style.display = _incShowLineCol ? '' : 'none';
+  });
+  document.querySelectorAll('#incidentModal .col-bd').forEach(el => {
+    el.style.display = _incShowLineCol ? 'none' : '';
+  });
+  document.querySelectorAll('#incidentModal .col-time').forEach(el => {
+    el.style.display = _incShowLineCol ? '' : 'none';
+  });
 }
 /* Truncate long comment text with a "show all" toggle instead of silently
    clipping it with CSS ellipsis (which hides content with no way to read it). */
@@ -1682,11 +1730,11 @@ function renderHoursSummaryTable(T) {
               + '</div>';
     }
     html += '<tr style="' + bStyle + '">';
-    html += '<td style="padding:8px 14px;font-size:12px;color:' + lColor + '">' + r.label + '</td>';
-    html += '<td style="padding:8px 14px;text-align:right;font-family:monospace;font-size:12px;color:var(--t1);font-weight:600">' + toHHMM(r.h) + '</td>';
-    html += '<td style="padding:8px 14px;text-align:right;font-size:12px;font-weight:' + fw + ';color:' + r.c + '">' + fmt1(r.pct) + '%</td>';
+    html += '<td class="hi-left" style="padding:8px 14px;font-size:12px;color:' + lColor + '">' + r.label + '</td>';
+    html += '<td style="padding:8px 14px;text-align:center;font-family:monospace;font-size:12px;color:var(--t1);font-weight:600">' + toHHMM(r.h) + '</td>';
+    html += '<td style="padding:8px 14px;text-align:center;font-size:12px;font-weight:' + fw + ';color:' + r.c + '">' + fmt1(r.pct) + '%</td>';
     html += '<td style="padding:8px 14px;min-width:120px">' + barCell + '</td>';
-    html += '<td style="padding:8px 14px;text-align:right;font-family:monospace;font-size:11.5px;color:var(--t1)">' + fmt3(r.h) + '</td>';
+    html += '<td style="padding:8px 14px;text-align:center;font-family:monospace;font-size:11.5px;color:var(--t1)">' + fmt3(r.h) + '</td>';
     html += '</tr>';
   });
   document.getElementById('tbHoursSumm').innerHTML = html;
