@@ -40,8 +40,10 @@ Public Class sidebar1
 
         liProductLine.Visible = CanAccess("productline", levelId)
         liLabelSetting.Visible = CanAccess("labelsetting", levelId)
+        liBurnInControl.Visible = CanAccess("burnincontrol", levelId)
         liProductSetting.Visible = liProductLine.Visible OrElse
-                                    liLabelSetting.Visible
+                                    liLabelSetting.Visible OrElse
+                                    liBurnInControl.Visible
 
         liE2ESetting.Visible = CanAccess("e2esetting", levelId)
         liDebugTraceability.Visible = CanAccess("debugtraceability", levelId)

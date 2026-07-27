@@ -306,6 +306,7 @@
     <Content Include="main.aspx" />
     <Content Include="Pages\Auth\noaccess.aspx" />
     <Content Include="Pages\Auth\login.aspx" />
+    <Content Include="Pages\BurnIn\BurnInControl.aspx" />
     <Content Include="Pages\DBEditor\db_addform.aspx" />
     <Content Include="Pages\DBEditor\db_editbase.aspx" />
     <Content Include="Pages\DBEditor\db_editor.aspx" />
@@ -411,6 +412,13 @@
     </Compile>
     <Compile Include="Pages\Auth\login.aspx.vb">
       <DependentUpon>login.aspx</DependentUpon>
+      <SubType>ASPXCodebehind</SubType>
+    </Compile>
+    <Compile Include="Pages\BurnIn\BurnInControl.aspx.designer.vb">
+      <DependentUpon>BurnInControl.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\BurnIn\BurnInControl.aspx.vb">
+      <DependentUpon>BurnInControl.aspx</DependentUpon>
       <SubType>ASPXCodebehind</SubType>
     </Compile>
     <Compile Include="Pages\DBEditor\db_addform.aspx.designer.vb">

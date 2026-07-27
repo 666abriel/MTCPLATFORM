@@ -477,6 +477,13 @@ font-size: 13px; font-weight: 400;
                                     <span class="nav-text">Label Database Editor</span>
                                 </a>
                             </li>
+
+                            <li id="liBurnInControl" runat="server">
+                                <a class="nav-link" href="../Pages/BurnIn/BurnInControl.aspx" target="mainFrame" data-page="burnincontrol">
+                                    <span class="nav-icon"><i class="bi bi-fire"></i></span>
+                                    <span class="nav-text">BurnIn Control</span>
+                                </a>
+                            </li>
                         </ul>
                     </li>
 

@@ -104,6 +104,15 @@ Partial Public Class sidebar1
     Protected WithEvents liLabelSetting As Global.System.Web.UI.HtmlControls.HtmlGenericControl
 
     '''<summary>
+    '''liBurnInControl control.
+    '''</summary>
+    '''<remarks>
+    '''Auto-generated field.
+    '''To modify move field declaration from designer file to code-behind file.
+    '''</remarks>
+    Protected WithEvents liBurnInControl As Global.System.Web.UI.HtmlControls.HtmlGenericControl
+
+    '''<summary>
     '''liTraceability control.
     '''</summary>
     '''<remarks>

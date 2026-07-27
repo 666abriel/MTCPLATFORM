@@ -189,6 +189,7 @@ Public Class tab
         dt.Rows.Add("e2esetting", "E2E Setting")
         dt.Rows.Add("debugtraceability", "Debug Traceability")
         dt.Rows.Add("labelsetting", "Label Setting")
+        dt.Rows.Add("burnincontrol", "BurnIn Control")
         dt.Rows.Add("isdlist", "ISD List")
         dt.Rows.Add("equipment", "Equipment")
         dt.Rows.Add("doorlock", "Door Lock")
