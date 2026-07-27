@@ -11,6 +11,31 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 <link rel="stylesheet" href="../../Assets/css/mfg-theme.css" />
+<style>
+.mode-bar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mode-lbl{font-size:11px;color:var(--t2);font-weight:600;margin-right:2px}
+.pill-btn{padding:5px 14px;border-radius:20px;border:1px solid var(--card-border);background:transparent;
+  color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.pill-btn:hover{border-color:var(--accent);color:var(--accent)}
+.pill-btn.active{background:var(--accent);border-color:var(--accent);color:#04120f}
+.chk-pill-wrap{position:relative;display:inline-flex}
+.chk-pill-wrap input[type=checkbox]{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%;z-index:2}
+.chk-pill-label{padding:5px 14px;border-radius:20px;border:1px solid var(--card-border);color:var(--t2);
+  font-size:12px;font-weight:600;pointer-events:none;transition:all .15s;white-space:nowrap}
+.chk-pill-wrap input:checked + .chk-pill-label{background:var(--accent);border-color:var(--accent);color:#04120f}
+.pb-modal{background:rgba(0,0,0,.55);position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:20px}
+.pb-modal.open{display:flex}
+.pb-modal-box{background:var(--bg-base);border-radius:12px;width:96%;max-width:480px;max-height:70vh;overflow-y:auto;
+  padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.4);border:1px solid var(--card-border)}
+.pb-modal-hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--card-border);
+  padding-bottom:10px;margin-bottom:12px}
+.pb-modal-title{font-size:14px;font-weight:700;color:var(--t1)}
+.pb-modal-close{background:none;border:none;font-size:18px;cursor:pointer;color:var(--t2);padding:2px 8px;border-radius:6px}
+.pb-modal-close:hover{color:#ef4444}
+.pb-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--card-border);font-size:13px}
+.pb-row:last-child{border-bottom:none}
+.pb-qty{font-weight:700;color:var(--accent)}
+</style>
 </head>
 <body class="mfg-oee mfg-itac">
 <iframe src="../../Controls/header.aspx" class="hdr-frame" id="headerFrame" style="display:none"></iframe>
@@ -20,7 +45,7 @@
 <div class="ls-hero">
     <div class="ls-hero-left">
         <div class="ls-hero-tag">Manufacturing · OEE</div>
-        <div class="ls-hero-title">iTAC <span>List</span></div>
+        <div class="ls-hero-title">FPY <span>Dashboard</span></div>
         <div id="dbgHeroTime">Ready</div>
     </div>
     <div class="breadcrumb-actions"></div>
@@ -35,17 +60,42 @@
     <span class="fb-lbl">Station</span>
     <asp:DropDownList ID="ddlStation" runat="server" CssClass="fsel" />
   </div>
+
   <div class="fb-sep"></div>
-  <div style="display:flex;align-items:center;gap:5px">
-    <span class="fb-lbl">From</span>
-    <input type="date" id="txtFrom" runat="server" class="inp-date"/>
-    <input type="text" id="txtFromTime" runat="server" class="inp-sm" style="width:72px" value="00:00:00" maxlength="8" />
+
+<button type="button" class="pill-btn" id="modeBtnCustom" onclick="setFilterMode('custom')">Custom</button>
+<button type="button" class="pill-btn active" id="modeBtnShift" onclick="setFilterMode('shift')">Shift</button>
+
+    <div class="fb-sep"></div>
+
+  <div id="customFields" style="display:none;align-items:center;gap:10px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:5px">
+      <span class="fb-lbl">From</span>
+      <input type="date" id="txtFrom" runat="server" class="inp-date"/>
+      <input type="text" id="txtFromTime" runat="server" class="inp-sm" style="width:72px" value="00:00:00" maxlength="8" />
+    </div>
+    <div style="display:flex;align-items:center;gap:5px">
+      <span class="fb-lbl">To</span>
+      <input type="date" id="txtTo" runat="server" class="inp-date"/>
+      <input type="text" id="txtToTime" runat="server" class="inp-sm" style="width:72px" value="23:59:59" maxlength="8" />
+    </div>
   </div>
-  <div style="display:flex;align-items:center;gap:5px">
-    <span class="fb-lbl">To</span>
-    <input type="date" id="txtTo" runat="server" class="inp-date"/>
-    <input type="text" id="txtToTime" runat="server" class="inp-sm" style="width:72px" value="23:59:59" maxlength="8" />
+
+  <div id="shiftFields" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:5px">
+      <span class="fb-lbl">Date</span>
+      <input type="date" id="shiftDateInput" class="inp-date"/>
+    </div>
+    <div style="display:flex;align-items:center;gap:5px">
+      <span class="fb-lbl">Shift</span>
+      <select id="shiftSelect" class="fsel">
+        <option value="1">Shift 1 (06:00–15:00)</option>
+        <option value="2">Shift 2 (15:00–23:30)</option>
+        <option value="3">Shift 3 (23:30–06:00)</option>
+      </select>
+    </div>
   </div>
+
   <div class="fb-sep"></div>
   <div style="display:flex;align-items:center;gap:5px">
     <span class="fb-lbl">State</span>
@@ -55,12 +105,12 @@
       <asp:ListItem Value="1">Fail</asp:ListItem>
     </asp:DropDownList>
   </div>
-  <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t2);white-space:nowrap">
-    <asp:CheckBox ID="chkFirstOnly" runat="server" Checked="true" style="accent-color:var(--accent);width:15px;height:15px;margin:0" />
-    First Only
+  <label class="chk-pill-wrap">
+    <asp:CheckBox ID="chkFirstOnly" runat="server" Checked="true" />
+    <span class="chk-pill-label">First Only</span>
   </label>
   <div class="fb-sep"></div>
-  <asp:Button ID="btnGet" runat="server" Text="Get Data" CssClass="btn btn-success btn-sml" OnClick="btnGet_Click" OnClientClick="showLoading();" />
+  <asp:Button ID="btnGet" runat="server" Text="Search" CssClass="btn btn-success btn-sml" OnClick="btnGet_Click" OnClientClick="syncFilterMode(); showLoading();" />
 </div>
 
 <asp:Panel ID="pnlStatus" runat="server" Visible="false" style="display:none">
@@ -112,7 +162,9 @@
 
         <asp:Panel ID="pnlParetoSection" runat="server" Visible="false">
           <div class="card mb14">
-            <div class="card-header"><div><div class="card-title">Pareto Top Failures</div></div></div>
+            <div class="card-header">
+              <div><div class="card-title">Pareto Top Failures</div><div class="card-sub" style="font-size:11px">Click a bar to see product breakdown</div></div>
+            </div>
             <div class="card-body">
               <div class="ch" style="height:300px"><canvas id="chartPareto"></canvas></div>
             </div>
@@ -250,6 +302,16 @@
   </asp:Panel>
 </asp:Panel>
 
+<div class="pb-modal" id="pbModal">
+  <div class="pb-modal-box">
+    <div class="pb-modal-hdr">
+      <div class="pb-modal-title" id="pbModalTitle">Product Breakdown</div>
+      <button type="button" class="pb-modal-close" onclick="closeProductBreakdown()">&#10005;</button>
+    </div>
+    <div id="pbModalBody"></div>
+  </div>
+</div>
+
 <div class="notif" id="notif"></div>
 <div class="mfg-loading" id="loadingOverlay">
   <div class="mfg-loading-inner">
@@ -275,9 +337,70 @@ function fillKpiBars(){
   if(fEl) fEl.style.width=Math.min(fpy,100)+'%';
   if(yEl) yEl.style.width=Math.min(yld,100)+'%';
 }
+
+/* ---- Custom / Shift Mode Toggle ---- */
+function pad2(n){ return String(n).padStart(2,'0'); }
+function dstr(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+
+function setFilterMode(mode){
+  document.getElementById('modeBtnCustom').classList.toggle('active', mode==='custom');
+  document.getElementById('modeBtnShift').classList.toggle('active', mode==='shift');
+  document.getElementById('customFields').style.display = mode==='custom' ? 'flex' : 'none';
+  document.getElementById('shiftFields').style.display = mode==='shift' ? 'flex' : 'none';
+  window.__filterMode = mode;
+}
+
+function syncFilterMode(){
+  if(window.__filterMode !== 'custom'){
+    var d = document.getElementById('shiftDateInput').value;
+    var s = document.getElementById('shiftSelect').value;
+    var baseDate = d ? new Date(d + 'T00:00:00') : new Date();
+    var nextDate = new Date(baseDate); nextDate.setDate(nextDate.getDate()+1);
+
+    var fromEl = document.getElementById('<%=txtFrom.ClientID%>');
+    var toEl = document.getElementById('<%=txtTo.ClientID%>');
+    var fromTimeEl = document.getElementById('<%=txtFromTime.ClientID%>');
+    var toTimeEl = document.getElementById('<%=txtToTime.ClientID%>');
+
+    if(s === '1'){
+      fromEl.value = dstr(baseDate); fromTimeEl.value = '06:00:00';
+      toEl.value = dstr(baseDate); toTimeEl.value = '15:00:00';
+    } else if(s === '2'){
+      fromEl.value = dstr(baseDate); fromTimeEl.value = '15:00:00';
+      toEl.value = dstr(baseDate); toTimeEl.value = '23:30:00';
+    } else if(s === '3'){
+      fromEl.value = dstr(baseDate); fromTimeEl.value = '23:30:00';
+      toEl.value = dstr(nextDate); toTimeEl.value = '06:00:00';
+    }
+  }
+}
+
+/* ---- Pareto bar click: product breakdown ---- */
+var pProductBreakdown = <%=ParetoProductBreakdownJson%>;
+function showProductBreakdown(idx){
+  var label = (pLabels && pLabels[idx]) ? pLabels[idx] : '';
+  document.getElementById('pbModalTitle').textContent = 'Product Breakdown — ' + label;
+  var items = (pProductBreakdown && pProductBreakdown[idx]) ? pProductBreakdown[idx] : [];
+  var body = document.getElementById('pbModalBody');
+  if(items.length === 0){
+    body.innerHTML = '<div style="padding:12px 0;color:var(--t2);font-size:13px">No product data available.</div>';
+  } else {
+    body.innerHTML = items.map(function(it){
+      return '<div class="pb-row"><span>'+it.product+'</span><span class="pb-qty">'+it.qty+'</span></div>';
+    }).join('');
+  }
+  document.getElementById('pbModal').classList.add('open');
+}
+function closeProductBreakdown(){
+  document.getElementById('pbModal').classList.remove('open');
+}
+
 window.addEventListener('load',function(){
   hideLoading();
   fillKpiBars();
+  var shiftDateEl = document.getElementById('shiftDateInput');
+  if(shiftDateEl && !shiftDateEl.value){ shiftDateEl.value = dstr(new Date()); }
+  setFilterMode('shift');
   var m = document.getElementById('<%=pnlDetail.ClientID%>');
   if(m){
     m.classList.add('open');
@@ -287,6 +410,10 @@ window.addEventListener('load',function(){
   if(tf){
     tf.classList.add('open');
     tf.addEventListener('click', function(e){ if(e.target === tf) closeTopFailureModal(); });
+  }
+  var pb = document.getElementById('pbModal');
+  if(pb){
+    pb.addEventListener('click', function(e){ if(e.target === pb) closeProductBreakdown(); });
   }
   var statusMsg = document.getElementById('<%=lblStatus.ClientID%>');
     if (statusMsg && statusMsg.textContent.trim() !== '') {
@@ -300,6 +427,7 @@ window.addEventListener('load',function(){
       if (m) closeDetailModal();
       var tf = document.getElementById('<%=pnlTopFailures.ClientID%>');
         if (tf) closeTopFailureModal();
+      closeProductBreakdown();
     }
 });
 </script>
@@ -432,6 +560,14 @@ window.addEventListener('load',function(){
                 ]
             }, options: {
                 responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+                onClick: function (evt, elements) {
+                    if (!elements || elements.length === 0) return;
+                    var el = elements.find(function (e) { return e.datasetIndex === 0; }) || elements[0];
+                    if (el) showProductBreakdown(el.index);
+                },
+                onHover: function (evt, elements) {
+                    evt.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+                },
                 plugins: {
                     legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11, family: "'Poppins',sans-serif" }, color: tc } },
                     tooltip: { backgroundColor: '#0f172a', padding: 10, cornerRadius: 8 }

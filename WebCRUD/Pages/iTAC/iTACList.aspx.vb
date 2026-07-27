@@ -16,6 +16,7 @@ Public Class iTACList
     Public Property ParetoLabelsJson As String = "[]"
     Public Property ParetoCountsJson As String = "[]"
     Public Property ParetoCumPctJson As String = "[]"
+    Public Property ParetoProductBreakdownJson As String = "[]"
 
     Public Class ParetoRow
         Public Property FailureTypeCode As String
@@ -50,6 +51,7 @@ Public Class iTACList
         ParetoLabelsJson = If(TryCast(Session("ParetoLabels"), String), "[]")
         ParetoCountsJson = If(TryCast(Session("ParetoCounts"), String), "[]")
         ParetoCumPctJson = If(TryCast(Session("ParetoCumPct"), String), "[]")
+        ParetoProductBreakdownJson = If(TryCast(Session("ParetoProductBreakdown"), String), "[]")
 
         If Not IsPostBack Then
             txtFrom.Value = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd")
@@ -281,6 +283,7 @@ Public Class iTACList
     Private Sub BuildParetoData(records As List(Of iTAC.TopFailureRecord))
         If records Is Nothing OrElse records.Count = 0 Then
             ParetoLabelsJson = "[]" : ParetoCountsJson = "[]" : ParetoCumPctJson = "[]"
+            ParetoProductBreakdownJson = "[]"
             lblParetoCount.Text = "0 failure types"
             pnlParetoSection.Visible = False
             rptTopFailures.DataSource = Nothing : rptTopFailures.DataBind()
@@ -303,6 +306,7 @@ Public Class iTACList
         Dim ser As New JavaScriptSerializer()
         Dim labels As New List(Of String)() : Dim counts As New List(Of Integer)()
         Dim cumPct As New List(Of Double)() : Dim tableData As New List(Of ParetoRow)()
+        Dim productBreakdown As New List(Of List(Of Object))()
         Dim cumSum As Integer = 0
 
         For Each kv In sorted
@@ -312,11 +316,28 @@ Public Class iTACList
             tableData.Add(New ParetoRow With {
                 .FailureTypeCode = kv.Value.Item1, .FailureTypeDesc = kv.Key,
                 .TotalCount = kv.Value.Item2, .CumPct = pct})
+
+            ' Per-product breakdown for this failure type (for Pareto bar click detail)
+            Dim prodDict As New Dictionary(Of String, Integer)()
+            For Each r In records.Where(Function(x) x.FailureTypeDesc = kv.Key)
+                Dim pn As String = If(String.IsNullOrEmpty(r.ProductNumber), "(unknown)", r.ProductNumber)
+                If prodDict.ContainsKey(pn) Then
+                    prodDict(pn) += r.FailureCount
+                Else
+                    prodDict(pn) = r.FailureCount
+                End If
+            Next
+            Dim prodList As New List(Of Object)()
+            For Each pkv In prodDict.OrderByDescending(Function(x) x.Value)
+                prodList.Add(New With {.product = pkv.Key, .qty = pkv.Value})
+            Next
+            productBreakdown.Add(prodList)
         Next
 
         ParetoLabelsJson = ser.Serialize(labels)
         ParetoCountsJson = ser.Serialize(counts)
         ParetoCumPctJson = ser.Serialize(cumPct)
+        ParetoProductBreakdownJson = ser.Serialize(productBreakdown)
 
         rptTopFailures.DataSource = tableData : rptTopFailures.DataBind()
         lblParetoCount.Text = sorted.Count & " failure types | total: " & total & " occurrences"
@@ -327,6 +348,7 @@ Public Class iTACList
         Session("ParetoLabels") = ParetoLabelsJson
         Session("ParetoCounts") = ParetoCountsJson
         Session("ParetoCumPct") = ParetoCumPctJson
+        Session("ParetoProductBreakdown") = ParetoProductBreakdownJson
     End Sub
 #End Region
 
